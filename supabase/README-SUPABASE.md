@@ -1,10 +1,9 @@
 # Configurar Supabase — Próximo Paso
 
 1. Crear proyecto en https://supabase.com (org propia). Región cercana (us-east-1).
-2. SQL Editor → ejecutar en orden:
-   - `migrations/001_schema.sql`
-   - `migrations/002_functions.sql`
-   - `migrations/003_rls.sql`
+2. SQL Editor → ejecutar **todas** las migraciones de `migrations/` en orden numérico (001 → 032), una por una.
+   Producción (proyecto "Siguiente paso", org "Ministerio") tiene 001–031 aplicadas al 10-oct-2026; falta la 032.
+   Ojo: un proyecto gratuito se pausa solo tras ~7 días sin uso; lo evita `netlify/functions/mantener-despierta.mts`.
 3. Storage → crear buckets:
    - `avatars` (público en lectura) — fotos de perfil e imágenes de anuncios/ministerios.
    - `certificates` (privado) — PDFs de certificados.

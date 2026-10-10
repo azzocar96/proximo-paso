@@ -1,6 +1,23 @@
 # ARQUITECTURA — App "Próximo Paso"
 Fecha: 2026-07-18 · Estado: implementada (v1, build verificado 2026-07-19)
 
+> **Nota del 10-oct-2026 — este documento describe la v1 (julio).** Sigue valiendo para el diseño
+> de base (asistencia, QR, certificados, RLS). Lo que cambió después y aquí NO está:
+> - **Base:** 39 tablas y migraciones 001–032 (v1: 24 tablas, 3 migraciones). Nuevas: oradores por
+>   paso, servidores, solicitudes de ministerio y de miembro activo, muro (posts/comentarios/reacciones),
+>   representante del menor (`guardian_authorizations`, `notification_outbox`), notificaciones,
+>   conversaciones y mensajes.
+> - **Roles:** `fn_is_admin()` = `superadmin` o `pastor` (mismo nivel). El rol `admin` del enum es
+>   legado y no abre nada. Director de ministerio y orador son alcances (tablas propias), no roles.
+> - **Permisos:** `anon` no tiene SELECT sobre ninguna tabla salvo la lista blanca de `app_settings`
+>   (031); lo público sale por funciones `security definer`.
+> - **Rutas nuevas:** `/ayuda`, `/autorizar/[token]`, `/autorizacion-pendiente`, `/cambiar-clave`,
+>   `/muro`, `/mensajes`, `/notificaciones`, `/servicio`, `/orador`, `/solicitudes`, `/liderazgo`,
+>   `/admin/representantes`, `/admin/oradores`, `/admin/segmentacion`.
+> - **Middleware:** vive en `src/middleware.ts`. **Menores:** `allow_minors` ENCENDIDO, con
+>   autorización del representante. **PWA:** instalable. **Correo saliente:** sin conectar.
+> El detalle y el porqué: Bitácora de `_MEMORIA\app-iglesia.md`.
+
 ## 1. Resumen de análisis
 Curso de 4 pasos con prerrequisitos estrictos + test + Dream Team entre Paso 3 y 4, certificado al final y vinculación ministerial. Lo crítico de seguridad: asistencia (QR firmado + geo validada en servidor), RLS por rol, y privacidad de resultados del test. Toda regla de negocio ambigua se vuelve `app_settings`.
 

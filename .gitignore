@@ -12,3 +12,9 @@ politica-de-privacidad*.txt
 _to_delete/
 *.bundle
 *.tsbuildinfo
+
+# Descarte esperando a Jesús (regla de 00-GLOBAL: se mueve, no se borra)
+_Por_eliminar_*/
+
+# La guía de revisión trae las cuentas de prueba y un teléfono: no va al repo público
+material/Guia-revision-app-*.pdf

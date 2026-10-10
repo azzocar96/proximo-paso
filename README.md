@@ -6,40 +6,51 @@ con verificación pública y vinculación a ministerios.
 
 **Stack:** Next.js 14 (App Router, TypeScript, Server Actions) · Tailwind CSS · Supabase (Auth + Postgres con RLS + Storage) · Netlify · mobile-first · preparada para PWA.
 
+## Estado (verificado el 10-oct-2026)
+En producción en https://proximo-paso.netlify.app (Netlify, despliegue continuo desde `main`).
+Base en Supabase con las migraciones **001–031 aplicadas**; la **032 está escrita y sin aplicar**.
+El detalle vivo y el porqué de cada decisión están en `_MEMORIA\app-iglesia.md` (fuera del repo).
+
 ## Estructura
 ```
-supabase/            migraciones SQL (esquema, funciones, RLS), seed demo, guía de Supabase
-src/app/(auth)/      login, registro, recuperar, restablecer
-src/app/(app)/       panel del participante (inicio, curso, progreso, escanear, test, dream-team, …)
-src/app/admin/       panel administrativo (dashboard, ciclos, QR, asistencia, certificados, …)
-src/app/api/         PDF de certificados, exportación CSV
+supabase/migrations/ 001–032, numeradas; se aplican en orden y una por una
+supabase/            seeds de demostración (solo desarrollo) y guía de Supabase
+src/app/(auth)/      login, registro, recuperar, restablecer, cambiar-clave, autorizacion-pendiente
+src/app/(app)/       la app del participante y del miembro (inicio, curso, progreso, escanear, test,
+                     dream-team, certificado, ministerios, muro, mensajes, notificaciones, servicio, orador…)
+src/app/admin/       panel de administración (ciclos, QR, asistencia, certificados, representantes,
+                     oradores, ministerios, usuarios, segmentación, reportes, configuración, auditoría)
+src/app/liderazgo/   panel del director de ministerio
+src/app/autorizar/   enlace público del representante de un menor
 src/app/verificar/   verificación pública de certificados
+src/app/ayuda/       ayuda en lenguaje llano · src/app/privacidad/ política
+src/app/api/         PDF de certificados, exportación CSV
 src/lib/             clientes Supabase, auth, schemas Zod, server actions
-scripts/             creación de cuentas demo
-tests/               pruebas unitarias (vitest)
+src/middleware.ts    puertas de sesión, clave temporal y menor pendiente (con `src/` va AQUÍ, no en la raíz)
+netlify/functions/   función programada que evita que Supabase gratuito se pause
+tests/               vitest (unitarias) y `*.sql` en transacción con rollback contra la base
+scripts/             creación de cuentas demo (solo desarrollo)
+material/            afiche con el QR de registro y guía de revisión (PDF)
 ```
 
 ## Instalación (desarrollo)
 1. **Requisitos:** Node 18+.
 2. `npm install`
-3. Configurar Supabase → sigue **`supabase/README-SUPABASE.md`** (crear proyecto, correr las 3 migraciones, buckets, auth).
+3. Configurar Supabase → sigue **`supabase/README-SUPABASE.md`** (crear proyecto, correr las migraciones en orden, buckets, auth).
 4. Copiar `.env.example` a `.env` y pegar las claves del proyecto.
 5. Cuentas demo: `node scripts/create-demo-users.mjs`, luego ejecutar `supabase/seed.sql` en el SQL Editor.
 6. `npm run dev` → http://localhost:3000
 
 ### Cuentas demo (solo desarrollo)
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Participante | participante@demo.local | Demo1234! |
-| Coordinador | coordinador@demo.local | Demo1234! |
-| Administrador | admin@demo.local | Demo1234! |
-| Superadmin | superadmin@demo.local | Demo1234! |
-
-Nota: el coordinador además debe asignarse a un ciclo (Admin → Ciclos → Coordinadores).
+`scripts/create-demo-users.mjs` crea cuentas `@demo.local` para un entorno local. **En producción
+esas cuentas están desarmadas** (sin roles ni cargos desde agosto de 2026) y no sirven para entrar
+al panel. Los roles vigentes son: participante · coordinador (servidor) · orador · director de
+ministerio · administrador y pastor (mismo nivel).
 
 ## Pruebas
 `npm test` — valida schemas Zod (registro/contacto/ciclo), generación CSV y la fórmula Haversine
-(réplica de la función SQL usada por el servidor). Flujo E2E manual sugerido en `DECISIONES-PENDIENTES.md`.
+(réplica de la función SQL usada por el servidor). Las reglas de la base se prueban con `tests/*.sql`
+(ver `tests/README.md`). Flujo E2E manual sugerido en `DECISIONES-PENDIENTES.md`.
 
 ## Despliegue en Netlify
 1. Subir el repo a GitHub (no incluyas `.env`).
@@ -50,7 +61,7 @@ Nota: el coordinador además debe asignarse a un ciclo (Admin → Ciclos → Coo
    - `SUPABASE_SERVICE_ROLE_KEY` (solo servidor; Netlify no la expone al cliente)
    - `NEXT_PUBLIC_SITE_URL` = https://TU-SITIO.netlify.app
 4. En Supabase → Auth → URL Configuration: agregar la URL de Netlify a las Redirect URLs.
-5. Producción: activar SMTP propio en Supabase (el integrado tiene límites) y "Confirm email" ON.
+5. Correo saliente: **aún no conectado** (`email_outbound_ready = false`); la app lo avisa en pantalla. Se activa con SMTP propio en Supabase.
 
 ## Seguridad (resumen)
 - RLS activo en **todas** las tablas; helpers `fn_role()`, `fn_is_admin()`, `fn_is_coordinator_of()`.
