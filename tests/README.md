@@ -12,7 +12,7 @@ son ese camino real, guardado para repetirlo después de cada migración.
 |---|---|
 | `01_inscripcion_tardia.sql` | Un ciclo cuya primera clase ya pasó rechaza la inscripción con el mensaje amable (migración 025). |
 | `02_menor_y_representante.sql` | Un menor nace `pending`, no puede inscribirse, el enlace del representante lo desbloquea, el enlace usado dice `ya_autorizado` y los avisos quedan en la bandeja (026 + 027). |
-| `03_permisos.sql` | `anon` no lee tablas sensibles ni ejecuta funciones que no le tocan; `authenticated` sí puede lo suyo (lecciones 1, 2 y 8). |
+| `03_permisos.sql` | `anon` no lee tablas sensibles ni ejecuta ninguna función fuera de la lista blanca (031, 033); `authenticated` sí puede lo suyo (lecciones 1, 2 y 8). |
 
 Si una prueba lanza `PRUEBA FALLIDA`, la migración que dice no está aplicada
 o alguien la rompió después. Nada de "seguro que funciona".

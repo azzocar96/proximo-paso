@@ -8,13 +8,13 @@ con verificación pública y vinculación a ministerios.
 
 ## Estado (verificado el 10-oct-2026)
 En producción en https://proximo-paso.netlify.app (Netlify, despliegue continuo desde `main`).
-Base en Supabase con las migraciones **001–031 aplicadas**; la **032 está escrita y sin aplicar**.
+Base en Supabase con las migraciones **001–032 aplicadas**; la **033 está escrita y sin aplicar**.
 El detalle vivo y el porqué de cada decisión están en `_MEMORIA\app-iglesia.md` (fuera del repo).
 
 ## Estructura
 ```
-supabase/migrations/ 001–032, numeradas; se aplican en orden y una por una
-supabase/            seeds de demostración (solo desarrollo) y guía de Supabase
+supabase/migrations/ 001–033, numeradas; se aplican en orden y una por una
+supabase/            seeds de demostración (solo desarrollo), guía de Supabase y mantenimiento/ (SQL de una sola vez)
 src/app/(auth)/      login, registro, recuperar, restablecer, cambiar-clave, autorizacion-pendiente
 src/app/(app)/       la app del participante y del miembro (inicio, curso, progreso, escanear, test,
                      dream-team, certificado, ministerios, muro, mensajes, notificaciones, servicio, orador…)

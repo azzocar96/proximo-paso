@@ -3,7 +3,7 @@ Fecha: 2026-07-18 · Estado: implementada (v1, build verificado 2026-07-19)
 
 > **Nota del 10-oct-2026 — este documento describe la v1 (julio).** Sigue valiendo para el diseño
 > de base (asistencia, QR, certificados, RLS). Lo que cambió después y aquí NO está:
-> - **Base:** 39 tablas y migraciones 001–032 (v1: 24 tablas, 3 migraciones). Nuevas: oradores por
+> - **Base:** 39 tablas y migraciones 001–033 (v1: 24 tablas, 3 migraciones). Nuevas: oradores por
 >   paso, servidores, solicitudes de ministerio y de miembro activo, muro (posts/comentarios/reacciones),
 >   representante del menor (`guardian_authorizations`, `notification_outbox`), notificaciones,
 >   conversaciones y mensajes.

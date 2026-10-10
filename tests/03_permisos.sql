@@ -59,6 +59,14 @@ begin
     end if;
   end loop;
 
+  -- Y nada más: fuera de esa lista blanca, anon no ejecuta ninguna función de public (033).
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
+              and p.proname not in ('verify_certificate','get_guardian_request','grant_guardian_authorization',
+                                    'fn_platform_capabilities','fn_registration_policy') loop
+    raise notice 'FALLO — anon puede ejecutar % (no está en la lista blanca)', f; fallos := fallos + 1;
+  end loop;
+
   -- authenticated SÍ puede lo suyo (si esto falla, la app entera se ve vacía).
   foreach t in array array['profiles', 'course_cycles', 'course_sessions', 'enrollments', 'app_settings', 'announcements'] loop
     if not has_table_privilege('authenticated', 'public.' || t, 'select') then
