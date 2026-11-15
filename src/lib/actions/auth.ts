@@ -9,15 +9,28 @@ import { redirect } from 'next/navigation';
 export type FormState = { error?: string; success?: string; next?: string } | null;
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get('email') ?? '').trim().toLowerCase();
-  const password = String(formData.get('password') ?? '');
+  // El correo y la clave temporal llegan casi siempre copiados de WhatsApp, que
+  // mete espacios y caracteres invisibles. Se limpian antes de probar.
+  const email = String(formData.get('email') ?? '')
+    .replace(/[​-‍⁠﻿\s]/g, '').replace(/^mailto:/i, '').toLowerCase();
+  const password = String(formData.get('password') ?? '').replace(/[​-‍⁠﻿]/g, '');
   if (!email || !password) return { error: 'Ingresa tu correo y contraseña.' };
   const supabase = createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  let { error } = await supabase.auth.signInWithPassword({ email, password });
+  // Una clave pegada con un espacio al final o al principio: se reintenta sin él.
+  if (error && error.status !== 429 && password.trim() !== password && password.trim()) {
+    ({ error } = await supabase.auth.signInWithPassword({ email, password: password.trim() }));
+  }
   if (error) {
     if (error.message.includes('Email not confirmed'))
       return { error: 'Tu correo aún no está verificado. Revisa tu bandeja de entrada.' };
-    return { error: 'Correo o contraseña incorrectos.' };
+    if (error.status === 429)
+      return { error: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.' };
+    return {
+      error: 'Correo o contraseña incorrectos. Usa exactamente el correo con el que se creó tu cuenta: '
+        + 'si la iglesia te dio una cuenta de servicio con clave temporal, puede no ser tu correo personal. '
+        + 'Si aun así no entras, pide en la iglesia que te den una clave nueva.',
+    };
   }
   // Vuelve a donde iba (p. ej. /a/<token> tras escanear el QR sin sesión),
   // pero solo si es una ruta interna: nunca un redirect abierto.
