@@ -28,8 +28,9 @@ function ageFrom(iso: string): number | null {
   return age;
 }
 
-export function RegistroForm({ minAge, allowMinors }: { minAge: number; allowMinors: boolean }) {
+export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: number; allowMinors: boolean; next?: string }) {
   const [state, action] = useFormState(signUp, null);
+  const qs = next ? `?next=${encodeURIComponent(next)}` : '';
   const [birth, setBirth] = useState('');
   const [alreadyMember, setAlreadyMember] = useState(false);
 
@@ -40,11 +41,24 @@ export function RegistroForm({ minAge, allowMinors }: { minAge: number; allowMin
   const tooYoungToRegister = isMinor && !allowMinors;
   const needsGuardian = isMinor && allowMinors;
 
-  if (state?.success) return <Alert kind="success">{state.success}</Alert>;
+  // Toda pantalla que termina una acción dice a dónde seguir (regla del 18-sep):
+  // antes el éxito era solo un aviso, sin botón, y quien venía del QR se quedaba ahí.
+  if (state?.success) {
+    const destino = state.next ?? '/inicio';
+    return (
+      <div className="space-y-4">
+        <Alert kind="success">{state.success}</Alert>
+        <Link href={destino} className="btn-primary w-full text-center block">
+          {next.startsWith('/a/') ? 'Seguir a mi asistencia' : 'Entrar a la app'}
+        </Link>
+      </div>
+    );
+  }
   return (
     <form action={action} className="space-y-4">
       <h2 className="text-xl font-bold">Crear cuenta</h2>
       {state?.error && <Alert kind="error">{state.error}</Alert>}
+      <input type="hidden" name="next" value={next} />
       <div className="grid grid-cols-2 gap-3">
         <div><label className="label" htmlFor="first_name">Nombre *</label>
           <input className="input" id="first_name" name="first_name" required /></div>
@@ -149,7 +163,7 @@ export function RegistroForm({ minAge, allowMinors }: { minAge: number; allowMin
         <span>Acepto la <Link href="/privacidad" target="_blank" className="text-brand-600 underline">política de privacidad</Link> y el uso de mis datos para el curso. *</span>
       </label>
       <Submit blocked={tooYoungToRegister || futureDate || invalidDate} />
-      <p className="text-sm text-center">¿Ya tienes cuenta? <Link className="text-brand-600 underline" href="/login">Inicia sesión</Link></p>
+      <p className="text-sm text-center">¿Ya tienes cuenta? <Link className="text-brand-600 underline" href={`/login${qs}`}>Inicia sesión</Link></p>
     </form>
   );
 }

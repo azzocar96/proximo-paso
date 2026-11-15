@@ -1,29 +1,14 @@
-'use client';
-import { useFormState, useFormStatus } from 'react-dom';
-import { signIn } from '@/lib/actions/auth';
-import { Alert } from '@/components/ui/Alert';
-import Link from 'next/link';
+import { safeNext } from '@/lib/safe-next';
+import { LoginForm } from './ui';
 
-function Submit() {
-  const { pending } = useFormStatus();
-  return <button className="btn-primary w-full" disabled={pending}>{pending ? 'Entrando…' : 'Iniciar sesión'}</button>;
-}
-export default function LoginPage() {
-  const [state, action] = useFormState(signIn, null);
-  return (
-    <form action={action} className="space-y-4">
-      <h2 className="text-xl font-bold">Iniciar sesión</h2>
-      {state?.error && <Alert kind="error">{state.error}</Alert>}
-      <div><label className="label" htmlFor="email">Correo electrónico</label>
-        <input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
-      <div><label className="label" htmlFor="password">Contraseña</label>
-        <input className="input" id="password" name="password" type="password" autoComplete="current-password" required /></div>
-      <Submit />
-      <div className="text-sm text-center space-y-1">
-        <p><Link className="text-brand-600 underline" href="/recuperar">Olvidé mi contraseña</Link></p>
-        <p>¿No tienes cuenta? <Link className="text-brand-600 underline" href="/registro">Regístrate</Link></p>
-        <p className="text-gray-500">¿Algo no te funciona? <Link className="underline hover:text-gray-700" href="/ayuda">Mira la ayuda</Link></p>
-      </div>
-    </form>
-  );
+export const metadata = { title: 'Iniciar sesión' };
+
+/**
+ * Server Component: el `next` (a dónde volver después de entrar) se lee y se
+ * valida aquí, en el servidor. Quien escaneó el QR sin sesión llega con
+ * ?next=/a/<token> y tiene que aterrizar en su asistencia, no en /inicio.
+ */
+export default function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string } }) {
+  const next = safeNext(searchParams?.next, '');
+  return <LoginForm next={next} linkError={searchParams?.error === 'enlace-invalido'} />;
 }

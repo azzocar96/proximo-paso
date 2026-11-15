@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { safeNext } from '@/lib/safe-next';
 
 const PUBLIC_PATHS = ['/', '/login', '/registro', '/recuperar', '/restablecer', '/privacidad', '/ayuda', '/robots.txt', '/sitemap.xml'];
 
@@ -29,7 +30,9 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.searchParams.set('next', path);
+    // El destino completo (ruta + query) para volver después de entrar.
+    url.search = '';
+    url.searchParams.set('next', path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
   // Una sola lectura del perfil por petición para las dos puertas de abajo.
@@ -70,9 +73,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (user && ['/login', '/registro'].includes(path)) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/inicio';
-    return NextResponse.redirect(url);
+    // Con sesión ya abierta, /login?next=/a/<token> lleva directo al destino
+    // (validado: solo rutas internas). Sin `next`, a /inicio como siempre.
+    const destino = safeNext(request.nextUrl.searchParams.get('next'));
+    return NextResponse.redirect(new URL(destino, request.url));
   }
   return response;
 }

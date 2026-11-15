@@ -2,9 +2,11 @@
 import { createClient, createVerifyClient } from '@/lib/supabase/server';
 import { getCapabilities } from '@/lib/capabilities';
 import { registerSchema } from '@/lib/schemas';
+import { safeNext } from '@/lib/safe-next';
 import { redirect } from 'next/navigation';
 
-export type FormState = { error?: string; success?: string } | null;
+/** `next`: a dónde seguir después de un éxito (ruta interna ya validada). */
+export type FormState = { error?: string; success?: string; next?: string } | null;
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
@@ -17,7 +19,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
       return { error: 'Tu correo aún no está verificado. Revisa tu bandeja de entrada.' };
     return { error: 'Correo o contraseña incorrectos.' };
   }
-  redirect('/inicio');
+  // Vuelve a donde iba (p. ej. /a/<token> tras escanear el QR sin sesión),
+  // pero solo si es una ruta interna: nunca un redirect abierto.
+  redirect(safeNext(formData.get('next')));
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -77,7 +81,10 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     }
   }
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const { error } = await supabase.auth.signUp({
+  // Quien llegó a registrarse desde el QR (/registro?next=/a/<token>) sigue
+  // hacia su asistencia al terminar; si no, a /inicio. Solo rutas internas.
+  const next = safeNext(formData.get('next'));
+  const { data: signUpData, error } = await supabase.auth.signUp({
     email: d.email,
     password: d.password,
     options: {
@@ -107,16 +114,20 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   // La cuenta queda activa al instante (Supabase está en autoconfirmación
   // mientras la iglesia no tenga correo saliente propio). No mandamos a nadie
   // a buscar un correo de verificación que no va a llegar.
+  // Con autoconfirmación, signUp ya deja la sesión abierta: el botón lleva
+  // directo a `next`. Si no la dejó, pasa por /login sin perder el destino.
+  const destino = signUpData?.session ? next : `/login?next=${encodeURIComponent(next)}`;
   if (age < minAge) {
     return {
       success:
         'Cuenta creada. Ahora falta un paso: tu representante tiene que autorizarla. ' +
         'Le enviamos el permiso a ' + d.guardian_email + '. ' +
         'Si no le llega, escríbenos y se lo hacemos llegar por WhatsApp. ' +
-        'Mientras tanto ya puedes iniciar sesión, pero no podrás inscribirte ni marcar asistencia.',
+        'Mientras tanto ya puedes entrar, pero no podrás inscribirte ni marcar asistencia.',
+      next: destino,
     };
   }
-  return { success: 'Cuenta creada. Ya puedes iniciar sesión con tu correo y tu contraseña.' };
+  return { success: 'Cuenta creada. Ya puedes entrar con tu correo y tu contraseña.', next: destino };
 }
 
 export async function signOut() {

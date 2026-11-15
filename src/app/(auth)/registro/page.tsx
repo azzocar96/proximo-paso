@@ -1,4 +1,5 @@
 import { getRegistrationPolicy } from '@/lib/actions/auth';
+import { safeNext } from '@/lib/safe-next';
 import { RegistroForm } from './ui';
 
 export const metadata = { title: 'Crear cuenta' };
@@ -8,8 +9,11 @@ export const metadata = { title: 'Crear cuenta' };
  * resuelta. Antes se pedía desde un useEffect, lo que provocaba un parpadeo
  * (a un chico de 15 le aparecía por un instante el aviso de que no podía
  * registrarse) y una petición extra en cada montaje.
+ * El `next` (p. ej. /a/<token> de quien escaneó el QR sin cuenta) se valida
+ * aquí y viaja con el formulario para no perderse al crear la cuenta.
  */
-export default async function RegistroPage() {
+export default async function RegistroPage({ searchParams }: { searchParams: { next?: string } }) {
   const policy = (await getRegistrationPolicy()) ?? { min_age: 18, allow_minors: false };
-  return <RegistroForm minAge={policy.min_age} allowMinors={policy.allow_minors} />;
+  const next = safeNext(searchParams?.next, '');
+  return <RegistroForm minAge={policy.min_age} allowMinors={policy.allow_minors} next={next} />;
 }
