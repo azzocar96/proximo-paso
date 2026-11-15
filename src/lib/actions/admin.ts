@@ -145,9 +145,19 @@ export async function closeAttendance(sessionId: string): Promise<FormState> {
 export async function manualAttendance(sessionId: string, userId: string, reason: string, method: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('manual_attendance', { p_session: sessionId, p_user: userId, p_reason: reason, p_method: method });
-  if (error) return { error: error.message };
+  if (error) return { error: humanizarError(error.message) };
   revalidatePath('/admin/asistencia');
   return { success: 'Asistencia registrada.' };
+}
+
+/** Los errores de las funciones de la base vienen en minúscula y con jerga: aquí se dicen claro. */
+function humanizarError(m: string | undefined): string {
+  const t = (m ?? '').trim();
+  if (/no autorizado/i.test(t)) return 'No tienes permiso sobre esta clase. Pide a la administración que te asigne como servidor del ciclo.';
+  if (/no está inscrita/i.test(t)) return 'Esa persona no está inscrita en este ciclo.';
+  if (/sesión no encontrada/i.test(t)) return 'No encontramos esa clase. Recarga la página.';
+  if (/motivo es obligatorio/i.test(t)) return 'Escribe un motivo de al menos 5 letras.';
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'No pudimos guardar. Intenta de nuevo.';
 }
 export async function removeAttendance(sessionId: string, userId: string, reason: string): Promise<FormState> {
   const supabase = createClient();

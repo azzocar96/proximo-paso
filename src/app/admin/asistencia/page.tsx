@@ -1,14 +1,23 @@
 import { requireStaff } from '@/lib/auth';
 import { AttendancePanel } from './ui';
 import { vigilar } from '@/lib/supabase/vigilar';
+import { utcToChurchLocal } from '@/lib/tz';
 
 export const metadata = { title: 'Asistencia' };
 export default async function AsistenciaAdminPage({ searchParams }: { searchParams: { sesion?: string } }) {
   const { supabase } = await requireStaff();
+  // Antes: orden descendente con las sesiones SIN fecha primero (así ordena
+  // Postgres), y la que venía elegida era una sin fecha. Ahora: con fecha
+  // primero, sin ciclos archivados, y viene elegida la clase de HOY (o la
+  // última que ya pasó).
   const { data: sessions } = await vigilar('app/admin/asistencia/course_sessions', supabase.from('course_sessions')
-    .select('id,step_number,name,session_date,status,is_certification, course_cycles(name)')
-    .order('session_date', { ascending: false }).limit(60));
-  const selected = searchParams.sesion ?? (sessions?.[0]?.id ?? null);
+    .select('id,step_number,name,session_date,status,is_certification, course_cycles!inner(name,status,deleted_at)')
+    .is('course_cycles.deleted_at', null).not('course_cycles.status', 'in', '("archived","cancelled")')
+    .order('session_date', { ascending: false, nullsFirst: false }).limit(60));
+  const hoy = utcToChurchLocal(new Date().toISOString()).slice(0, 10);
+  const deHoy = (sessions ?? []).find((s: any) => s.session_date === hoy);
+  const ultimaPasada = (sessions ?? []).find((s: any) => s.session_date && s.session_date <= hoy);
+  const selected = searchParams.sesion ?? deHoy?.id ?? ultimaPasada?.id ?? (sessions?.[0]?.id ?? null);
   let records: any[] = [], enrolled: any[] = [];
   if (selected) {
     const [{ data: r }, { data: s }] = await Promise.all([
@@ -29,7 +38,7 @@ export default async function AsistenciaAdminPage({ searchParams }: { searchPara
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">Asistencia — corrección manual</h1>
-      <AttendancePanel sessions={sessions ?? []} selectedId={selected} records={records} enrolled={enrolled} pendingRequests={pendingRequests ?? []} />
+      <AttendancePanel sessions={sessions ?? []} selectedId={selected} todayId={deHoy?.id ?? null} records={records} enrolled={enrolled} pendingRequests={pendingRequests ?? []} />
     </div>
   );
 }

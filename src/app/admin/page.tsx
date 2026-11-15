@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { Users, UserCheck, AlertCircle, Award, GraduationCap, HeartHandshake, ArrowRight, TrendingUp } from 'lucide-react';
 import { requireStaff } from '@/lib/auth';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { CYCLE_LABEL } from '@/lib/utils';
+import { CYCLE_LABEL, fmtTime } from '@/lib/utils';
 import { vigilar } from '@/lib/supabase/vigilar';
+import { utcToChurchLocal } from '@/lib/tz';
 
 export const metadata = { title: 'Dashboard' };
 export default async function AdminDashboard() {
@@ -34,6 +35,15 @@ export default async function AdminDashboard() {
   }
   const maxStep = Math.max(1, ...byStep.map((s) => s.count));
 
+  // La clase de HOY, arriba de todo: abrir el QR desde el teléfono eran unos
+  // 5 toques y desplazarse por las tarjetas. La fecha es la de la iglesia.
+  const hoy = utcToChurchLocal(new Date().toISOString()).slice(0, 10);
+  const { data: deHoy } = cycleIds.length
+    ? await vigilar('app/admin/course_sessions_hoy', supabase.from('course_sessions')
+        .select('id,step_number,name,start_time,status,is_certification, course_cycles(name)')
+        .in('cycle_id', cycleIds).eq('session_date', hoy).neq('status', 'cancelled').order('start_time'))
+    : { data: [] as any[] };
+
   const cards = [
     { label: 'Inscritos', value: enrolled ?? 0, href: '/admin/reportes', Icon: Users },
     { label: 'Participantes activos', value: activeP ?? 0, href: '/admin/reportes', Icon: UserCheck },
@@ -48,6 +58,19 @@ export default async function AdminDashboard() {
         <h1 className="text-2xl font-extrabold">Dashboard</h1>
         <p className="text-sm text-gray-500">Vista general del programa en tiempo real.</p>
       </div>
+      {(deHoy ?? []).map((s: any) => (
+        <section key={s.id} className="card border-brand-200 bg-brand-50/50 space-y-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-700">Clase de hoy{s.start_time ? ` · ${fmtTime(s.start_time)}` : ''}</p>
+            <p className="font-bold text-lg">{s.is_certification ? 'Certificación' : s.name}</p>
+            <p className="text-sm text-gray-600">{s.course_cycles?.name}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`/admin/sesiones/${s.id}/qr`} className="btn-primary text-center">Abrir el QR</Link>
+            <Link href={`/admin/asistencia?sesion=${s.id}`} className="btn-secondary text-center">Asistencia a mano</Link>
+          </div>
+        </section>
+      ))}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {cards.map(({ label, value, href, Icon }) => (
           <Link key={label} href={href} className="card card-hover relative overflow-hidden group">

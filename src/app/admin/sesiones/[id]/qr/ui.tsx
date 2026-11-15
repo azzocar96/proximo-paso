@@ -21,7 +21,25 @@ export function QrScreen({ session, initialToken, siteUrl }: {
   const [now, setNow] = useState(Date.now());
   const [attendance, setAttendance] = useState<Att[]>([]);
   const [full, setFull] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const generatingRef = useRef(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const vivo = !!token && new Date(token.expires_at).getTime() > now;
+
+  // Pantalla encendida mientras el QR está vivo: si el teléfono o la tableta se
+  // bloquean solos, el código desaparece mientras la gente intenta escanear.
+  // Donde el navegador no lo permite, no pasa nada (se ignora en silencio).
+  useEffect(() => {
+    if (!vivo) return;
+    let lock: any = null;
+    const pedir = async () => {
+      try { lock = await (navigator as any).wakeLock?.request('screen'); } catch { /* sin soporte */ }
+    };
+    pedir();
+    const alVolver = () => { if (document.visibilityState === 'visible') pedir(); };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => { document.removeEventListener('visibilitychange', alVolver); try { lock?.release(); } catch { /* nada */ } };
+  }, [vivo]);
 
   const base = siteUrl || (typeof window !== 'undefined' ? window.location.origin : '');
 
@@ -37,10 +55,15 @@ export function QrScreen({ session, initialToken, siteUrl }: {
 
   const loadAttendance = useCallback(async () => {
     const supabase = createClient();
+    // attendance_records tiene DOS claves hacia profiles (user_id y recorded_by):
+    // sin nombrar la relación, PostgREST responde PGRST201 y la lista salía
+    // siempre vacía ("0 asistentes") aunque la gente estuviera marcando.
+    // Solo las válidas: una solicitud pendiente no es una asistencia.
     const { data } = await vigilar('app/admin/sesiones/[id]/qr/ui/attendance_records', supabase.from('attendance_records')
-      .select('id,recorded_at,method, profiles(first_name,last_name)')
-      .eq('session_id', session.id).order('recorded_at', { ascending: false }));
+      .select('id,recorded_at,method, profiles!attendance_records_user_id_fkey(first_name,last_name)')
+      .eq('session_id', session.id).eq('result', 'valid').order('recorded_at', { ascending: false }));
     setAttendance((data as any) ?? []);
+    if (generatingRef.current) return; // no pisar el código que se está generando
 
     // Fase 3g: ahora dos personas pueden abrir la asistencia de la misma clase
     // (un servidor del ciclo y un servidor del paso), y abrir revoca el código
@@ -56,6 +79,9 @@ export function QrScreen({ session, initialToken, siteUrl }: {
       if (prev && vivo && prev.token !== vivo.token) {
         setStale('Otra persona generó un código nuevo. Este es el que vale ahora.');
       } else if (prev && !vivo) {
+        // Si el código ya pasó su hora, venció solo: no es que "otro lo cerró".
+        const vencio = new Date(prev.expires_at).getTime() <= Date.now() + 5000;
+        if (vencio) { setStale(null); return prev; }
         setStale('La asistencia se cerró desde otro dispositivo.');
       } else {
         setStale(null);
@@ -74,11 +100,19 @@ export function QrScreen({ session, initialToken, siteUrl }: {
   const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
   const ss = String(remaining % 60).padStart(2, '0');
 
+  // Un doble toque hacía dos llamadas y la segunda revocaba el código de la
+  // primera. Mientras genera, el botón queda bloqueado y el sondeo no pisa.
   async function generate() {
+    if (generatingRef.current) return;
+    generatingRef.current = true; setGenerating(true);
     setError(null); setStale(null);
-    const r = await openAttendance(session.id, ttl);
-    if (r.error) setError(r.error);
-    else setToken({ token: r.token!, expires_at: r.expires_at! });
+    try {
+      const r = await openAttendance(session.id, ttl);
+      if (r.error) setError(r.error);
+      else setToken({ token: r.token!, expires_at: r.expires_at! });
+    } finally {
+      generatingRef.current = false; setGenerating(false);
+    }
   }
   async function close() {
     setError(null); setStale(null);
@@ -112,21 +146,25 @@ export function QrScreen({ session, initialToken, siteUrl }: {
               <p className={`font-mono font-bold ${remaining < 60 ? 'text-red-600' : 'text-gray-700'} text-3xl`}>{mm}:{ss}</p>
               <p className="text-sm text-gray-500">El QR vence automáticamente. Los participantes lo escanean desde la app o con su cámara.</p>
               <div className="flex gap-2 justify-center">
-                <button className="btn-secondary !py-2" onClick={generate}>Regenerar</button>
+                <button className="btn-secondary !py-2" onClick={() => {
+                  if (confirm('¿Generar un código nuevo? El actual deja de servir al instante.')) generate();
+                }} disabled={generating}>{generating ? 'Generando…' : 'Regenerar'}</button>
                 <button className="btn-danger !py-2" onClick={close}>Cerrar asistencia</button>
               </div>
             </>
           ) : (
             <>
               <QrCode className="w-14 h-14 text-gray-300 mx-auto" aria-hidden />
-              <p className="font-semibold">{token && remaining === 0 ? 'El QR venció.' : 'La asistencia está cerrada.'}</p>
+              <p className="font-semibold">{token && remaining === 0 ? 'El QR venció. Si todavía falta gente, abre uno nuevo.' : 'La asistencia está cerrada.'}</p>
               <div className="flex items-center gap-2 justify-center">
                 <label className="text-sm">Duración:</label>
                 <select className="input !w-auto !py-2" value={ttl} onChange={(e) => setTtl(Number(e.target.value))}>
                   {[5, 10, 15, 30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} min</option>)}
                 </select>
               </div>
-              <button className="btn-primary w-full" onClick={generate}>Abrir asistencia y generar QR</button>
+              <button className="btn-primary w-full" onClick={generate} disabled={generating}>
+                {generating ? 'Generando el QR…' : 'Abrir asistencia y generar QR'}
+              </button>
             </>
           )}
         </div>
