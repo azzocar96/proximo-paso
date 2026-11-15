@@ -7,6 +7,8 @@ import { SessionForm, CoordinatorForm, SuggestDateNote, RescheduleForm, Certific
 import { fmtDate, ENROLLMENT_LABEL } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { vigilar } from '@/lib/supabase/vigilar';
+import { getSettings } from '@/lib/settings';
+import { validTz } from '@/lib/tz';
 
 export const metadata = { title: 'Ciclo' };
 export default async function CicloDetailPage({ params }: { params: { id: string } }) {
@@ -15,12 +17,14 @@ export default async function CicloDetailPage({ params }: { params: { id: string
   const isAdmin = ['pastor', 'superadmin'].includes(role);
   const { data: cycle } = await vigilar('app/admin/ciclos/[id]/course_cycles', supabase.from('course_cycles').select('*').eq('id', params.id).maybeSingle());
   if (!cycle) notFound();
-  const [{ data: sessions }, { data: enrollments }, { data: coords }, { data: suggested }] = await Promise.all([
+  const [{ data: sessions }, { data: enrollments }, { data: coords }, { data: suggested }, settings] = await Promise.all([
     supabase.from('course_sessions').select('*').eq('cycle_id', params.id).order('step_number'),
     supabase.from('enrollments').select('id,status,created_at, profiles(id,first_name,last_name,email,phone)').eq('cycle_id', params.id).order('created_at'),
     supabase.from('cycle_coordinators').select('id, profiles(first_name,last_name,email)').eq('cycle_id', params.id),
     supabase.rpc('suggest_certificate_date', { p_cycle: params.id }),
+    getSettings(['church_timezone']),
   ]);
+  const tz = validTz(settings.church_timezone);
   return (
     <div className="space-y-6">
       <Link href="/admin/ciclos" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800"><ArrowLeft className="w-4 h-4" aria-hidden /> Volver a ciclos</Link>
@@ -58,7 +62,7 @@ export default async function CicloDetailPage({ params }: { params: { id: string
       {isAdmin && (
         <section className="space-y-3">
           <h2 className="font-bold text-lg">Datos del ciclo</h2>
-          <CycleForm cycle={cycle} />
+          <CycleForm cycle={cycle} tz={tz} />
         </section>
       )}
 

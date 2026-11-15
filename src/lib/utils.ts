@@ -1,7 +1,20 @@
-export function fmtDate(d?: string | null): string {
+import { DEFAULT_CHURCH_TZ, validTz } from '@/lib/tz';
+
+/**
+ * Fecha larga en español. Una fecha pura ("2026-11-15") se muestra tal cual,
+ * en cualquier zona. Un instante ("2026-11-09 04:59:00+00") se muestra en la
+ * zona de la iglesia: antes salía en UTC (la del servidor) y un cierre de
+ * inscripciones del 8-nov a las 23:59 de Orlando se leía "9 de noviembre".
+ */
+export function fmtDate(d?: string | null, tz: string = DEFAULT_CHURCH_TZ): string {
   if (!d) return '—';
-  const date = new Date(d.includes('T') ? d : d + 'T12:00:00');
-  return date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const date = new Date(soloFecha ? d + 'T12:00:00Z' : d);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString('es-ES', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: soloFecha ? 'UTC' : validTz(tz),
+  });
 }
 export function fmtTime(t?: string | null): string {
   if (!t) return '';

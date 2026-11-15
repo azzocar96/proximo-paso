@@ -5,6 +5,8 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { FormState } from '@/lib/actions/auth';
 import { vigilar } from '@/lib/supabase/vigilar';
+import { getSettings, arr } from '@/lib/settings';
+import { churchLocalToUtcISO, validTz } from '@/lib/tz';
 
 // Nota (Fase 3a): "admin" quedó inerte (ver src/lib/auth.ts). Nivel más alto: superadmin o pastor.
 async function requireStaffAction() {
@@ -28,9 +30,18 @@ export async function saveCycle(cycleId: string | null, _prev: FormState, formDa
     const parsed = cycleSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return { error: parsed.error.errors[0].message };
     const d = parsed.data;
+    // El formulario manda la hora SIN zona ("2026-11-08T23:59"): es la hora de
+    // la iglesia. Guardarla tal cual la volvía UTC (5 h antes en Orlando).
+    const settings = await getSettings(['church_timezone', 'step_names']);
+    const tz = validTz(settings.church_timezone);
+    const regStart = churchLocalToUtcISO(d.registration_start, tz);
+    const regEnd = churchLocalToUtcISO(d.registration_end, tz);
+    if (d.registration_start && !regStart) return { error: 'Revisa la fecha de inicio de inscripciones.' };
+    if (d.registration_end && !regEnd) return { error: 'Revisa la fecha de fin de inscripciones.' };
+    if (regStart && regEnd && regEnd <= regStart) return { error: 'El fin de inscripciones tiene que ser después del inicio.' };
     const row = {
       name: d.name, description: d.description || null,
-      registration_start: d.registration_start || null, registration_end: d.registration_end || null,
+      registration_start: regStart, registration_end: regEnd,
       capacity: d.capacity === '' ? null : d.capacity, status: d.status,
       location_name: d.location_name || null, full_address: d.full_address || null,
       latitude: d.latitude === '' ? null : d.latitude, longitude: d.longitude === '' ? null : d.longitude,
@@ -45,9 +56,19 @@ export async function saveCycle(cycleId: string | null, _prev: FormState, formDa
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase.from('course_cycles').insert({ ...row, created_by: user!.id }).select('id').single();
       if (error) return { error: 'No pudimos crear el ciclo.' };
-      // crear las 4 sesiones vacías
-      for (let i = 1; i <= 4; i++) {
-        await supabase.from('course_sessions').insert({ cycle_id: data.id, step_number: i, name: `Paso ${i}` });
+      // Las 4 sesiones, con el nombre real de cada paso ("Paso 1 · Sígueme"),
+      // tomado de app_settings.step_names; si falta alguno, queda "Paso N".
+      const stepNames = arr<string>(settings, 'step_names');
+      const sesiones = [1, 2, 3, 4].map((i) => {
+        const nombre = typeof stepNames[i - 1] === 'string' ? stepNames[i - 1].trim() : '';
+        return { cycle_id: data.id, step_number: i, name: nombre ? `Paso ${i} · ${nombre}` : `Paso ${i}` };
+      });
+      const { error: sesError } = await supabase.from('course_sessions').insert(sesiones);
+      if (sesError) {
+        // El ciclo ya existe: mejor decirlo que dejar a alguien buscando sesiones que no se crearon.
+        console.error('[saveCycle/course_sessions]', sesError.message);
+        revalidatePath('/admin/ciclos');
+        return { error: 'El ciclo se creó, pero no pudimos crear sus 4 sesiones. Avísale a quien mantiene la app antes de seguir.' };
       }
       revalidatePath('/admin/ciclos');
       redirect(`/admin/ciclos/${data.id}`);

@@ -3,15 +3,18 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { saveCycle } from '@/lib/actions/admin';
 import { Alert } from '@/components/ui/Alert';
 import { CYCLE_LABEL } from '@/lib/utils';
+import { DEFAULT_CHURCH_TZ, utcToChurchLocal } from '@/lib/tz';
 
 function Submit() {
   const { pending } = useFormStatus();
   return <button className="btn-primary" disabled={pending}>{pending ? 'Guardando…' : 'Guardar ciclo'}</button>;
 }
-export function CycleForm({ cycle }: { cycle?: any }) {
+/** `tz`: app_settings.church_timezone, resuelto en el servidor. */
+export function CycleForm({ cycle, tz = DEFAULT_CHURCH_TZ }: { cycle?: any; tz?: string }) {
   const action = saveCycle.bind(null, cycle?.id ?? null);
   const [state, formAction] = useFormState(action, null);
-  const dt = (v?: string | null) => (v ? new Date(v).toISOString().slice(0, 16) : '');
+  // Antes: toISOString() → la hora en UTC (5 h de más en Orlando). Ahora, la de la iglesia.
+  const dt = (v?: string | null) => utcToChurchLocal(v, tz);
   return (
     <form action={formAction} className="card space-y-4">
       {state?.error && <Alert kind="error">{state.error}</Alert>}
@@ -28,6 +31,7 @@ export function CycleForm({ cycle }: { cycle?: any }) {
         <div><label className="label">Inicio de inscripciones</label><input className="input" type="datetime-local" name="registration_start" defaultValue={dt(cycle?.registration_start)} /></div>
         <div><label className="label">Fin de inscripciones</label><input className="input" type="datetime-local" name="registration_end" defaultValue={dt(cycle?.registration_end)} /></div>
       </div>
+      <p className="text-xs text-gray-500 -mt-2">Horas en la zona de la iglesia ({tz}), sin importar desde dónde abras esta página.</p>
       <div className="grid md:grid-cols-3 gap-4">
         <div><label className="label">Capacidad</label><input className="input" type="number" name="capacity" min={1} defaultValue={cycle?.capacity ?? ''} /></div>
         <div><label className="label">Lugar</label><input className="input" name="location_name" defaultValue={cycle?.location_name ?? ''} /></div>
