@@ -8,7 +8,13 @@ import { vigilar } from '@/lib/supabase/vigilar';
 export async function enroll(cycleId: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('enroll_in_cycle', { p_cycle: cycleId });
-  if (error) return { error: error.message.replace(/^.*: /, '') };
+  // Los mensajes de enroll_in_cycle ya están escritos para personas. El
+  // `replace(/^.*: /,'')` de antes cortaba hasta el ÚLTIMO ": " y dejaba el de
+  // inscripción tardía en "te avisamos en cuanto abra el próximo ciclo.".
+  if (error) {
+    const m = (error.message ?? '').trim();
+    return { error: m ? m.charAt(0).toUpperCase() + m.slice(1) : 'No pudimos inscribirte. Intenta de nuevo.' };
+  }
   revalidatePath('/curso'); revalidatePath('/inicio');
   return { success: '¡Inscripción realizada! Nos vemos en el Paso 1.' };
 }

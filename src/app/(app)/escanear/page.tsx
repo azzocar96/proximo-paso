@@ -7,7 +7,8 @@ export default function EscanearPage() {
       <h1 className="text-2xl font-extrabold">Registrar asistencia</h1>
       <p className="text-gray-600 text-sm">
         Apunta la cámara al código QR que muestra en pantalla quien atiende la clase.
-        También puedes escanearlo directamente con la cámara de tu teléfono.
+        Si tienes la app instalada en tu pantalla de inicio, escanéalo desde aquí:
+        la cámara del teléfono lo abre en el navegador, que puede pedirte entrar de nuevo.
       </p>
       <Scanner />
     </div>

@@ -14,18 +14,18 @@ function Submit() {
   );
 }
 
-export function CambiarClaveForm({ nombre, contacto }: { nombre: string; contacto?: { phone?: string; email?: string } }) {
+export function CambiarClaveForm({ nombre, contacto, next = '/inicio' }: { nombre: string; contacto?: { phone?: string; email?: string }; next?: string }) {
   const [state, action] = useFormState(changePassword, null);
   const router = useRouter();
 
   // Al cambiarla, la marca se apaga en la base. Refrescamos para que el
-  // middleware deje pasar y caiga en su inicio.
+  // middleware deje pasar y caiga a donde iba (`next`, ya validado en el servidor).
   useEffect(() => {
     if (state?.success) {
-      router.replace('/inicio');
+      router.replace(next);
       router.refresh();
     }
-  }, [state?.success, router]);
+  }, [state?.success, router, next]);
 
   return (
     <form action={action} className="space-y-4">

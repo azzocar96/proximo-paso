@@ -4,6 +4,7 @@ import { fmtDate, CYCLE_LABEL, ENROLLMENT_LABEL } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EnrollButton, WithdrawButton } from './ui';
 import { vigilar } from '@/lib/supabase/vigilar';
+import { utcToChurchLocal } from '@/lib/tz';
 
 export const metadata = { title: 'Mi curso' };
 export default async function CursoPage() {
@@ -11,8 +12,16 @@ export default async function CursoPage() {
   const { data: myEnrollments } = await vigilar('app/(app)/curso/enrollments', supabase.from('enrollments')
     .select('*, course_cycles(id,name,description,status,location_name,full_address,certificate_delivery_date)')
     .eq('user_id', user.id).order('created_at', { ascending: false }));
-  const { data: openCycles } = await vigilar('app/(app)/curso/course_cycles', supabase.from('course_cycles')
-    .select('*').eq('status', 'registration_open').order('registration_start'));
+  const { data: rawCycles } = await vigilar('app/(app)/curso/course_cycles', supabase.from('course_cycles')
+    .select('*, course_sessions(session_date,status)').eq('status', 'registration_open').is('deleted_at', null).order('registration_start'));
+  // Solo se ofrece "Inscribirme" donde de verdad se puede: plazo vigente y sin
+  // clases ya pasadas (misma regla que aplica la base). Antes se mostraba el
+  // botón y la persona chocaba con el error después de tocarlo.
+  const hoy = utcToChurchLocal(new Date().toISOString()).slice(0, 10);
+  const ahora = new Date().toISOString();
+  const openCycles = (rawCycles ?? []).filter((c: any) =>
+    (!c.registration_end || new Date(c.registration_end).toISOString() > ahora)
+    && !(c.course_sessions ?? []).some((s: any) => s.status !== 'cancelled' && s.session_date && s.session_date < hoy));
   const enrolledIds = new Set((myEnrollments ?? []).filter(e => !['withdrawn','cancelled'].includes(e.status)).map((e) => e.cycle_id));
 
   return (
@@ -37,7 +46,7 @@ export default async function CursoPage() {
 
       <h2 className="text-lg font-bold">Ciclos con inscripción abierta</h2>
       {(openCycles ?? []).length === 0 && (
-        <p className="card text-gray-600 text-sm">Por ahora no hay ciclos con inscripciones abiertas. Vuelve pronto o revisa los anuncios.</p>
+        <p className="card text-gray-600 text-sm">Por ahora no hay un ciclo con inscripciones abiertas. Como las clases van en orden, no se puede entrar a un ciclo que ya empezó. Tu cuenta queda lista para el próximo; si tienes dudas, pregunta en la iglesia después del servicio.</p>
       )}
       {(openCycles ?? []).map((c) => (
         <section key={c.id} className="card space-y-2">

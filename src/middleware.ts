@@ -56,6 +56,8 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/cambiar-clave';
     url.search = '';
+    // Conserva a dónde iba (p. ej. /a/<token> o /admin) para seguir ahí al cambiarla.
+    url.searchParams.set('next', path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 
