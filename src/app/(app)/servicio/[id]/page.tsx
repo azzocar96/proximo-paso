@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { siteUrl } from '@/lib/site';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
@@ -33,7 +34,7 @@ export default async function ServicioQrPage({ params }: { params: { id: string 
       <Link href="/servicio" className="text-sm text-gray-500 inline-flex items-center gap-1">
         <ChevronLeft className="w-4 h-4" aria-hidden /> Volver a Mi servicio
       </Link>
-      <QrScreen session={session} initialToken={token ?? null} siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? ''} />
+      <QrScreen session={session} initialToken={token ?? null} siteUrl={siteUrl()} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use server';
 import { createClient, createVerifyClient } from '@/lib/supabase/server';
+import { siteUrl } from '@/lib/site';
 import { getCapabilities } from '@/lib/capabilities';
 import { registerSchema } from '@/lib/schemas';
 import { safeNext } from '@/lib/safe-next';
@@ -93,7 +94,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
       return { error: 'Falta marcar que tu representante conoce y autoriza tu participación.' };
     }
   }
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const site = siteUrl();
   // Quien llegó a registrarse desde el QR (/registro?next=/a/<token>) sigue
   // hacia su asistencia al terminar; si no, a /inicio. Solo rutas internas.
   const next = safeNext(formData.get('next'));
@@ -134,8 +135,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     return {
       success:
         'Cuenta creada. Ahora falta un paso: tu representante tiene que autorizarla. ' +
-        'Le enviamos el permiso a ' + d.guardian_email + '. ' +
-        'Si no le llega, escríbenos y se lo hacemos llegar por WhatsApp. ' +
+        'La iglesia le hará llegar el enlace del permiso por WhatsApp (o avísale a quien atiende la clase). ' +
         'Mientras tanto ya puedes entrar, pero no podrás inscribirte ni marcar asistencia.',
       next: destino,
     };
@@ -160,7 +160,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
     return { error: 'Todavía no podemos enviar correos desde la app, así que ese enlace no te llegaría. Escríbele a la iglesia y te devolvemos el acceso en el momento.' };
   }
   const supabase = createClient();
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const site = siteUrl();
   await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${site}/auth/callback?next=/restablecer` });
   return { success: 'Si el correo existe, te enviamos un enlace para restablecer tu contraseña. Si en unos minutos no te llega, avísale a un líder o al administrador y te ayudamos a entrar.' };
 }
@@ -262,7 +262,7 @@ export async function changeEmail(_prev: FormState, formData: FormData): Promise
   if (!caps.email_outbound) {
     return { error: 'Todavía no podemos enviar el correo de confirmación, así que este cambio quedaría a medias. Escríbele a la iglesia con el correo nuevo y te lo cambiamos nosotros.' };
   }
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const site = siteUrl();
   const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${site}/auth/callback?next=/perfil` });
   const ok = `Si ese correo está libre, te enviamos un enlace a ${email}. Ábrelo desde ahí para confirmar el cambio; hasta entonces sigues entrando con el actual.`;
   if (error) {

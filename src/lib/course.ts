@@ -23,7 +23,7 @@ export type Progress = {
 
 export async function getProgress(supabase: SupabaseClient, enrollmentId: string): Promise<Progress | null> {
   const { data, error } = await supabase.rpc('get_progress', { p_enrollment: enrollmentId });
-  if (error) return null;
+  if (error) { console.error('[get_progress]', error.message); return null; }
   return data as Progress;
 }
 

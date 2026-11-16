@@ -1,11 +1,12 @@
 import { Check, Lock, Award } from 'lucide-react';
 import type { Progress } from '@/lib/course';
+import { todayInChurch } from '@/lib/tz';
 
 // El curso como un camino: cuatro pasos y el certificado al final. Se lee de
 // un vistazo dónde va la persona sin abrir Progreso.
 export function Recorrido({ progress }: { progress: Progress }) {
   const pasos = progress.steps.filter((s) => !s.is_certification).slice(0, 4);
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = todayInChurch();
   const items = [
     ...pasos.map((s) => ({
       key: `p${s.step}`, label: `Paso ${s.step}`,

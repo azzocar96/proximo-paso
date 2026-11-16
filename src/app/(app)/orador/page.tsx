@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { todayInChurch } from '@/lib/tz';
 import { Newspaper, ArrowRight } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
@@ -30,7 +31,7 @@ export default async function OradorPage() {
   const { data: sessions } = await vigilar('app/(app)/orador/course_sessions', supabase.from('course_sessions')
     .select('id,step_number,name,session_date,status, course_cycles(name)')
     .in('step_number', stepNumbers).eq('is_certification', false)
-    .gte('session_date', new Date().toISOString().slice(0, 10))
+    .gte('session_date', todayInChurch())
     .order('session_date', { ascending: true }).limit(12));
 
   return (

@@ -9,7 +9,18 @@ export const dynamic = 'force-dynamic';
 
 export default async function VerificarPage({ params }: { params: { codigo: string } }) {
   const supabase = createClient();
-  const { data } = await vigilar('app/verificar/[codigo]/verify_certificate', supabase.rpc('verify_certificate', { p_code: params.codigo }));
+  const { data, error } = await vigilar('app/verificar/[codigo]/verify_certificate', supabase.rpc('verify_certificate', { p_code: params.codigo }));
+  // Un fallo de conexión no es 'no encontrado': no se afirma nada falso de un certificado real.
+  if (error) return (
+    <main className="min-h-screen flex items-center justify-center px-4 bg-gray-50">
+      <div className="card w-full max-w-md text-center space-y-4">
+        <AlertTriangle className="w-14 h-14 text-amber-500 mx-auto" aria-hidden />
+        <h1 className="text-xl font-bold">No pudimos comprobarlo ahora</h1>
+        <p className="text-sm text-gray-600">Intenta de nuevo en un minuto.</p>
+        <Link href={`/verificar/${params.codigo}`} className="btn-primary w-full">Intentar de nuevo</Link>
+      </div>
+    </main>
+  );
   const r = data as { found: boolean; name?: string; course?: string; date?: string; valid?: boolean } | null;
   return (
     <main className="min-h-screen flex items-center justify-center px-4 bg-gray-50">

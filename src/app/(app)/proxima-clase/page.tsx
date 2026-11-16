@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { todayInChurch } from '@/lib/tz';
 import { Church, CalendarDays, Clock3, MapPin, Lock } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { getActiveEnrollment, getProgress } from '@/lib/course';
@@ -17,6 +18,8 @@ export default async function ProximaClasePage() {
       <Link href={p ? '/certificado' : '/curso'} className="btn-primary">{p ? 'Ver mi certificado' : 'Inscribirme'}</Link>
     </div>;
   }
+  const yaPaso = !!next.date && next.date < todayInChurch();
+  const faltaRequisito = next.step === 4 && p.steps_done >= 3 && (!p.test_done || !p.dream_team_done);
   const { data: session } = await vigilar('app/(app)/proxima-clase/course_sessions', supabase.from('course_sessions').select('*').eq('id', next.session_id).single());
   return (
     <div className="space-y-5">
@@ -30,10 +33,19 @@ export default async function ProximaClasePage() {
         {session?.location_name && <p className="inline-flex items-center gap-1.5"><MapPin className="w-4 h-4 text-brand-600" aria-hidden /> {session.location_name}</p>}
         {!next.unlocked && (
           <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3 flex items-center gap-2">
-            <Lock className="w-4 h-4 shrink-0" aria-hidden /> Para asistir a esta clase primero debes completar el paso o requisito anterior.
+            <Lock className="w-4 h-4 shrink-0" aria-hidden /> {faltaRequisito
+              ? 'Antes de esta clase te falta completar el test y el formulario Dream Team.'
+              : 'Las clases van en orden: primero tienes que tener confirmado el paso anterior.'}
           </p>
         )}
-        {next.unlocked && <Link href="/escanear" className="btn-primary w-full">Registrar asistencia con QR</Link>}
+        {!next.unlocked && faltaRequisito && !p.test_done && <Link href="/test" className="btn-primary w-full">Hacer el test</Link>}
+        {!next.unlocked && faltaRequisito && p.test_done && !p.dream_team_done && <Link href="/dream-team" className="btn-primary w-full">Llenar el Dream Team</Link>}
+        {!next.unlocked && !faltaRequisito && <Link href="/progreso" className="btn-secondary w-full">Ver mi progreso</Link>}
+        {next.unlocked && yaPaso && (
+          <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3">Esta clase ya pasó y no quedó tu asistencia. Si asististe, pide que te la confirmen desde tu progreso.</p>
+        )}
+        {next.unlocked && yaPaso && <Link href="/progreso" className="btn-primary w-full">Ir a mi progreso</Link>}
+        {next.unlocked && !yaPaso && <Link href="/escanear" className="btn-primary w-full">Registrar asistencia con QR</Link>}
       </div>
     </div>
   );

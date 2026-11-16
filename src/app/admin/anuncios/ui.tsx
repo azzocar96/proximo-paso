@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { saveAnnouncement, deleteAnnouncement } from '@/lib/actions/admin';
 import { Alert } from '@/components/ui/Alert';
 import { fmtDate } from '@/lib/utils';
+import { utcToChurchLocal } from '@/lib/tz';
 
 const AUD_LABEL: Record<string, string> = {
   all: 'Todos', cycle: 'Un ciclo', ministry: 'Un ministerio', role: 'Un rol', certified: 'Certificados',
@@ -18,7 +19,7 @@ export function AnnouncementForm({ ann, cycles, ministries }: { ann?: any; cycle
   const action = saveAnnouncement.bind(null, ann?.id ?? null);
   const [state, formAction] = useFormState(action, null);
   const [aud, setAud] = useState(ann?.audience ?? 'all');
-  const dt = (v?: string | null) => (v ? new Date(v).toISOString().slice(0, 16) : '');
+  const dt = (v?: string | null) => utcToChurchLocal(v); // hora de la iglesia, no UTC
   return (
     <form action={formAction} className="space-y-3 text-sm">
       {state?.error && <Alert kind="error">{state.error}</Alert>}

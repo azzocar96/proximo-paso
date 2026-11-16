@@ -3,6 +3,7 @@
 // Toda la autorización real vive en las RPC de las migraciones 026 y 027:
 // aquí no se decide nada, solo se llama y se traduce el resultado.
 import { createClient } from '@/lib/supabase/server';
+import { siteUrl } from '@/lib/site';
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/actions/auth';
 
@@ -50,7 +51,7 @@ export async function adminGuardianLink(userId: string): Promise<{ error?: strin
   const supabase = createClient();
   const { data, error } = await supabase.rpc('admin_guardian_link', { p_user: userId });
   if (error) return { error: friendly(error) };
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://proximo-paso.netlify.app';
+  const site = siteUrl();
   revalidatePath('/admin/representantes');
   return { link: `${site}/autorizar/${data as string}` };
 }

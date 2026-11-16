@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { siteUrl } from '@/lib/site';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { getSettings, str } from '@/lib/settings';
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   } catch (e) {
     console.error('[settings]', (e as Error)?.message ?? e);
   }
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://proximo-paso.netlify.app';
+  const site = siteUrl();
   const description = `${course} es el curso de membresía de ${church}: cuatro clases presenciales para conocer la iglesia, descubrir tu propósito y empezar a servir.`;
   return {
     metadataBase: new URL(site),

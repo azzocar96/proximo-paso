@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { siteUrl } from '@/lib/site';
 import { createClient } from '@/lib/supabase/server';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import QRCode from 'qrcode';
@@ -21,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const signatures: { name: string; title: string }[] =
     (settingsRows?.find((r) => r.key === 'certificate_signatures')?.value as any) ?? [];
 
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const site = siteUrl();
   const verifyUrl = `${site}/verificar/${cert.verify_code}`;
   const qrPng = await QRCode.toBuffer(verifyUrl, { width: 240, margin: 1 });
 

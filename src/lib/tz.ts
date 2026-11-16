@@ -78,3 +78,8 @@ export function utcToChurchLocal(iso: string | null | undefined, tz: string = DE
   const z = (n: number) => String(n).padStart(2, '0');
   return `${p.y}-${z(p.mo)}-${z(p.d)}T${z(p.h)}:${z(p.mi)}`;
 }
+
+/** La fecha de HOY en la iglesia ("YYYY-MM-DD"). El servidor vive en UTC: desde las 7 PM de Orlando, `new Date().toISOString()` ya dice mañana. */
+export function todayInChurch(tz: string = DEFAULT_CHURCH_TZ): string {
+  return utcToChurchLocal(new Date().toISOString(), tz).slice(0, 10);
+}

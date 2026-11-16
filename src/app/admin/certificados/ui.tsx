@@ -31,8 +31,14 @@ export function CertTable({ certs }: { certs: any[] }) {
       {issuable.length > 1 && (
         <button className="btn-primary !py-2" disabled={pending}
           onClick={() => run(async () => {
-            for (const c of issuable) await approveCertificate(c.id);
-            return { success: `${issuable.length} certificados aprobados.` };
+            let ok = 0; const fallos: string[] = [];
+            for (const c of issuable) {
+              const r = await approveCertificate(c.id);
+              if (r?.error) fallos.push(r.error); else ok++;
+            }
+            return fallos.length
+              ? { error: `Aprobados ${ok} de ${issuable.length}. Falló: ${fallos[0]}` }
+              : { success: `${ok} certificados aprobados.` };
           })}>Aprobar todos los pendientes ({issuable.length})</button>
       )}
       <div className="card overflow-x-auto">

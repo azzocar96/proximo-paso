@@ -55,6 +55,7 @@ export default async function TestPage() {
 
   if (mode === 'external_url') {
     const url = str(s, 'assessment_external_url', '');
+    if (!url || !activeId) return <Locked msg="La iglesia todavía no terminó de configurar el test. Escríbenos desde Mensajes y te avisamos cuando esté listo." href="/mensajes" cta="Escribir a la iglesia" />;
     return <ExternalTest url={url} assessmentId={activeId} />;
   }
 
@@ -63,13 +64,15 @@ export default async function TestPage() {
     .select('id,title,description,is_demo, assessment_sections(id,title,position, assessment_questions(id,question_type,text,required,position,scale_min,scale_max, assessment_options(id,text,position)))')
     .eq('id', activeId).eq('is_active', true).maybeSingle());
   if (!assessment) return <Locked msg="La iglesia aún no configuró el test. Vuelve más tarde." href="/inicio" cta="Volver" />;
+  const totalPreguntas = ((assessment as any).assessment_sections ?? []).reduce((n: number, sec: any) => n + (sec.assessment_questions ?? []).length, 0);
+  if (totalPreguntas === 0) return <Locked msg="El test todavía no tiene preguntas. Escríbenos desde Mensajes y te avisamos cuando esté listo." href="/mensajes" cta="Escribir a la iglesia" />;
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">{assessment.title}</h1>
       {assessment.is_demo && (
         <p className="text-xs font-bold text-amber-700 bg-amber-50 rounded-xl p-3">
-          Este es un test de DEMOSTRACIÓN. La iglesia debe cargar su test real desde el panel administrativo.
+          Este test es una versión de muestra mientras la iglesia carga el definitivo.
         </p>
       )}
       {assessment.description && <p className="text-gray-600 text-sm">{assessment.description}</p>}

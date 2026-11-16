@@ -116,7 +116,7 @@ export async function saveSession(sessionId: string, _prev: FormState, formData:
 export async function assignCoordinator(cycleId: string, email: string): Promise<FormState> {
   try {
     const { supabase } = await requireAdminAction();
-    const { data: prof } = await vigilar('lib/actions/admin/profiles', supabase.from('profiles').select('id').ilike('email', email.trim()).maybeSingle());
+    const { data: prof } = await vigilar('lib/actions/admin/profiles', supabase.from('profiles').select('id').eq('email', email.trim().toLowerCase()).maybeSingle());
     if (!prof) return { error: 'No existe un usuario con ese correo.' };
     const { error } = await supabase.from('cycle_coordinators').insert({ cycle_id: cycleId, user_id: prof.id });
     if (error) return { error: error.code === '23505' ? 'Ya sirve en este ciclo.' : 'No pudimos asignarlo.' };
@@ -199,8 +199,11 @@ export async function overrideRequirement(enrollmentId: string, kind: 'test' | '
 // ---------- usuarios / roles ----------
 export async function setRole(userId: string, role: string): Promise<FormState> {
   const supabase = createClient();
+  // Nadie se cambia el rol a sí mismo: un clic equivocado dejaba la app sin administrador.
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user?.id === userId) return { error: 'No puedes cambiar tu propio rol. Pídeselo a otro administrador.' };
   const { error } = await supabase.rpc('set_user_role', { p_user: userId, p_role: role });
-  if (error) return { error: error.message };
+  if (error) return { error: humanizarError(error.message) };
   revalidatePath('/admin/usuarios');
   return { success: 'Rol actualizado.' };
 }
@@ -292,7 +295,7 @@ export async function saveMinistry(ministryId: string | null, _prev: FormState, 
 // ---------- líderes de ministerio (solo superadmin; lo valida la RPC) ----------
 export async function assignMinistryLeader(ministryId: string, email: string): Promise<FormState> {
   const supabase = createClient();
-  const { data: prof } = await vigilar('lib/actions/admin/profiles', supabase.from('profiles').select('id').ilike('email', email.trim()).maybeSingle());
+  const { data: prof } = await vigilar('lib/actions/admin/profiles', supabase.from('profiles').select('id').eq('email', email.trim().toLowerCase()).maybeSingle());
   if (!prof) return { error: 'No existe un usuario con ese correo.' };
   const { error } = await supabase.rpc('assign_ministry_leader', { p_user: prof.id, p_ministry: ministryId });
   if (error) return { error: error.message };
@@ -334,14 +337,17 @@ export async function saveAnnouncement(annId: string | null, _prev: FormState, f
     const parsed = announcementSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return { error: parsed.error.errors[0].message };
     const d = parsed.data;
+    const tzAnuncio = validTz((await getSettings(['church_timezone'])).church_timezone);
     const row = {
       title: d.title, content: d.content, audience: d.audience,
       cycle_id: d.audience === 'cycle' && d.cycle_id ? d.cycle_id : null,
       ministry_id: d.audience === 'ministry' && d.ministry_id ? d.ministry_id : null,
       role: d.audience === 'role' && d.role ? d.role : null,
-      publish_at: d.publish_at || new Date().toISOString(),
-      expires_at: d.expires_at || null, priority: d.priority,
+      // datetime-local = hora de la iglesia (antes se guardaba como UTC: 5 h antes).
+      publish_at: churchLocalToUtcISO(d.publish_at, tzAnuncio) ?? new Date().toISOString(),
+      expires_at: churchLocalToUtcISO(d.expires_at, tzAnuncio), priority: d.priority,
     };
+    if (row.expires_at && row.expires_at <= row.publish_at) return { error: 'La fecha en que expira tiene que ser posterior a la de publicación.' };
     const q = annId
       ? supabase.from('announcements').update(row).eq('id', annId)
       : supabase.from('announcements').insert({ ...row, author_id: user.id });
@@ -462,7 +468,7 @@ export async function addDreamTeamQuestion(text: string, type: string, optionsCs
 export async function assignStepSpeaker(step: number, email: string, bio: string, phone: string): Promise<FormState> {
   try {
     const { supabase } = await requireAdminAction();
-    const { data: prof } = await vigilar('lib/actions/admin/profiles', supabase.from('profiles').select('id').ilike('email', email.trim()).maybeSingle());
+    const { data: prof } = await vigilar('lib/actions/admin/profiles', supabase.from('profiles').select('id').eq('email', email.trim().toLowerCase()).maybeSingle());
     if (!prof) return { error: 'No existe un usuario con ese correo.' };
     const { error } = await supabase.rpc('assign_step_speaker', { p_step: step, p_user: prof.id, p_bio: bio || null, p_phone: phone || null });
     if (error) return { error: error.message };

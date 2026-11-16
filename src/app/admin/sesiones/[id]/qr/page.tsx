@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { siteUrl } from '@/lib/site';
 import { requireStaff } from '@/lib/auth';
 import { QrScreen } from './ui';
 import { vigilar } from '@/lib/supabase/vigilar';
@@ -13,5 +14,5 @@ export default async function QrPage({ params }: { params: { id: string } }) {
     .select('token,expires_at').eq('session_id', params.id).eq('revoked', false)
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false }).limit(1).maybeSingle());
-  return <QrScreen session={session} initialToken={token ?? null} siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? ''} />;
+  return <QrScreen session={session} initialToken={token ?? null} siteUrl={siteUrl()} />;
 }

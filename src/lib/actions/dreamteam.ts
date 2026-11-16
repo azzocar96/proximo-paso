@@ -40,8 +40,16 @@ export async function saveDreamTeam(payload: unknown, complete: boolean): Promis
   const p = await getProgress(supabase, enrollment.id);
   if (!p?.dream_team_unlocked && !p?.dream_team_done)
     return { error: 'El formulario se desbloquea al completar el Paso 3.' };
-  if (complete && !d.contact_consent)
-    return { error: 'Para enviar el formulario debes autorizar que la iglesia te contacte.' };
+  if (complete) {
+    // Antes solo se exigía el consentimiento: se podía enviar vacío y contaba como requisito cumplido.
+    const falta: string[] = [];
+    if (d.interest_areas.length === 0) falta.push('tus áreas de interés');
+    if (d.talents.length === 0) falta.push('tus talentos');
+    if (d.weekly_availability.length === 0) falta.push('tu disponibilidad');
+    if (d.ministry_interest_ids.length === 0) falta.push('al menos un ministerio');
+    if (falta.length) return { error: 'Para enviar el formulario falta marcar ' + falta.join(', ') + '.' };
+    if (!d.contact_consent) return { error: 'Para enviar el formulario debes autorizar que la iglesia te contacte.' };
+  }
 
   const { data: form, error } = await supabase.from('dream_team_forms').upsert({
     user_id: user.id, enrollment_id: enrollment.id,
@@ -64,9 +72,10 @@ export async function saveDreamTeam(payload: unknown, complete: boolean): Promis
   if (d.extra) {
     for (const [qid, value] of Object.entries(d.extra)) {
       if (value == null || value === '') continue;
-      await supabase.from('dream_team_answers').upsert(
+      const { error: eAns } = await supabase.from('dream_team_answers').upsert(
         { form_id: form.id, question_id: qid, value: JSON.parse(JSON.stringify(value)) },
         { onConflict: 'form_id,question_id' });
+      if (eAns) { console.error('[dream_team_answers]', eAns.message); return { error: 'No pudimos guardar una de tus respuestas. Intenta de nuevo.' }; }
     }
   }
   if (complete) {

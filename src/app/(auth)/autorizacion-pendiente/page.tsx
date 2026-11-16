@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { getCapabilities } from '@/lib/capabilities';
 import { Clock, LogOut } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { getSettings, str } from '@/lib/settings';
@@ -27,6 +28,7 @@ export default async function AutorizacionPendientePage() {
   const s = await getSettings(['church_contact']);
   const contacto = (s.church_contact ?? {}) as { email?: string; phone?: string };
   const revocado = estado === 'revoked';
+  const caps = await getCapabilities();
 
   return (
     <div className="space-y-4">
@@ -47,10 +49,12 @@ export default async function AutorizacionPendientePage() {
             {data?.guardian_first_name ? ` ${data.guardian_first_name}` : ' tu representante'} nos dé su permiso.
           </p>
           <p className="text-sm text-gray-700">
-            Le enviamos el enlace a <b>{data?.guardian_email}</b>. Pídele que lo abra y confirme: es un clic.
+            {caps.email_outbound
+              ? <>Le enviamos el enlace a <b>{data?.guardian_email}</b>. Pídele que lo abra y confirme: es un clic.</>
+              : <>El permiso se da con un enlace que la iglesia le manda por WhatsApp a tu representante. Es un clic.</>}
           </p>
           <div className="rounded-xl bg-brand-50/60 border border-brand-200/70 p-3 text-sm text-gray-700">
-            ¿No le llegó? Escríbenos y se lo mandamos por WhatsApp al número que registraste.
+            {caps.email_outbound ? '¿No le llegó? Escríbenos y se lo mandamos por WhatsApp al número que registraste.' : 'Para que se lo enviemos hoy mismo, escríbenos o acércate a quien atiende la clase:'}
             {contacto.phone && <><br />{contacto.phone}</>}
             {contacto.email && <><br />{contacto.email}</>}
           </div>

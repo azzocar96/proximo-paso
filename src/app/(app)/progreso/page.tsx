@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { todayInChurch } from '@/lib/tz';
 import { CheckCircle2, Clock, CircleDot, Lock } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { getActiveEnrollment, getProgress, progressPercent } from '@/lib/course';
@@ -19,9 +20,9 @@ export default async function ProgresoPage() {
   if (!p) return <p className="card">No pudimos cargar tu progreso. Intenta de nuevo.</p>;
 
   const items: { label: string; sub?: string; state: 'done' | 'pending' | 'review' | 'locked'; href?: string; requestSessionId?: string }[] = [];
-  const now = new Date();
+  const hoy = todayInChurch(); // una clase "ya pasó" cuando su día terminó EN LA IGLESIA
   for (const s of p.steps.filter((x) => x.step <= 3 && !x.is_certification)) {
-    const past = s.date ? new Date(s.date + 'T23:59:59') < now : false;
+    const past = s.date ? s.date < hoy : false;
     const requestable = s.unlocked && !s.attended && !s.pending && past;
     items.push({
       label: s.name, sub: s.date ? `${fmtDate(s.date)}${s.start_time ? ' · ' + fmtTime(s.start_time) : ''}` : 'Fecha por confirmar',
@@ -33,7 +34,7 @@ export default async function ProgresoPage() {
   items.push({ label: 'Formulario Dream Team', state: p.dream_team_done ? 'done' : p.dream_team_unlocked ? 'pending' : 'locked', href: '/dream-team' });
   const s4 = p.steps.find((x) => x.step === 4);
   if (s4) {
-    const past4 = s4.date ? new Date(s4.date + 'T23:59:59') < now : false;
+    const past4 = s4.date ? s4.date < hoy : false;
     const requestable4 = s4.unlocked && !s4.attended && !s4.pending && past4;
     items.push({
       label: s4.name, sub: s4.date ? fmtDate(s4.date) : 'Fecha por confirmar',
@@ -41,7 +42,7 @@ export default async function ProgresoPage() {
       requestSessionId: requestable4 ? s4.session_id : undefined,
     });
   }
-  items.push({ label: 'Certificado', state: p.eligible_for_certificate ? 'pending' : 'locked', href: '/certificado' });
+  items.push({ label: 'Certificado', state: p.status === 'certified' ? 'done' : p.eligible_for_certificate ? 'pending' : 'locked', href: '/certificado' });
   // Sesión de certificación (5º domingo, si el ciclo la tiene): entrega presencial
   const certSession = p.steps.find((x) => x.is_certification);
   if (certSession) {

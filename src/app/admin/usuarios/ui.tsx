@@ -39,7 +39,15 @@ export function UsersTable({ users, canSetRoles, publishers = [] }: { users: any
                 <td>
                   {canSetRoles ? (
                     <select className="input !py-1.5 !px-2 text-sm" defaultValue={topRole(u.user_roles ?? [])} disabled={pending}
-                      onChange={(e) => start(async () => setMsg(await setRole(u.id, e.target.value)))}>
+                      onChange={(e) => {
+                        const el = e.currentTarget; const antes = topRole(u.user_roles ?? []); const nuevo = el.value;
+                        if (!confirm(`¿Cambiar el rol de ${u.first_name} ${u.last_name} de "${ROLE_LABEL[antes]}" a "${ROLE_LABEL[nuevo]}"?`)) { el.value = antes; return; }
+                        start(async () => {
+                          const r = await setRole(u.id, nuevo);
+                          setMsg(r);
+                          if (r?.error) el.value = antes; else router.refresh();
+                        });
+                      }}>
                       {Object.entries(ROLE_LABEL).filter(([k]) => k !== 'admin').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                       {topRole(u.user_roles ?? []) === 'admin' && <option value="admin">{ROLE_LABEL.admin}</option>}
                     </select>
@@ -48,7 +56,11 @@ export function UsersTable({ users, canSetRoles, publishers = [] }: { users: any
                 <td>
                   <button className={`badge ${u.account_status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}`}
                     disabled={pending}
-                    onClick={() => start(async () => setMsg(await setAccountStatus(u.id, u.account_status === 'active' ? 'suspended' : 'active')))}>
+                    onClick={() => {
+                      const suspender = u.account_status === 'active';
+                      if (!confirm(suspender ? `¿Suspender la cuenta de ${u.first_name} ${u.last_name}? No podrá usar la app hasta que la reactives.` : `¿Reactivar la cuenta de ${u.first_name} ${u.last_name}?`)) return;
+                      start(async () => { setMsg(await setAccountStatus(u.id, suspender ? 'suspended' : 'active')); router.refresh(); });
+                    }}>
                     {u.account_status === 'active' ? 'Activa' : 'Suspendida'}
                   </button>
                 </td>

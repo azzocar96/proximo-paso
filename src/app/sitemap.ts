@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { siteUrl } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://proximo-paso.netlify.app';
+  const site = siteUrl();
   const now = new Date();
   return [
     { url: `${site}/`, lastModified: now, changeFrequency: 'monthly', priority: 1 },

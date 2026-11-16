@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { todayInChurch } from '@/lib/tz';
 import { ScanLine, CalendarDays, BookOpen, Megaphone, CheckCircle2, CircleDot, Lock, ArrowRight, HeartHandshake } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { getActiveEnrollment, getProgress, progressPercent, nextActivity } from '@/lib/course';
@@ -41,7 +42,7 @@ export default async function InicioPage() {
       .select('id,name,location_name,registration_end,course_sessions(session_date,step_number)')
       .eq('status', 'registration_open').is('deleted_at', null).order('registration_start');
     if (error) console.error('[inicio/course_cycles]', error.message);
-    const hoy = new Date().toISOString().slice(0, 10);
+    const hoy = todayInChurch();
     ciclosAbiertos = (abiertos ?? [])
       .filter((c: any) => !c.registration_end || c.registration_end > new Date().toISOString())
       .map((c: any) => {
@@ -53,7 +54,7 @@ export default async function InicioPage() {
   }
 
   const nextSession = progress?.steps.find((s) => !s.attended && s.date);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInChurch();
   const sessionToday = progress?.steps.find((s) => s.date === today && s.status === 'open');
 
   return (

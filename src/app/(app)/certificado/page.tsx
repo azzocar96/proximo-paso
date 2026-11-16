@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { siteUrl } from '@/lib/site';
 import { GraduationCap } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { fmtDate, CERT_LABEL } from '@/lib/utils';
@@ -23,7 +24,7 @@ export default async function CertificadoPage() {
     );
   }
   const downloadable = ['issued', 'physical_pending', 'ready_for_pickup', 'delivered'].includes(cert.status);
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const site = siteUrl();
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">Mi certificado</h1>
@@ -33,8 +34,12 @@ export default async function CertificadoPage() {
         <p className="text-gray-600">{cert.full_name}</p>
         <p className="text-sm text-gray-500">{cert.church_name}{cert.completion_date ? ` · ${fmtDate(cert.completion_date)}` : ''}</p>
         <StatusBadge status={cert.status} label={CERT_LABEL[cert.status]} />
-        {cert.status === 'eligible' && <p className="text-sm text-amber-700">Tu certificado está en proceso de aprobación por la iglesia.</p>}
-        {cert.status === 'pending_approval' && <p className="text-sm text-amber-700">Tu certificado está pendiente de aprobación final.</p>}
+        {['eligible', 'pending_approval'].includes(cert.status) && (
+          <>
+            <p className="text-sm text-amber-700">Ya cumpliste todo. La iglesia está revisando tu certificado; cuando lo apruebe lo podrás descargar aquí. No tienes que hacer nada más.</p>
+            <Link href="/ministerios" className="btn-secondary w-full">Mientras tanto, conoce los ministerios</Link>
+          </>
+        )}
         {cert.status === 'revoked' && <p className="text-sm text-red-700">Este certificado fue revocado. Contacta a la iglesia si crees que es un error.</p>}
         {downloadable && (
           <div className="flex flex-col sm:flex-row gap-2">
@@ -44,10 +49,12 @@ export default async function CertificadoPage() {
               url={`${site}/verificar/${cert.verify_code}`} />
           </div>
         )}
-        <p className="text-xs text-gray-400 break-all">
-          Código de verificación: <b>{cert.verify_code}</b><br />
-          Cualquier persona puede verificarlo en {site}/verificar
-        </p>
+        {downloadable && (
+          <p className="text-xs text-gray-400 break-all">
+            Código de verificación: <b>{cert.verify_code}</b><br />
+            Cualquier persona puede verificarlo en {site}/verificar
+          </p>
+        )}
       </div>
     </div>
   );
