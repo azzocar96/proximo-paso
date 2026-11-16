@@ -4,6 +4,7 @@ import { siteUrl } from '@/lib/site';
 import { getCapabilities } from '@/lib/capabilities';
 import { registerSchema } from '@/lib/schemas';
 import { safeNext } from '@/lib/safe-next';
+import { revisarCorreo } from '@/lib/email-typos';
 import { redirect } from 'next/navigation';
 
 /** `next`: a dónde seguir después de un éxito (ruta interna ya validada). */
@@ -57,6 +58,14 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   });
   if (!parsed.success) return { error: parsed.error.errors[0].message };
   const d = parsed.data;
+  // El correo, dos veces e igual; y sin errores de dedo evidentes. Lo del
+  // formulario es comodidad; esto es lo que manda.
+  const repetido = String(formData.get('email_confirm') ?? '').trim().toLowerCase();
+  if (repetido !== d.email) return { error: 'Los dos correos no son iguales. Revísalos.' };
+  const revision = revisarCorreo(d.email);
+  if (revision.imposible) return { error: `Ese correo tiene un error al final. ¿Quisiste escribir ${revision.sugerencia}?` };
+  if (revision.sugerencia && formData.get('email_ok') !== 'on')
+    return { error: `Ese correo parece tener un error. ¿Quisiste escribir ${revision.sugerencia}? Si está bien así, márcalo y vuelve a enviar.` };
   const supabase = createClient();
 
   // La validación de edad se repite aquí a propósito: lo del formulario es

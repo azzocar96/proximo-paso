@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import { useRouter } from 'next/navigation';
 import { manualAttendance, removeAttendance, approveAttendanceRequest, rejectAttendanceRequest } from '@/lib/actions/admin';
 import { Alert } from '@/components/ui/Alert';
@@ -68,8 +69,8 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
                     onClick={() => start(async () => { setMsg(await approveAttendanceRequest(r.id)); router.refresh(); })}>
                     Aprobar
                   </button>
-                  <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-                    const motivo = prompt('Motivo para rechazar (obligatorio, queda en auditoría):');
+                  <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+                    const motivo = await pedirMotivo('¿Por qué rechazas esta solicitud?', { boton: 'Rechazar', peligro: true });
                     if (!motivo) return;
                     start(async () => { setMsg(await rejectAttendanceRequest(r.id, motivo)); router.refresh(); });
                   }}>
@@ -106,8 +107,8 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
               <li key={r.id} className="py-2">
                 <div className="flex justify-between">
                   <span>{r.profiles?.first_name} {r.profiles?.last_name}</span>
-                  <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-                    const motivo = prompt('Motivo para eliminar esta asistencia (obligatorio, queda en auditoría):');
+                  <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+                    const motivo = await pedirMotivo('¿Por qué eliminas esta asistencia?', { boton: 'Eliminar', peligro: true });
                     if (!motivo) return;
                     start(async () => { setMsg(await removeAttendance(selectedId!, r.user_id, motivo)); router.refresh(); });
                   }}>Eliminar</button>

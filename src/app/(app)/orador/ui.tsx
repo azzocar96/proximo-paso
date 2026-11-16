@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import { useRouter } from 'next/navigation';
 import { approveAttendanceRequest, rejectAttendanceRequest } from '@/lib/actions/admin';
 import { Alert } from '@/components/ui/Alert';
@@ -30,8 +31,8 @@ export function SpeakerRequests({ requests }: { requests: any[] }) {
                 onClick={() => start(async () => { setMsg(await approveAttendanceRequest(r.id)); router.refresh(); })}>
                 Aprobar
               </button>
-              <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-                const motivo = prompt('Motivo para rechazar (obligatorio, queda en auditoría):');
+              <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+                const motivo = await pedirMotivo('¿Por qué rechazas esta solicitud?', { boton: 'Rechazar', peligro: true });
                 if (!motivo) return;
                 start(async () => { setMsg(await rejectAttendanceRequest(r.id, motivo)); router.refresh(); });
               }}>

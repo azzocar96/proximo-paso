@@ -9,6 +9,7 @@ export default async function DreamTeamPage() {
   const { supabase, user } = await requireUser();
   const enrollment = await getActiveEnrollment(supabase, user.id);
   const p = enrollment ? await getProgress(supabase, enrollment.id) : null;
+  if (enrollment && !p) return <Locked msg="No pudimos cargar tu progreso en este momento. No es un problema de tu inscripción: intenta de nuevo en un minuto." href="/dream-team" cta="Intentar de nuevo" />;
   if (!p) return <Locked msg="Inscríbete en un ciclo para acceder al formulario." href="/curso" cta="Ver ciclos" />;
   if (!p.dream_team_unlocked && !p.dream_team_done)
     return <Locked msg="El formulario Dream Team se desbloquea cuando completas el Paso 3." href="/progreso" cta="Ver mi progreso" />;

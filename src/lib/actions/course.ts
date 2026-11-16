@@ -1,5 +1,6 @@
 'use server';
 import { createClient } from '@/lib/supabase/server';
+import { decirError } from '@/lib/errores';
 import { profileSchema, contactSchema } from '@/lib/schemas';
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/actions/auth';
@@ -48,7 +49,7 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
       const { data: prof } = await vigilar('lib/actions/course/profiles', supabase.from('profiles')
         .select('guardian_name,guardian_contact,guardian_consent').eq('id', user.id).single());
       if (!prof?.guardian_name || !prof?.guardian_contact || prof?.guardian_consent !== true) {
-        return { error: `Con esa fecha eres menor de ${minAge} años y necesitamos los datos de tu representante. Escríbenos desde Contacto y lo resolvemos.` };
+        return { error: `Con esa fecha eres menor de ${minAge} años y necesitamos los datos de tu representante. Escríbenos desde Mensajes y lo resolvemos.` };
       }
     }
   }
@@ -69,7 +70,7 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
 export async function requestAttendanceApproval(sessionId: string, message: string): Promise<FormState> {
   const supabase = createClient();
   const { data, error } = await supabase.rpc('request_attendance_approval', { p_session: sessionId, p_message: message });
-  if (error) return { error: error.message };
+  if (error) return { error: decirError(error.message) };
   const r = data as { ok: boolean; message: string };
   if (!r.ok) return { error: r.message };
   revalidatePath('/progreso'); revalidatePath('/inicio');

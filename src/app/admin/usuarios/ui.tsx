@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import Link from 'next/link';
 import { setRole, setAccountStatus } from '@/lib/actions/admin';
 import { acceptMemberRequest, rejectMemberRequest } from '@/lib/actions/ministry';
@@ -113,8 +114,8 @@ export function RoleChangeRequests({ requests }: { requests: any[] }) {
                 onClick={() => start(async () => { setMsg(await acceptMemberRequest(r.id)); router.refresh(); })}>
                 Aceptar
               </button>
-              <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-                const motivo = prompt('Motivo del rechazo (obligatorio, la persona podrá verlo):');
+              <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+                const motivo = await pedirMotivo('¿Por qué rechazas esta solicitud?', { ayuda: 'Obligatorio. La persona podrá leerlo.', boton: 'Rechazar', peligro: true });
                 if (!motivo) return;
                 start(async () => { setMsg(await rejectMemberRequest(r.id, motivo)); router.refresh(); });
               }}>

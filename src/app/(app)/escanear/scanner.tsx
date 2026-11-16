@@ -9,6 +9,7 @@ export function Scanner() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(false);
+  const [otroQr, setOtroQr] = useState(false);
   const router = useRouter();
   const stopRef = useRef<() => void>(() => {});
 
@@ -34,6 +35,8 @@ export function Scanner() {
           if (code?.data) {
             const m = code.data.match(/\/a\/([a-f0-9]{64})/i);
             if (m) { stop(); router.push(`/a/${m[1]}`); return; }
+            // Vio un QR, pero no es el de la clase (p. ej. el del afiche de registro).
+            setOtroQr(true);
           }
         }
         raf = requestAnimationFrame(tick);
@@ -42,7 +45,7 @@ export function Scanner() {
       const stop = () => { cancelAnimationFrame(raf); stream.getTracks().forEach((t) => t.stop()); setActive(false); };
       stopRef.current = stop;
     } catch {
-      setError('No pudimos acceder a la cámara. Da permiso de cámara o escanea el QR con la app de cámara de tu teléfono.');
+      setError('No pudimos usar la cámara. Dale permiso de cámara a esta página (candado junto a la dirección › Permisos) o escanea el QR con la cámara normal de tu teléfono.');
     }
   }
 
@@ -58,7 +61,8 @@ export function Scanner() {
         )}
         <canvas ref={canvasRef} className="hidden" />
       </div>
-      {active && <p className="text-center text-sm text-gray-500">Buscando código QR…</p>}
+      {active && !otroQr && <p className="text-center text-sm text-gray-500">Buscando código QR…</p>}
+      {active && otroQr && <Alert kind="warn">Ese código no es el de asistencia. Apunta al QR que muestra en pantalla quien atiende la clase.</Alert>}
     </div>
   );
 }

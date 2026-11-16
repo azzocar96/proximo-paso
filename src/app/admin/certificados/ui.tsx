@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import { useRouter } from 'next/navigation';
 import { approveCertificate, revokeCertificate, setCertificateStatus, saveSetting } from '@/lib/actions/admin';
 import { Alert } from '@/components/ui/Alert';
@@ -63,8 +64,8 @@ export function CertTable({ certs }: { certs: any[] }) {
                   {c.status === 'physical_pending' && <button className="underline" disabled={pending} onClick={() => run(() => setCertificateStatus(c.id, 'ready_for_pickup'))}>Listo p/ retirar</button>}
                   {c.status === 'ready_for_pickup' && <button className="underline" disabled={pending} onClick={() => run(() => setCertificateStatus(c.id, 'delivered'))}>Entregado</button>}
                   {!['revoked'].includes(c.status) && (
-                    <button className="text-red-600 underline" disabled={pending} onClick={() => {
-                      const motivo = prompt('Motivo de revocación (obligatorio):');
+                    <button className="text-red-600 underline" disabled={pending} onClick={async () => {
+                      const motivo = await pedirMotivo('¿Por qué revocas este certificado?', { boton: 'Revocar', peligro: true });
                       if (motivo) run(() => revokeCertificate(c.id, motivo));
                     }}>Revocar</button>
                   )}

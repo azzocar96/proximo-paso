@@ -51,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <TopBar {...barra} />
         <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-6">{children}</main>
       </div>
-      <BottomNav />
+      <BottomNav f={{ canSeeMinistries, canSeeWall, isServant, isLeader, isSpeaker, isStaff }} />
     </div>
   );
 }

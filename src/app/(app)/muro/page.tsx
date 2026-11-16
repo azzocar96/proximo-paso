@@ -32,7 +32,7 @@ export default async function MuroPage({ searchParams }: { searchParams: { w?: s
       <div className="space-y-4">
         <h1 className="text-2xl font-extrabold">Muro</h1>
         {/* No silenciar errores del RPC: sin esto, un fallo se vería como "no tienes muros" (lección migración 010) */}
-        {wallsError && <div className="card text-sm text-red-600">{wallsError.message}</div>}
+        {wallsError && <div className="card text-sm text-red-600">No pudimos cargar los muros. Intenta de nuevo en un momento.</div>}
         <div className="card text-center py-10 space-y-2">
           <Newspaper className="w-10 h-10 mx-auto text-gray-300" aria-hidden />
           <p className="font-medium">Aún no tienes muros disponibles</p>
@@ -86,14 +86,14 @@ export default async function MuroPage({ searchParams }: { searchParams: { w?: s
           desaparezcan sin rastro (lección del incidente de permisos). */}
       {ref.wall === 'general' && (bdError || newsError) && (
         <p className="text-xs text-red-600">
-          No pudimos cargar las novedades: {(bdError ?? newsError)?.message}
+          No pudimos cargar las novedades. Intenta de nuevo en un momento.
         </p>
       )}
       {ref.wall === 'general' && (
         <Novedades birthdays={(birthdays as any[]) ?? []} news={(news as any[]) ?? []} />
       )}
       {canPost && <Composer refData={ref} />}
-      {error && <div className="card text-sm text-red-600">{error.message}</div>}
+      {error && <div className="card text-sm text-red-600">No pudimos cargar las publicaciones. Intenta de nuevo en un momento.</div>}
       {!error && posts.length === 0 && (
         <div className="card text-center py-8 text-sm text-gray-500">
           Todavía no hay publicaciones en este muro. {canPost ? 'Sé quien publique la primera.' : 'Vuelve pronto.'}

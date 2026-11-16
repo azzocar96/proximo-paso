@@ -15,7 +15,16 @@ export const dynamic = 'force-dynamic';
  */
 export default async function AutorizarPage({ params }: { params: { token: string } }) {
   const supabase = createClient();
-  const { data } = await vigilar('app/autorizar/[token]/get_guardian_request', supabase.rpc('get_guardian_request', { p_token: params.token }));
+  const { data, error } = await vigilar('app/autorizar/[token]/get_guardian_request', supabase.rpc('get_guardian_request', { p_token: params.token }));
+  if (error) return (
+    <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-gradient-to-b from-brand-50 to-white">
+      <div className="card w-full max-w-md space-y-4 text-center">
+        <h1 className="text-xl font-bold">No pudimos abrir el enlace ahora</h1>
+        <p className="text-sm text-gray-600">Es un problema de conexión, no del enlace. Intenta de nuevo en un minuto.</p>
+        <a href={`/autorizar/${params.token}`} className="btn-primary w-full block">Intentar de nuevo</a>
+      </div>
+    </main>
+  );
   const r = (data ?? { estado: 'no_existe' }) as {
     estado: 'pendiente' | 'ya_autorizado' | 'caducado' | 'no_existe';
     menor?: string; representante?: string;

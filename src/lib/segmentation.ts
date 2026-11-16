@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { todasLasFilas } from '@/lib/supabase/paginar';
 import { vigilar } from '@/lib/supabase/vigilar';
 
 /**
@@ -114,15 +115,13 @@ export async function fetchSegmentationRows(
   supabase: SupabaseClient,
   filters: SegmentFilters
 ): Promise<SegmentRow[]> {
-  const { data, error } = await supabase.from('profiles').select(`
+  // De 1000 en 1000: PostgREST corta ahí sin avisar.
+  const profileRows = await todasLasFilas<any>('lib/segmentation/profiles', () => supabase.from('profiles').select(`
     id, first_name, middle_name, last_name, email, phone, birth_date,
     enrollments(status, cycle_id, created_at, course_cycles(name)),
     dream_team_forms(ministry_interest_ids),
     assessment_attempts(completed_at, assessment_results(dimension_scores, external_result))
-  `);
-  if (error) throw new Error(error.message);
-
-  const profileRows = (data ?? []) as any[];
+  `).order('created_at').order('id'));
 
   // resolver nombres de ministerios (una sola consulta para todos los ids usados)
   const ministryIdsSet = new Set<string>();

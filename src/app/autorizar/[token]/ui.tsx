@@ -16,7 +16,7 @@ export function AutorizarForm({ token, menor, iglesia }: { token: string; menor:
         <h1 className="text-xl font-bold text-green-700">Autorización registrada</h1>
         <Alert kind="success">{estado.success}</Alert>
         <p className="text-sm text-gray-600">
-          Ya puedes cerrar esta página. Te escribiremos a este mismo correo cuando pase algo importante.
+          Ya puedes cerrar esta página. La iglesia te avisará cuando pase algo importante.
           Si {menor} está contigo, ya puede entrar a la app con su correo y su contraseña.
         </p>
         <Link href="/login" className="btn-primary w-full">Ir a la app</Link>
@@ -44,7 +44,7 @@ export function AutorizarForm({ token, menor, iglesia }: { token: string; menor:
         <p className="flex gap-2">
           <Bell className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden />
           <span>
-            Que te avisemos a este correo cada vez que pase algo importante: cuando se inscriba a un ciclo,
+            Que te avisemos cada vez que pase algo importante: cuando se inscriba a un ciclo,
             cada vez que se registre su asistencia, cuando reciba su certificado y si cambia su correo o su contraseña.
           </span>
         </p>

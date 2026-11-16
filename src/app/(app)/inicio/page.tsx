@@ -93,7 +93,13 @@ export default async function InicioPage() {
         </Link>
       )}
 
-      {enrollment && progress ? (
+      {enrollment && !progress ? (
+        <section className="card space-y-3">
+          <h2 className="font-bold">{enrollment.course_cycles?.name}</h2>
+          <p className="text-sm text-gray-600">No pudimos cargar tu progreso en este momento. No es un problema de tu inscripción: intenta de nuevo en un minuto.</p>
+          <Link href="/inicio" className="btn-secondary text-sm !py-2">Intentar de nuevo</Link>
+        </section>
+      ) : enrollment && progress ? (
         <section className="card space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-bold">{enrollment.course_cycles?.name}</h2>

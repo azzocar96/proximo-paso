@@ -1,5 +1,6 @@
 'use server';
 import { createClient } from '@/lib/supabase/server';
+import { decirError } from '@/lib/errores';
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/actions/auth';
 import { getActiveEnrollment, getProgress } from '@/lib/course';
@@ -80,7 +81,7 @@ export async function saveDreamTeam(payload: unknown, complete: boolean): Promis
   }
   if (complete) {
     const { error: e2 } = await supabase.rpc('complete_dream_team', { p_form: form.id });
-    if (e2) return { error: e2.message };
+    if (e2) return { error: decirError(e2.message) };
   }
   revalidatePath('/dream-team'); revalidatePath('/progreso'); revalidatePath('/inicio');
   return { success: complete ? '¡Formulario Dream Team enviado!' : 'Borrador guardado.' };

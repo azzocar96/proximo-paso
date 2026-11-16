@@ -4,6 +4,7 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { ShieldCheck } from 'lucide-react';
 import { signUp } from '@/lib/actions/auth';
 import { Alert } from '@/components/ui/Alert';
+import { revisarCorreo } from '@/lib/email-typos';
 import Link from 'next/link';
 
 function Submit({ blocked }: { blocked: boolean }) {
@@ -33,6 +34,13 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
   const qs = next ? `?next=${encodeURIComponent(next)}` : '';
   const [birth, setBirth] = useState('');
   const [alreadyMember, setAlreadyMember] = useState(false);
+  // El correo es la llave de la cuenta y aquí nadie lo verifica por correo:
+  // se escribe dos veces y se avisa de los errores de dedo (.coom, gmial…).
+  const [email, setEmail] = useState('');
+  const [email2, setEmail2] = useState('');
+  const [emailOk, setEmailOk] = useState(false);
+  const revision = revisarCorreo(email);
+  const noCoinciden = email2.length > 0 && email.trim().toLowerCase() !== email2.trim().toLowerCase();
 
   const age = ageFrom(birth);
   const invalidDate = birth.length === 10 && age === null;
@@ -131,7 +139,27 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
       )}
 
       <div><label className="label" htmlFor="email">Correo electrónico *</label>
-        <input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
+        <input className="input" id="email" name="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" required
+          value={email} onChange={(e) => { setEmail(e.target.value); setEmailOk(false); }} aria-describedby="email_help" />
+        <p id="email_help" className="text-xs text-gray-500 mt-1">Con este correo vas a entrar siempre. Escríbelo con cuidado: no te enviamos un correo para confirmarlo.</p>
+        {revision.sugerencia && (
+          <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm space-y-2">
+            <p>{revision.imposible ? 'Ese correo tiene un error al final.' : 'Ese correo parece tener un error.'} ¿Quisiste escribir <b>{revision.sugerencia}</b>?</p>
+            <button type="button" className="btn-secondary !py-2 w-full" onClick={() => { setEmail(revision.sugerencia!); setEmail2(''); }}>Sí, corregirlo</button>
+            {!revision.imposible && (
+              <label className="flex items-start gap-2 text-xs text-gray-700">
+                <input type="checkbox" name="email_ok" className="mt-0.5 w-4 h-4" checked={emailOk} onChange={(e) => setEmailOk(e.target.checked)} />
+                <span>No, mi correo está bien escrito así.</span>
+              </label>
+            )}
+          </div>
+        )}
+      </div>
+      <div><label className="label" htmlFor="email_confirm">Repite tu correo *</label>
+        <input className="input" id="email_confirm" name="email_confirm" type="email" autoComplete="off" inputMode="email" autoCapitalize="none" required
+          value={email2} onChange={(e) => setEmail2(e.target.value)} onPaste={(e) => e.preventDefault()} />
+        {noCoinciden && <p className="text-xs text-red-600 mt-1">Los dos correos no son iguales. Revísalos.</p>}
+      </div>
       <div><label className="label" htmlFor="password">Contraseña * (mínimo 8 caracteres)</label>
         <input className="input" id="password" name="password" type="password" minLength={8} autoComplete="new-password" required /></div>
       {/* Fase 3f: levantar la mano. Marcarlo NO da acceso a nada todavía —
@@ -162,7 +190,7 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
         <input type="checkbox" name="privacy_consent" className="mt-1 w-5 h-5" required />
         <span>Acepto la <Link href="/privacidad" target="_blank" className="text-brand-600 underline">política de privacidad</Link> y el uso de mis datos para el curso. *</span>
       </label>
-      <Submit blocked={tooYoungToRegister || futureDate || invalidDate} />
+      <Submit blocked={tooYoungToRegister || futureDate || invalidDate || noCoinciden || revision.imposible || (!!revision.sugerencia && !emailOk)} />
       <p className="text-sm text-center">¿Ya tienes cuenta? <Link className="text-brand-600 underline" href={`/login${qs}`}>Inicia sesión</Link></p>
     </form>
   );

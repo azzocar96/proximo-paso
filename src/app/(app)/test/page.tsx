@@ -12,6 +12,7 @@ export default async function TestPage() {
   const enrollment = await getActiveEnrollment(supabase, user.id);
   const p = enrollment ? await getProgress(supabase, enrollment.id) : null;
 
+  if (enrollment && !p) return <Locked msg="No pudimos cargar tu progreso en este momento. No es un problema de tu inscripción: intenta de nuevo en un minuto." href="/test" cta="Intentar de nuevo" />;
   if (!p) return <Locked msg="Inscríbete en un ciclo para acceder al test." href="/curso" cta="Ver ciclos" />;
   if (!p.test_unlocked && !p.test_done)
     return <Locked msg="El test se desbloquea cuando completas el Paso 3." href="/progreso" cta="Ver mi progreso" />;

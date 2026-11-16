@@ -11,7 +11,7 @@ function friendly(error: { code?: string; message: string }): string {
   // La función todavía no existe en la base (migración pendiente de aplicar):
   // se dice tal cual, en vez de un "algo salió mal" que no ayuda a nadie.
   if (error.code === 'PGRST202' || error.code === '42883') {
-    return 'Esta acción todavía no está disponible: falta aplicar un cambio en la base. Avísale a Jesús.';
+    return 'Esta acción todavía no está disponible: falta un ajuste técnico. Avísale a quien mantiene la app.';
   }
   console.error('[bandejas]', error.code, error.message);
   return 'No pudimos completar la acción. Vuelve a intentarlo en un minuto.';

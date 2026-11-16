@@ -6,16 +6,15 @@ con verificación pública y vinculación a ministerios.
 
 **Stack:** Next.js 14 (App Router, TypeScript, Server Actions) · Tailwind CSS · Supabase (Auth + Postgres con RLS + Storage) · Netlify · mobile-first · preparada para PWA.
 
-## Estado (verificado el 15-nov-2026)
-En producción en https://proximo-paso.netlify.app (Netlify, despliegue continuo desde `main`), con
-usuarios reales desde el 8-nov-2026.
-Base en Supabase con las migraciones **001–032 aplicadas**; **033, 034 y 035 escritas y probadas en
-rollback contra producción, sin aplicar** (se corren en el SQL Editor, en orden).
+## Estado (verificado el 16-nov-2026)
+En producción en https://proximo-paso.netlify.app (Netlify, despliegue continuo desde `main`).
+Base reseteada a cero el 16-nov-2026, a la espera de mudarse a un dominio propio (ver `src/lib/site.ts`
+y el ajuste `site_url`). Migraciones **001–036 aplicadas**; la **037 está escrita y probada en rollback**.
 El detalle vivo y el porqué de cada decisión están en `_MEMORIA\app-iglesia.md` (fuera del repo).
 
 ## Estructura
 ```
-supabase/migrations/ 001–035, numeradas; se aplican en orden y una por una
+supabase/migrations/ 001–037, numeradas; se aplican en orden y una por una
 supabase/            seeds de demostración (solo desarrollo), guía de Supabase y mantenimiento/ (SQL de una sola vez)
 src/app/(auth)/      login, registro, recuperar, restablecer, cambiar-clave, autorizacion-pendiente
 src/app/(app)/       la app del participante y del miembro (inicio, curso, progreso, escanear, test,

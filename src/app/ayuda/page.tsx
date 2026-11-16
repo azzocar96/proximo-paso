@@ -98,7 +98,7 @@ export default async function AyudaPage() {
             teléfono de tu papá, mamá o representante.
           </p>
           <p>
-            A esa persona le llega un enlace para autorizar tu cuenta. <b>Hasta que lo haga, tu cuenta existe
+            La iglesia le hace llegar a esa persona un enlace (por WhatsApp) para autorizar tu cuenta. <b>Hasta que lo haga, tu cuenta existe
             pero no puedes inscribirte ni marcar asistencia.</b> Y cuando pase algo importante —te inscribes,
             marcas asistencia, recibes el certificado— también se lo avisamos a ella.
           </p>

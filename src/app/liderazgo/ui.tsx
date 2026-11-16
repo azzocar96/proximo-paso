@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition, useRef } from 'react';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import { useRouter } from 'next/navigation';
 import { Pencil, UserPlus, HandHeart, MessageSquarePlus } from 'lucide-react';
 import { NuevaConversacion } from '@/app/(app)/mensajes/ui';
@@ -37,8 +38,8 @@ export function JoinRequestRow({ request, myOptions, allPrefs, since, canReject 
           </button>
         ))}
         {canReject && (
-          <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-            const motivo = prompt('Motivo del rechazo (obligatorio, la persona podrá verlo):');
+          <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+            const motivo = await pedirMotivo('¿Por qué rechazas esta solicitud?', { ayuda: 'Obligatorio. La persona podrá leerlo.', boton: 'Rechazar', peligro: true });
             if (!motivo) return;
             start(async () => { setMsg(await rejectMemberRequest(request.id, motivo)); router.refresh(); });
           }}>
@@ -76,8 +77,8 @@ export function OtherRequestRow({ request, kindLabel, ministryName, since }: {
           onClick={() => start(async () => { setMsg(await acceptMemberRequest(request.id)); router.refresh(); })}>
           Aceptar
         </button>
-        <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-          const motivo = prompt('Motivo del rechazo (obligatorio, la persona podrá verlo):');
+        <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+          const motivo = await pedirMotivo('¿Por qué rechazas esta solicitud?', { ayuda: 'Obligatorio. La persona podrá leerlo.', boton: 'Rechazar', peligro: true });
           if (!motivo) return;
           start(async () => { setMsg(await rejectMemberRequest(request.id, motivo)); router.refresh(); });
         }}>
@@ -109,8 +110,8 @@ export function MemberRow({ member }: {
           <button type="button" className="text-brand-700 text-xs inline-flex items-center gap-1" onClick={() => setEscribir((v) => !v)}>
             <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden /> Escribir
           </button>
-          <button className="text-red-600 underline text-xs" disabled={pending} onClick={() => {
-            const motivo = prompt('Motivo para dar de baja (obligatorio, queda en auditoría). La persona vuelve a la comunidad general:');
+          <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
+            const motivo = await pedirMotivo('¿Por qué le das de baja del ministerio?', { ayuda: 'Obligatorio. Queda registrado. La persona vuelve a la comunidad general.', boton: 'Dar de baja', peligro: true });
             if (!motivo) return;
             start(async () => { setMsg(await removeMinistryMember(member.ministry_id, member.user_id, motivo)); router.refresh(); });
           }}>

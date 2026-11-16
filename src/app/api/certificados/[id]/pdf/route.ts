@@ -31,24 +31,39 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const { width, height } = page.getSize();
   const font = await pdf.embedFont(StandardFonts.HelveticaBold);
   const fontR = await pdf.embedFont(StandardFonts.Helvetica);
-  const brand = rgb(0.12, 0.25, 0.69);
+  const brand = rgb(0.996, 0.278, 0.012); // #FE4703, el naranja de Próximo Paso (antes un azul ajeno a la marca)
   const gray = rgb(0.35, 0.35, 0.35);
 
   // marco
   page.drawRectangle({ x: 24, y: 24, width: width - 48, height: height - 48, borderColor: brand, borderWidth: 3 });
   page.drawRectangle({ x: 32, y: 32, width: width - 64, height: height - 64, borderColor: rgb(0.96, 0.62, 0.04), borderWidth: 1 });
 
-  const center = (text: string, y: number, f = font, size = 24, color = rgb(0, 0, 0)) => {
-    const w = f.widthOfTextAtSize(text, size);
-    page.drawText(text, { x: (width - w) / 2, y, size, font: f, color });
+  // Las fuentes estándar del PDF solo saben Latin-1: un nombre con un carácter
+  // fuera de ahí (ő, ş, un emoji) hacía fallar TODO el certificado con error 500.
+  // Se conserva lo que cabe (á, ñ, ü…) y lo demás se pasa a su letra base.
+  const seguro = (v: unknown): string => Array.from(String(v ?? '')).map((ch) => {
+    const c = ch.codePointAt(0) ?? 0;
+    if ((c >= 0x20 && c <= 0x7e) || (c >= 0xa1 && c <= 0xff)) return ch;
+    const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return /^[\x20-\x7e]+$/.test(base) ? base : '';
+  }).join('').replace(/\s+/g, ' ').trim();
+
+  // Centrado, y si el texto no cabe en la hoja se achica hasta que quepa.
+  const center = (raw: unknown, y: number, f = font, size = 24, color = rgb(0, 0, 0)) => {
+    const text = seguro(raw);
+    if (!text) return;
+    let sz = size;
+    while (sz > 8 && f.widthOfTextAtSize(text, sz) > width - 120) sz -= 1;
+    const w = f.widthOfTextAtSize(text, sz);
+    page.drawText(text, { x: (width - w) / 2, y, size: sz, font: f, color });
   };
 
-  center(cert.church_name.toUpperCase(), height - 100, fontR, 16, gray);
+  center(String(cert.church_name ?? '').toUpperCase(), height - 100, fontR, 16, gray);
   center('CERTIFICADO', height - 150, font, 40, brand);
   center('otorgado a', height - 185, fontR, 14, gray);
   center(cert.full_name, height - 235, font, 32);
   center(`por completar satisfactoriamente el curso`, height - 270, fontR, 14, gray);
-  center(`«${cert.course_name}»`, height - 300, font, 22, brand);
+  center(`«${seguro(cert.course_name)}»`, height - 300, font, 22, brand);
   if (cert.completion_date) {
     const d = new Date(cert.completion_date + 'T12:00:00')
       .toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -56,23 +71,25 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   }
 
   // firmas configurables
-  const sigCount = Math.min(signatures.length, 3);
+  const firmas = (Array.isArray(signatures) ? signatures : []).filter((x) => seguro(x?.name));
+  const sigCount = Math.min(firmas.length, 3);
   if (sigCount > 0) {
     const slotW = (width - 200) / sigCount;
-    signatures.slice(0, 3).forEach((s, i) => {
+    firmas.slice(0, 3).forEach((s, i) => {
       const cx = 100 + slotW * i + slotW / 2;
       page.drawLine({ start: { x: cx - 90, y: 120 }, end: { x: cx + 90, y: 120 }, thickness: 1, color: gray });
-      const nw = fontR.widthOfTextAtSize(s.name, 11);
-      page.drawText(s.name, { x: cx - nw / 2, y: 105, size: 11, font: fontR });
-      const tw = fontR.widthOfTextAtSize(s.title ?? '', 9);
-      page.drawText(s.title ?? '', { x: cx - tw / 2, y: 92, size: 9, font: fontR, color: gray });
+      const nombre = seguro(s.name); const cargo = seguro(s.title);
+      const nw = fontR.widthOfTextAtSize(nombre, 11);
+      page.drawText(nombre, { x: cx - nw / 2, y: 105, size: 11, font: fontR });
+      const tw = fontR.widthOfTextAtSize(cargo, 9);
+      if (cargo) page.drawText(cargo, { x: cx - tw / 2, y: 92, size: 9, font: fontR, color: gray });
     });
   }
 
   // QR de verificación + código
   const qrImg = await pdf.embedPng(qrPng);
   page.drawImage(qrImg, { x: width - 130, y: 46, width: 84, height: 84 });
-  page.drawText(`Verificación: ${cert.verify_code}`, { x: 48, y: 52, size: 9, font: fontR, color: gray });
+  page.drawText(`Verificación: ${seguro(cert.verify_code)}`, { x: 48, y: 52, size: 9, font: fontR, color: gray });
   page.drawText(verifyUrl, { x: 48, y: 40, size: 8, font: fontR, color: gray });
 
   const bytes = await pdf.save();

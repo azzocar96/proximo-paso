@@ -1,7 +1,12 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { createAssessment, toggleAssessment, addSection, addQuestion, saveSetting } from '@/lib/actions/admin';
+import { createAssessment, toggleAssessment, addSection, addQuestion, saveSetting, saveTestMode, updateQuestion, deleteQuestion, renameSection, deleteSection, deleteAssessment } from '@/lib/actions/admin';
+import { pedirMotivo } from '@/lib/pedir-motivo';
+
+const TIPO: Record<string, string> = {
+  single_choice: 'una opción', multiple_choice: 'varias opciones', scale: 'escala', short_text: 'texto corto', long_text: 'texto largo',
+};
 import { Alert } from '@/components/ui/Alert';
 
 export function AssessmentAdmin({ assessments, mode, externalUrl, activeId }: {
@@ -24,36 +29,36 @@ export function AssessmentAdmin({ assessments, mode, externalUrl, activeId }: {
       <section className="card space-y-3">
         <h2 className="font-bold">Modo del test</h2>
         <div className="flex flex-wrap gap-3 items-center">
-          <label className="flex items-center gap-2"><input type="radio" checked={m === 'internal_test'} onChange={() => setM('internal_test')} /> Test interno</label>
-          <label className="flex items-center gap-2"><input type="radio" checked={m === 'external_url'} onChange={() => setM('external_url')} /> Enlace externo</label>
+          <label className="flex items-center gap-2"><input type="radio" checked={m === 'internal_test'} onChange={() => setM('internal_test')} /> Dentro de esta app</label>
+          <label className="flex items-center gap-2"><input type="radio" checked={m === 'external_url'} onChange={() => setM('external_url')} /> En otra página (enlace)</label>
           {m === 'external_url' && <input className="input flex-1 min-w-60" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />}
-          <button className="btn-primary !py-2" disabled={pending} onClick={() => run(async () => {
-            const r1 = await saveSetting('assessment_mode', m);
-            if (m === 'external_url') await saveSetting('assessment_external_url', url);
-            return r1;
-          })}>Guardar modo</button>
+          <button className="btn-primary !py-2" disabled={pending} onClick={() => run(() => saveTestMode(m, url))}>{pending ? 'Guardando…' : 'Guardar'}</button>
         </div>
-        <p className="text-xs text-gray-500">No inventes resultados psicológicos: usa un test validado por la iglesia (interno o externo). El seed incluye solo una DEMO.</p>
+        <p className="text-xs text-gray-500">Usa un test validado por la iglesia. El que viene de muestra no es un test psicológico real: sirve solo para probar el recorrido.</p>
       </section>
 
       <section className="card space-y-3">
-        <h2 className="font-bold">Evaluaciones</h2>
+        <h2 className="font-bold">Tests</h2>
         <div className="flex gap-2">
-          <input className="input" placeholder="Título de nueva evaluación" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input className="input" placeholder="Nombre del test nuevo" value={title} onChange={(e) => setTitle(e.target.value)} />
           <button className="btn-secondary !py-2 shrink-0" disabled={pending || title.trim().length < 3}
             onClick={() => run(async () => { const r = await createAssessment(title, ''); setTitle(''); return r; })}>Crear</button>
         </div>
         {assessments.map((a) => (
           <details key={a.id} className="border rounded-xl p-3">
             <summary className="cursor-pointer flex justify-between items-center">
-              <span className="font-semibold">{a.title} {a.is_demo && <span className="badge bg-amber-100 text-amber-800">DEMO</span>} {activeId === a.id && <span className="badge bg-green-100 text-green-800">Activa en el flujo</span>}</span>
+              <span className="font-semibold">{a.title} {a.is_demo && <span className="badge bg-amber-100 text-amber-800">De muestra</span>} {activeId === a.id && <span className="badge bg-green-100 text-green-800">Es el que se usa en el curso</span>}</span>
               <span className="flex gap-2">
                 <button className="text-sm underline" disabled={pending} onClick={(e) => { e.preventDefault(); run(() => toggleAssessment(a.id, !a.is_active)); }}>
                   {a.is_active ? 'Desactivar' : 'Activar'}
                 </button>
                 {activeId !== a.id && (
                   <button className="text-sm underline text-brand-600" disabled={pending}
-                    onClick={(e) => { e.preventDefault(); run(() => saveSetting('assessment_active_id', a.id)); }}>Usar en el flujo</button>
+                    onClick={(e) => { e.preventDefault(); if (confirm(`¿Usar "${a.title}" como el test del curso? Quien llegue al test verá este.`)) run(() => saveSetting('assessment_active_id', a.id)); }}>Usar en el curso</button>
+                )}
+                {activeId !== a.id && (
+                  <button className="text-sm underline text-red-600" disabled={pending}
+                    onClick={(e) => { e.preventDefault(); if (confirm(`¿Borrar el test "${a.title}"?`)) run(() => deleteAssessment(a.id)); }}>Borrar</button>
                 )}
               </span>
             </summary>
@@ -73,12 +78,32 @@ function AssessmentEditor({ assessment, run, pending }: { assessment: any; run: 
     <div className="pt-3 space-y-4 text-sm">
       {sections.map((s: any) => (
         <div key={s.id} className="border-l-4 border-brand-100 pl-3">
-          <p className="font-semibold">{s.title}</p>
-          <ul className="list-disc ml-5 text-gray-600">
-            {[...(s.assessment_questions ?? [])].sort((a: any, b: any) => a.position - b.position).map((qq: any) => (
-              <li key={qq.id}>{qq.text} <span className="text-xs text-gray-400">({qq.question_type}{qq.assessment_options?.length ? `, ${qq.assessment_options.length} opciones` : ''})</span></li>
+          <p className="font-semibold flex flex-wrap items-center gap-x-3">{s.title}
+            <button className="text-xs underline font-normal text-gray-500" disabled={pending} onClick={async () => {
+              const t = await pedirMotivo('Nombre de la sección', { inicial: s.title, minimo: 2, boton: 'Guardar', ayuda: 'Así lo ve quien hace el test.' });
+              if (t) run(() => renameSection(s.id, t));
+            }}>Cambiar nombre</button>
+            {(s.assessment_questions ?? []).length === 0 && (
+              <button className="text-xs underline font-normal text-red-600" disabled={pending} onClick={() => { if (confirm(`¿Borrar la sección "${s.title}"?`)) run(() => deleteSection(s.id)); }}>Borrar sección</button>
+            )}
+          </p>
+          <ol className="space-y-2 mt-2">
+            {[...(s.assessment_questions ?? [])].sort((a: any, b: any) => a.position - b.position).map((qq: any, n: number) => (
+              <li key={qq.id} className="rounded-lg bg-gray-50 p-2">
+                <p className="text-gray-800">{n + 1}. {qq.text}{qq.required && ' *'}</p>
+                <p className="text-xs text-gray-500">{TIPO[qq.question_type] ?? qq.question_type}{qq.assessment_options?.length ? ` · ${qq.assessment_options.map((o: any) => o.text).join(' / ')}` : ''}</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs mt-1">
+                  <button className="underline text-brand-600 py-1" disabled={pending} onClick={async () => {
+                    const t = await pedirMotivo('Corregir la pregunta', { inicial: qq.text, minimo: 3, boton: 'Guardar', ayuda: 'Cambia solo el texto. Las opciones no se tocan.' });
+                    if (t) run(() => updateQuestion(qq.id, t, qq.required));
+                  }}>Corregir texto</button>
+                  <button className="underline text-gray-600 py-1" disabled={pending} onClick={() => run(() => updateQuestion(qq.id, qq.text, !qq.required))}>{qq.required ? 'Hacerla opcional' : 'Hacerla obligatoria'}</button>
+                  <button className="underline text-red-600 py-1" disabled={pending} onClick={() => { if (confirm('¿Borrar esta pregunta?')) run(() => deleteQuestion(qq.id)); }}>Borrar</button>
+                </div>
+              </li>
             ))}
-          </ul>
+            {(s.assessment_questions ?? []).length === 0 && <li className="text-gray-500">Sin preguntas todavía.</li>}
+          </ol>
         </div>
       ))}
       <div className="flex gap-2">
@@ -95,16 +120,16 @@ function AssessmentEditor({ assessment, run, pending }: { assessment: any; run: 
               {sections.map((s: any) => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
             <select className="input" value={q.type} onChange={(e) => setQ({ ...q, type: e.target.value })}>
-              <option value="single_choice">Selección única</option>
-              <option value="multiple_choice">Selección múltiple</option>
-              <option value="scale">Escala</option>
+              <option value="single_choice">Elegir una opción</option>
+              <option value="multiple_choice">Elegir varias opciones</option>
+              <option value="scale">Escala (1 a N)</option>
               <option value="short_text">Texto corto</option>
               <option value="long_text">Texto largo</option>
             </select>
           </div>
           <input className="input" placeholder="Texto de la pregunta" value={q.text} onChange={(e) => setQ({ ...q, text: e.target.value })} />
           {(q.type === 'single_choice' || q.type === 'multiple_choice') && (
-            <textarea className="input" placeholder={'Una opción por línea: texto | puntos | dimensión\nEj.: Cantar | 3 | ARTE'}
+            <textarea className="input" placeholder={'Una opción por línea. Si el test da puntos, añade: | puntos | grupo\nEj.: Cantar | 3 | Arte'}
               value={q.options} onChange={(e) => setQ({ ...q, options: e.target.value })} />
           )}
           {q.type === 'scale' && (

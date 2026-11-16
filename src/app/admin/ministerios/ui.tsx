@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import { useFormState, useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { saveMinistry, setAssignmentStatus, assignMinistryLeader, removeMinistryLeader } from '@/lib/actions/admin';
@@ -84,8 +85,8 @@ export function AssignmentsTable({ assignments }: { assignments: any[] }) {
                   </select>
                 </td>
                 <td className="text-xs max-w-40">
-                  <button className="underline text-gray-500" disabled={pending} onClick={() => {
-                    const n = prompt('Observaciones internas:', a.notes ?? '');
+                  <button className="underline text-gray-500" disabled={pending} onClick={async () => {
+                    const n = await pedirMotivo('Nota interna sobre esta persona', { inicial: a.notes ?? '', minimo: 0, boton: 'Guardar', ayuda: 'Solo la ve el equipo.' });
                     if (n !== null) start(async () => { setMsg(await setAssignmentStatus(a.id, a.status, n)); router.refresh(); });
                   }}>{a.notes ? a.notes.slice(0, 40) : 'Agregar nota'}</button>
                 </td>

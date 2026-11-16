@@ -2,6 +2,7 @@
 // Fase 3b — solicitudes de ministerio y autogestión del miembro.
 // Toda la autorización real vive en las RPCs de la migración 011.
 import { createClient } from '@/lib/supabase/server';
+import { decirError } from '@/lib/errores';
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/actions/auth';
 
@@ -58,7 +59,7 @@ export async function requestRoleChange(details: string): Promise<FormState> {
 export async function cancelMemberRequest(requestId: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('cancel_member_request', { p_request: requestId });
-  if (error) return { error: error.message };
+  if (error) return { error: decirError(error.message) };
   revalidatePath('/ministerios');
   return { success: 'Solicitud cancelada.' };
 }
@@ -67,7 +68,7 @@ export async function cancelMemberRequest(requestId: string): Promise<FormState>
 export async function acceptMinistryJoin(requestId: string, ministryId: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('accept_ministry_join', { p_request: requestId, p_ministry: ministryId });
-  if (error) return { error: error.message };
+  if (error) return { error: decirError(error.message) };
   revalidatePath('/liderazgo');
   return { success: 'Persona aceptada en tu ministerio.' };
 }
@@ -75,7 +76,7 @@ export async function acceptMinistryJoin(requestId: string, ministryId: string):
 export async function acceptMemberRequest(requestId: string, note?: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('accept_member_request', { p_request: requestId, p_note: note || null });
-  if (error) return { error: error.message };
+  if (error) return { error: decirError(error.message) };
   revalidatePath('/liderazgo');
   revalidatePath('/admin/usuarios');
   revalidatePath('/solicitudes');
@@ -85,7 +86,7 @@ export async function acceptMemberRequest(requestId: string, note?: string): Pro
 export async function rejectMemberRequest(requestId: string, note: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('reject_member_request', { p_request: requestId, p_note: note });
-  if (error) return { error: error.message };
+  if (error) return { error: decirError(error.message) };
   revalidatePath('/liderazgo');
   revalidatePath('/admin/usuarios');
   return { success: 'Solicitud rechazada.' };
@@ -94,7 +95,7 @@ export async function rejectMemberRequest(requestId: string, note: string): Prom
 export async function removeMinistryMember(ministryId: string, userId: string, reason: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.rpc('remove_ministry_member', { p_ministry: ministryId, p_user: userId, p_reason: reason });
-  if (error) return { error: error.message };
+  if (error) return { error: decirError(error.message) };
   revalidatePath('/liderazgo');
   return { success: 'La persona fue dada de baja del ministerio y vuelve a la comunidad general.' };
 }

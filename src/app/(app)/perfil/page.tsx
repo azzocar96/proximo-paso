@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { User, Users, BookOpen, HeartHandshake, Mail, Mic, Wrench, ChevronRight, Newspaper, Inbox, HandHeart } from 'lucide-react';
+import { getCapabilities } from '@/lib/capabilities';
+import { User, Users, BookOpen, HeartHandshake, Mail, Mic, Wrench, ChevronRight, Newspaper, Inbox, HandHeart, Megaphone } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { ProfileForm, AvatarForm, ActiveMemberCard, SecurityCard } from './ui';
 import { signOut } from '@/lib/actions/auth';
@@ -28,7 +29,8 @@ export default async function PerfilPage() {
     { href: '/curso', label: 'Mi curso', Icon: BookOpen },
     ...(canSeeMinistries ? [{ href: '/ministerios', label: 'Ministerios', Icon: HeartHandshake }] : []),
     { href: '/solicitudes', label: 'Solicitudes', Icon: Inbox },
-    { href: '/contacto', label: 'Contacto', Icon: Mail },
+    { href: '/anuncios', label: 'Anuncios', Icon: Megaphone },
+    { href: '/mensajes', label: 'Escribir a la iglesia', Icon: Mail },
     ...(isServant ? [{ href: '/servicio', label: 'Mi servicio', Icon: HandHeart }] : []),
     ...(canSeeWall ? [{ href: '/muro', label: 'Muro', Icon: Newspaper }] : []),
     ...((myLedMinistries ?? []).length > 0 || ['pastor', 'superadmin'].includes(role as string)
@@ -62,7 +64,7 @@ export default async function PerfilPage() {
       <ActiveMemberCard profile={profile} />
       <ProfileForm profile={profile} />
       {/* El correo sale de Auth: es con el que de verdad se entra. */}
-      <SecurityCard email={user.email ?? ''} />
+      <SecurityCard email={user.email ?? ''} emailOutbound={(await getCapabilities()).email_outbound} />
       <form action={signOut} className="md:hidden">
         <button className="btn-secondary w-full">Cerrar sesión</button>
       </form>

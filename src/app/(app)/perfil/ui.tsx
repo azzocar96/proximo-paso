@@ -55,6 +55,8 @@ export function ProfileForm({ profile }: { profile: any }) {
             <input className="input" type="tel" name="emergency_contact_phone" defaultValue={profile?.emergency_contact_phone ?? ''} /></div>
         </div>
       </div>
+      {state?.error && <Alert kind="error">{state.error}</Alert>}
+      {state?.success && <Alert kind="success">{state.success}</Alert>}
       <Submit label="Guardar cambios" />
     </form>
   );
@@ -154,7 +156,7 @@ export function ActiveMemberCard({ profile }: { profile: any }) {
 }
 
 // ---------- Fase 3f: seguridad de la cuenta ----------
-export function SecurityCard({ email }: { email: string }) {
+export function SecurityCard({ email, emailOutbound = true }: { email: string; emailOutbound?: boolean }) {
   const [pwState, pwAction] = useFormState(changePassword, null);
   const [mailState, mailAction] = useFormState(changeEmail, null);
   return (
@@ -178,7 +180,14 @@ export function SecurityCard({ email }: { email: string }) {
         <Submit label="Cambiar contraseña" />
       </form>
 
-      <form action={mailAction} className="space-y-3 pt-4 border-t border-gray-100">
+      {!emailOutbound && (
+        <div className="space-y-2 pt-4 border-t border-gray-100">
+          <p className="text-sm font-semibold">Cambiar correo</p>
+          <p className="text-sm text-gray-600">Hoy entras con <b>{email}</b>. Para cambiarlo, escríbele a la iglesia desde Mensajes con el correo nuevo y te lo cambiamos nosotros.</p>
+          <a href="/mensajes" className="btn-secondary w-full text-center block">Escribir a la iglesia</a>
+        </div>
+      )}
+      <form action={mailAction} className={`space-y-3 pt-4 border-t border-gray-100 ${emailOutbound ? '' : 'hidden'}`}>
         <p className="text-sm font-semibold">Cambiar correo</p>
         <p className="text-xs text-gray-500">
           Hoy entras con <b>{email}</b>. Te enviaremos un enlace al correo nuevo: hasta que lo abras, sigues

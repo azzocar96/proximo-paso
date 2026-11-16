@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { pedirMotivo } from '@/lib/pedir-motivo';
 import { useState, useTransition } from 'react';
 import { ShieldCheck, Copy, Check, Mail, AlertTriangle, RefreshCw } from 'lucide-react';
 import { adminGrantGuardian, adminRevokeGuardian, adminGuardianLink } from '@/lib/actions/guardian';
@@ -123,10 +124,8 @@ export function RepresentantesUI({ pendientes, bandeja, site }: {
               <button
                 className="btn-secondary"
                 disabled={cargando}
-                onClick={() => {
-                  const motivo = window.prompt(
-                    'Autorizar a mano.\n\n¿Con quién hablaste y cómo confirmaste el permiso? Queda registrado.'
-                  );
+                onClick={async () => {
+                  const motivo = await pedirMotivo('Autorizar a mano', { ayuda: '¿Con quién hablaste y cómo confirmaste el permiso? Queda registrado.', boton: 'Autorizar' });
                   if (!motivo) return;
                   startTransition(async () => {
                     const r = await adminGrantGuardian(p.id, motivo);
@@ -142,8 +141,8 @@ export function RepresentantesUI({ pendientes, bandeja, site }: {
                 <button
                   className="btn-secondary !text-red-700 !border-red-200"
                   disabled={cargando}
-                  onClick={() => {
-                    const motivo = window.prompt('Retirar el permiso.\n\n¿Por qué? Queda registrado.');
+                  onClick={async () => {
+                    const motivo = await pedirMotivo('Retirar el permiso', { ayuda: '¿Por qué? Queda registrado.', boton: 'Retirar', peligro: true });
                     if (!motivo) return;
                     startTransition(async () => setMsg(await adminRevokeGuardian(p.id, motivo)));
                   }}

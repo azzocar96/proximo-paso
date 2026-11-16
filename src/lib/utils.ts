@@ -24,7 +24,10 @@ export function fmtTime(t?: string | null): string {
   return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
 }
 export function csvEscape(v: unknown): string {
-  const s = v == null ? '' : String(v);
+  let s = v == null ? '' : String(v);
+  // Texto que empieza por = + - @ se ejecuta como fórmula al abrir el archivo
+  // en Excel (un comentario malicioso bastaría). Un apóstrofo delante lo anula.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 export function toCsv(rows: Record<string, unknown>[], headers: string[]): string {

@@ -30,8 +30,15 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
         <p className="text-sm text-gray-600">{questions.length} preguntas · tus respuestas se guardan a medida que avanzas.</p>
         <button className="btn-primary w-full" disabled={pending} onClick={() => start(async () => {
           const r = await startAttempt(assessment.id);
-          if (r.error) setError(r.error); else setAttemptId(r.attemptId!);
-        })}>Comenzar el test</button>
+          if (r.error) { setError(r.error); return; }
+          // Si ya había empezado, retoma en la primera pregunta sin responder.
+          const previas = r.answers ?? {};
+          setAnswers(previas);
+          const primera = questions.findIndex((x) => !previas[x.id]);
+          setIdx(primera === -1 ? questions.length - 1 : primera);
+          setError(null);
+          setAttemptId(r.attemptId!);
+        })}>{pending ? 'Abriendo…' : 'Comenzar o continuar el test'}</button>
       </div>
     );
   }
@@ -44,8 +51,13 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
     : !!a?.text_value?.trim();
   const canNext = !q.required || answered;
 
-  async function persist() {
-    if (answers[q.id]) await saveAnswer(attemptId!, q.id, answers[q.id]);
+  // Devuelve false si la respuesta no se guardó: en ese caso NO se avanza.
+  async function persist(): Promise<boolean> {
+    setError(null);
+    if (!answers[q.id]) return true;
+    const r = await saveAnswer(attemptId!, q.id, answers[q.id]);
+    if (r?.error) { setError('No pudimos guardar esta respuesta. Revisa tu conexión y toca de nuevo.'); return false; }
+    return true;
   }
 
   return (
@@ -93,11 +105,11 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
       )}
 
       <div className="flex gap-2">
-        {idx > 0 && <button className="btn-secondary flex-1" disabled={pending} onClick={() => start(async () => { await persist(); setIdx(idx - 1); })}>Anterior</button>}
+        {idx > 0 && <button className="btn-secondary flex-1" disabled={pending} onClick={() => start(async () => { if (await persist()) setIdx(idx - 1); })}>Anterior</button>}
         {idx < questions.length - 1
-          ? <button className="btn-primary flex-1" disabled={!canNext || pending} onClick={() => start(async () => { await persist(); setIdx(idx + 1); })}>Siguiente</button>
+          ? <button className="btn-primary flex-1" disabled={!canNext || pending} onClick={() => start(async () => { if (await persist()) setIdx(idx + 1); })}>{pending ? 'Guardando…' : 'Siguiente'}</button>
           : <button className="btn-primary flex-1" disabled={!canNext || pending} onClick={() => start(async () => {
-              await persist();
+              if (!(await persist())) return;
               const r = await completeAttempt(attemptId!);
               if (r?.error) setError(r.error); else router.refresh();
             })}>{pending ? 'Enviando…' : 'Finalizar test'}</button>}

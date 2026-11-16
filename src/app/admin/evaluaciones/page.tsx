@@ -7,7 +7,7 @@ export default async function EvaluacionesPage() {
   const { supabase } = await requireAdmin();
   const [{ data: assessments }, settings] = await Promise.all([
     supabase.from('assessments')
-      .select('*, assessment_sections(id,title,position, assessment_questions(id,text,question_type,position, assessment_options(id,text,score,dimension)))')
+      .select('*, assessment_sections(id,title,position, assessment_questions(id,text,question_type,required,position, assessment_options(id,text,score,dimension)))')
       .is('deleted_at', null).order('created_at', { ascending: false }),
     getSettings(['assessment_mode', 'assessment_external_url', 'assessment_active_id']),
   ]);

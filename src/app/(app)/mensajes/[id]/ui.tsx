@@ -88,7 +88,10 @@ export function HiloUI({ hilo, userId }: { hilo: Hilo; userId: string }) {
       </ol>
 
       {hilo.closed_at ? (
-        <Alert kind="info">Esta conversación está cerrada.</Alert>
+        <div className="space-y-2">
+          <Alert kind="info">Esta conversación ya se atendió y está cerrada.</Alert>
+          <a href="/mensajes" className="btn-secondary w-full text-center block">Escribir un mensaje nuevo</a>
+        </div>
       ) : (
         <form ref={formRef} action={action} className="card !p-3 sticky bottom-20 md:bottom-4 space-y-2">
           {state?.error && <Alert kind="error">{state.error}</Alert>}

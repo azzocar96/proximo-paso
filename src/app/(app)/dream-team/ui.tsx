@@ -209,8 +209,10 @@ export function DreamTeamForm({ ministries, questions, initial }: {
           onChange={(e) => setF((p) => ({ ...p, contact_consent: e.target.checked }))} />
         <span>Autorizo a la iglesia a contactarme para conversar sobre mi participación en un ministerio. *</span>
       </label>
+      {msg?.error && <Alert kind="error">{msg.error}</Alert>}
+      {msg?.success && <Alert kind="success">{msg.success}</Alert>}
       <div className="flex gap-2">
-        <button className="btn-secondary flex-1" disabled={pending} onClick={() => submit(false)}>Guardar borrador</button>
+        <button className="btn-secondary flex-1" disabled={pending} onClick={() => submit(false)}>{pending ? 'Guardando…' : 'Guardar borrador'}</button>
         <button className="btn-primary flex-1" disabled={pending} onClick={() => submit(true)}>{pending ? 'Enviando…' : 'Enviar formulario'}</button>
       </div>
     </div>

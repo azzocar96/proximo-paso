@@ -12,6 +12,12 @@ export default async function ProximaClasePage() {
   const enrollment = await getActiveEnrollment(supabase, user.id);
   const p = enrollment ? await getProgress(supabase, enrollment.id) : null;
   const next = p?.steps.find((s) => !s.attended);
+  if (enrollment && !p) {
+    return <div className="card text-center space-y-3">
+      <p>No pudimos cargar tu progreso en este momento. No es un problema de tu inscripción: intenta de nuevo en un minuto.</p>
+      <Link href="/proxima-clase" className="btn-primary">Intentar de nuevo</Link>
+    </div>;
+  }
   if (!p || !next) {
     return <div className="card text-center space-y-3">
       <p>{p ? '¡Completaste todas las clases!' : 'Inscríbete en un ciclo para ver tu próxima clase.'}</p>

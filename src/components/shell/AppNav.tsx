@@ -40,10 +40,18 @@ export function SideNav({ f }: { f: NavFlags }) {
   );
 }
 
-export function BottomNav() {
+// En el teléfono solo caben cinco. El cuarto cambia según quién es: quien
+// atiende clases necesita el Panel a un toque (era Perfil → Panel admin → …),
+// el miembro activo su Muro, y el resto los Anuncios.
+export function BottomNav({ f }: { f?: NavFlags }) {
+  const cuarto = f?.isStaff ? { href: '/admin', label: 'Panel', Icon: Wrench }
+    : f?.isServant ? { href: '/servicio', label: 'Servicio', Icon: HandHeart }
+    : f?.canSeeWall ? { href: '/muro', label: 'Muro', Icon: Newspaper }
+    : NAV[3];
+  const items = [NAV[0], NAV[1], NAV[2], cuarto, { href: '/perfil', label: 'Más', Icon: User }];
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-gray-200 grid grid-cols-5 z-40 pb-[env(safe-area-inset-bottom)]" aria-label="Navegación principal">
-      {NAV.map((item) => <NavLink key={item.href} {...item} variant="bottom" />)}
+      {items.map((item) => <NavLink key={item.href} {...item} variant="bottom" />)}
     </nav>
   );
 }
