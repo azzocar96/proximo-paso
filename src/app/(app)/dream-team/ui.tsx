@@ -84,26 +84,10 @@ export function DreamTeamForm({ ministries, questions, initial }: {
 
   return (
     <div className="space-y-4">
-      {msg?.error && <Alert kind="error">{msg.error}</Alert>}
-      {msg?.success && <Alert kind="success">{msg.success}</Alert>}
-
-      <Chips label="Áreas de interés *" options={AREAS} selected={f.interest_areas} onToggle={(v) => toggle('interest_areas', v)} />
+      {/* Lo imprescindible primero: dónde, cuándo y el permiso. Lo demás, plegado y opcional. */}
       <div className="card space-y-2">
-        <label className="label">Talentos o habilidades (separa con comas) *</label>
-        <input className="input" value={f.talents_text} placeholder="Ej.: canto, cocina, diseño gráfico"
-          onChange={(e) => setF((p) => ({ ...p, talents_text: e.target.value }))} />
-      </div>
-      <div className="card space-y-2">
-        <label className="label">Experiencia (trabajos, estudios, voluntariado)</label>
-        <textarea className="input min-h-24" value={f.experience} onChange={(e) => setF((p) => ({ ...p, experience: e.target.value }))} />
-      </div>
-      <Chips label="Disponibilidad semanal *" options={DAYS} selected={f.weekly_availability} onToggle={(v) => toggle('weekly_availability', v)} />
-      <Chips label="Horarios disponibles" options={TIMES} selected={f.available_times} onToggle={(v) => toggle('available_times', v)} />
-      <div className="card space-y-2">
-        <p className="label">Elige hasta 3 ministerios de tu interés, en orden de preferencia *</p>
-        <p className="text-xs text-gray-500">
-          Toca en el orden que prefieras: el primero que toques será tu 1ª opción. Vuelve a tocar uno para quitarlo.
-        </p>
+        <p className="label">1. Elige hasta 3 ministerios, en orden de preferencia *</p>
+        <p className="text-sm text-gray-500">El primero que toques es tu primera opción. Toca de nuevo para quitarlo.</p>
         <div className="flex flex-wrap gap-2">
           {ministries.map((m) => {
             const order = f.ministry_interest_ids.indexOf(m.id);
@@ -111,7 +95,7 @@ export function DreamTeamForm({ ministries, questions, initial }: {
             const disabled = !selected && f.ministry_interest_ids.length >= MAX_MINISTRY_PREFS;
             return (
               <button key={m.id} type="button" disabled={disabled} onClick={() => toggleMinistry(m.id)}
-                className={`rounded-full px-4 py-2 text-sm font-medium border-2 flex items-center gap-1.5 ${
+                className={`rounded-full px-4 py-2.5 text-sm font-medium border-2 flex items-center gap-1.5 ${
                   selected ? 'border-brand-600 bg-brand-50 text-brand-700'
                   : disabled ? 'border-gray-100 text-gray-300 cursor-not-allowed'
                   : 'border-gray-200 text-gray-600 hover:border-brand-600'
@@ -123,57 +107,14 @@ export function DreamTeamForm({ ministries, questions, initial }: {
               </button>
             );
           })}
+          {ministries.length === 0 && <p className="text-sm text-gray-500">La iglesia todavía no cargó los ministerios. Puedes enviar el formulario igual.</p>}
         </div>
       </div>
+      <Chips label="2. ¿Qué días puedes? *" options={DAYS} selected={f.weekly_availability} onToggle={(v) => toggle('weekly_availability', v)} />
       <div className="card space-y-2">
-        <label className="label">Experiencia previa en iglesias</label>
-        <textarea className="input min-h-24" value={f.previous_church_experience}
-          onChange={(e) => setF((p) => ({ ...p, previous_church_experience: e.target.value }))} />
-      </div>
-
-      <div className="card space-y-3">
-        <p className="label !mb-0">Datos adicionales</p>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <div>
-            <label className="label">Nivel de educación</label>
-            <select className="input" value={f.education_level} onChange={(e) => setF((p) => ({ ...p, education_level: e.target.value }))}>
-              <option value="">— selecciona —</option>
-              {Object.entries(EDUCATION_LEVEL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="label">Título obtenido</label>
-            <input className="input" value={f.education_degree} onChange={(e) => setF((p) => ({ ...p, education_degree: e.target.value }))} />
-          </div>
-          <div>
-            <label className="label">Ocupación actual</label>
-            <input className="input" value={f.occupation} onChange={(e) => setF((p) => ({ ...p, occupation: e.target.value }))} />
-          </div>
-          <div>
-            <label className="label">Tiempo asistiendo a la iglesia</label>
-            <select className="input" value={f.church_attendance_time} onChange={(e) => setF((p) => ({ ...p, church_attendance_time: e.target.value }))}>
-              <option value="">— selecciona —</option>
-              {Object.entries(CHURCH_ATTENDANCE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </div>
-        </div>
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input type="checkbox" className="w-5 h-5" checked={f.theological_studies}
-            onChange={(e) => setF((p) => ({ ...p, theological_studies: e.target.checked }))} />
-          <span>¿Tienes estudios teológicos?</span>
-        </label>
-        {f.theological_studies && (
-          <div>
-            <label className="label">Título de estudios teológicos</label>
-            <input className="input" value={f.theological_studies_degree}
-              onChange={(e) => setF((p) => ({ ...p, theological_studies_degree: e.target.value }))} />
-          </div>
-        )}
-        <div>
-          <label className="label">¿En qué te gustaría recibir orientación o recursos?</label>
-          <textarea className="input min-h-20" value={f.guidance_interest}
-            onChange={(e) => setF((p) => ({ ...p, guidance_interest: e.target.value }))} />
-        </div>
+        <label className="label" htmlFor="dt_talentos">3. ¿Qué sabes hacer o te gusta hacer? (opcional)</label>
+        <input className="input" id="dt_talentos" value={f.talents_text} placeholder="Ej.: canto, cocina, diseño gráfico"
+          onChange={(e) => setF((p) => ({ ...p, talents_text: e.target.value }))} />
       </div>
 
       {questions.map((q) => (
@@ -200,21 +141,88 @@ export function DreamTeamForm({ ministries, questions, initial }: {
         </div>
       ))}
 
-      <div className="card space-y-2">
-        <label className="label">Comentarios</label>
-        <textarea className="input min-h-20" value={f.comments} onChange={(e) => setF((p) => ({ ...p, comments: e.target.value }))} />
-      </div>
+      <details className="card">
+        <summary className="cursor-pointer font-semibold">Cuéntanos más sobre ti (opcional)</summary>
+        <p className="text-sm text-gray-500 mt-1">Ayuda a ubicarte mejor, pero puedes enviar el formulario sin llenarlo.</p>
+        <div className="space-y-4 pt-3">
+          <div>
+            <p className="label">¿A qué hora del día?</p>
+            <div className="flex flex-wrap gap-2">
+              {TIMES.map((o) => <Chip key={o} on={f.available_times.includes(o)} onClick={() => toggle('available_times', o)}>{o}</Chip>)}
+            </div>
+          </div>
+          <div>
+            <p className="label">Otras áreas que te interesan</p>
+            <div className="flex flex-wrap gap-2">
+              {AREAS.map((o) => <Chip key={o} on={f.interest_areas.includes(o)} onClick={() => toggle('interest_areas', o)}>{o}</Chip>)}
+            </div>
+          </div>
+          <div>
+            <label className="label" htmlFor="dt_exp">Experiencia (trabajos, estudios, voluntariado)</label>
+            <textarea className="input min-h-20" id="dt_exp" value={f.experience} onChange={(e) => setF((p) => ({ ...p, experience: e.target.value }))} />
+          </div>
+          <div>
+            <label className="label" htmlFor="dt_prev">¿Serviste antes en otra iglesia?</label>
+            <textarea className="input min-h-20" id="dt_prev" value={f.previous_church_experience}
+              onChange={(e) => setF((p) => ({ ...p, previous_church_experience: e.target.value }))} />
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="label" htmlFor="dt_edu">Nivel de educación</label>
+              <select className="input" id="dt_edu" value={f.education_level} onChange={(e) => setF((p) => ({ ...p, education_level: e.target.value }))}>
+                <option value="">— Elegir —</option>
+                {Object.entries(EDUCATION_LEVEL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label" htmlFor="dt_tit">Título obtenido</label>
+              <input className="input" id="dt_tit" value={f.education_degree} onChange={(e) => setF((p) => ({ ...p, education_degree: e.target.value }))} />
+            </div>
+            <div>
+              <label className="label" htmlFor="dt_ocu">Ocupación actual</label>
+              <input className="input" id="dt_ocu" value={f.occupation} onChange={(e) => setF((p) => ({ ...p, occupation: e.target.value }))} />
+            </div>
+            <div>
+              <label className="label" htmlFor="dt_tiempo">Tiempo asistiendo a la iglesia</label>
+              <select className="input" id="dt_tiempo" value={f.church_attendance_time} onChange={(e) => setF((p) => ({ ...p, church_attendance_time: e.target.value }))}>
+                <option value="">— Elegir —</option>
+                {Object.entries(CHURCH_ATTENDANCE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </div>
+          </div>
+          <label className="flex items-center gap-3 text-sm cursor-pointer">
+            <input type="checkbox" className="w-5 h-5" checked={f.theological_studies}
+              onChange={(e) => setF((p) => ({ ...p, theological_studies: e.target.checked }))} />
+            <span>Tengo estudios teológicos</span>
+          </label>
+          {f.theological_studies && (
+            <div>
+              <label className="label" htmlFor="dt_teo">¿Cuál?</label>
+              <input className="input" id="dt_teo" value={f.theological_studies_degree}
+                onChange={(e) => setF((p) => ({ ...p, theological_studies_degree: e.target.value }))} />
+            </div>
+          )}
+          <div>
+            <label className="label" htmlFor="dt_ori">¿En qué te gustaría recibir orientación o recursos?</label>
+            <textarea className="input min-h-20" id="dt_ori" value={f.guidance_interest}
+              onChange={(e) => setF((p) => ({ ...p, guidance_interest: e.target.value }))} />
+          </div>
+          <div>
+            <label className="label" htmlFor="dt_com">Algo más que quieras decirnos</label>
+            <textarea className="input min-h-20" id="dt_com" value={f.comments} onChange={(e) => setF((p) => ({ ...p, comments: e.target.value }))} />
+          </div>
+        </div>
+      </details>
+
       <label className="card flex items-start gap-3 text-sm cursor-pointer">
-        <input type="checkbox" className="mt-1 w-5 h-5" checked={f.contact_consent}
+        <input type="checkbox" className="mt-0.5 w-5 h-5 shrink-0" checked={f.contact_consent}
           onChange={(e) => setF((p) => ({ ...p, contact_consent: e.target.checked }))} />
-        <span>Autorizo a la iglesia a contactarme para conversar sobre mi participación en un ministerio. *</span>
+        <span>Autorizo a la iglesia a contactarme para hablar de dónde puedo servir. *</span>
       </label>
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       {msg?.success && <Alert kind="success">{msg.success}</Alert>}
-      <div className="flex gap-2">
-        <button className="btn-secondary flex-1" disabled={pending} onClick={() => submit(false)}>{pending ? 'Guardando…' : 'Guardar borrador'}</button>
-        <button className="btn-primary flex-1" disabled={pending} onClick={() => submit(true)}>{pending ? 'Enviando…' : 'Enviar formulario'}</button>
-      </div>
+      <button className="btn-primary w-full" disabled={pending} onClick={() => submit(true)}>{pending ? 'Enviando…' : 'Enviar'}</button>
+      <button className="w-full text-sm text-gray-600 underline py-2" disabled={pending} onClick={() => submit(false)}>Guardar y seguir después</button>
     </div>
   );
 }

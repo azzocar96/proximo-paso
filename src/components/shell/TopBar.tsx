@@ -66,7 +66,7 @@ export function TopBar({ userId, iniciales, nombre, email, foto, inicial }: {
 
   const items = [
     { href: '/solicitudes', label: 'Solicitudes', Icon: Inbox, n: c.solicitudes },
-    { href: '/notificaciones', label: 'Notificaciones', Icon: Bell, n: c.notificaciones },
+    { href: '/notificaciones', label: 'Avisos', Icon: Bell, n: c.notificaciones },
     { href: '/mensajes', label: 'Mensajes', Icon: MessageSquare, n: c.mensajes },
   ];
 

@@ -130,10 +130,10 @@ export function CheckIn({ token }: { token: string }) {
         <p className="font-bold text-lg">{yaEstaba ? 'Listo: tu asistencia a esta clase ya estaba registrada.' : result.code === 'not_enrolled' ? 'Te falta inscribirte al curso' : result.message}</p>
         {hint && !bien && <p className="text-sm text-gray-700 text-left">{hint}</p>}
         <div className="grid gap-2">
-          {bien && <Link href="/progreso" className="btn-primary w-full">Ver mi progreso</Link>}
+          {bien && <Link href="/progreso" className="btn-primary w-full">Ver mi avance</Link>}
           {!bien && reintentar && <button className="btn-primary w-full" onClick={go}>Intentar de nuevo</button>}
           {!bien && result.code === 'expired_token' && <Link href="/escanear" className="btn-primary w-full">Escanear de nuevo</Link>}
-          {!bien && result.code === 'prerequisite_pending' && <Link href="/progreso" className="btn-primary w-full">Ver mi progreso</Link>}
+          {!bien && result.code === 'prerequisite_pending' && <Link href="/progreso" className="btn-primary w-full">Ver mi avance</Link>}
           {!bien && result.code === 'not_enrolled' && (
             <button className="btn-primary w-full" disabled={inscribiendo} onClick={inscribirYMarcar}>{inscribiendo ? 'Inscribiéndote…' : 'Inscribirme y marcar mi asistencia'}</button>
           )}

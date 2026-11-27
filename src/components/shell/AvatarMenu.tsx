@@ -41,7 +41,7 @@ export function AvatarMenu({ iniciales, nombre, email, foto }: { iniciales: stri
             <p className="text-xs text-gray-500 truncate">{email}</p>
           </div>
           <Link href="/perfil" role="menuitem" className={item} onClick={() => setAbierto(false)}><User className="w-4 h-4 text-gray-400" aria-hidden /> Mi perfil</Link>
-          <Link href="/notificaciones" role="menuitem" className={item} onClick={() => setAbierto(false)}><Bell className="w-4 h-4 text-gray-400" aria-hidden /> Notificaciones</Link>
+          <Link href="/notificaciones" role="menuitem" className={item} onClick={() => setAbierto(false)}><Bell className="w-4 h-4 text-gray-400" aria-hidden /> Avisos</Link>
           <Link href="/mensajes" role="menuitem" className={item} onClick={() => setAbierto(false)}><MessageSquare className="w-4 h-4 text-gray-400" aria-hidden /> Mensajes</Link>
           <Link href="/ayuda" role="menuitem" className={item} onClick={() => setAbierto(false)}><LifeBuoy className="w-4 h-4 text-gray-400" aria-hidden /> Ayuda</Link>
           <div className="border-t border-gray-100 my-1" />

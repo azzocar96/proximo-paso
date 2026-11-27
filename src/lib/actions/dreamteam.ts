@@ -43,12 +43,14 @@ export async function saveDreamTeam(payload: unknown, complete: boolean): Promis
     return { error: 'El formulario se desbloquea al completar el Paso 3.' };
   if (complete) {
     // Antes solo se exigía el consentimiento: se podía enviar vacío y contaba como requisito cumplido.
+    // Lo imprescindible: dónde y cuándo. Lo demás del formulario es opcional.
     const falta: string[] = [];
-    if (d.interest_areas.length === 0) falta.push('tus áreas de interés');
-    if (d.talents.length === 0) falta.push('tus talentos');
-    if (d.weekly_availability.length === 0) falta.push('tu disponibilidad');
-    if (d.ministry_interest_ids.length === 0) falta.push('al menos un ministerio');
-    if (falta.length) return { error: 'Para enviar el formulario falta marcar ' + falta.join(', ') + '.' };
+    if (d.ministry_interest_ids.length === 0) {
+      const { count } = await supabase.from('ministries').select('id', { count: 'exact', head: true }).eq('status', 'active');
+      if ((count ?? 0) > 0) falta.push('al menos un ministerio');
+    }
+    if (d.weekly_availability.length === 0) falta.push('qué días puedes');
+    if (falta.length) return { error: 'Para enviar falta elegir ' + falta.join(' y ') + '.' };
     if (!d.contact_consent) return { error: 'Para enviar el formulario debes autorizar que la iglesia te contacte.' };
   }
 

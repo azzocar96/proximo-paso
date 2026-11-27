@@ -106,10 +106,11 @@ export function ActiveMemberCard({ profile }: { profile: any }) {
   const rechazada = profile?.active_member_review_status === 'rejected';
 
   return (
-    <section className="card space-y-3">
-      <h2 className="font-bold inline-flex items-center gap-2">
-        <BadgeCheck className="w-4 h-4 text-brand-600" aria-hidden /> ¿Ya eras miembro activo?
-      </h2>
+    <details className="card group" open={pendiente || rechazada}>
+      <summary className="cursor-pointer text-sm font-medium text-gray-700 list-none flex items-center gap-2">
+        <BadgeCheck className="w-4 h-4 text-gray-400 shrink-0" aria-hidden /> ¿Hiciste el curso antes de que existiera esta app?
+      </summary>
+      <div className="space-y-3 pt-3">
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       {msg?.success && <Alert kind="success">{msg.success}</Alert>}
 
@@ -133,25 +134,26 @@ export function ActiveMemberCard({ profile }: { profile: any }) {
             </Alert>
           )}
           <p className="text-sm text-gray-600">
-            Si completaste los cuatro pasos antes de que existiera esta app, pídelo aquí. No te da acceso al
-            instante: alguien del equipo lo confirma primero.
+            Solo si ya completaste los cuatro pasos hace tiempo, en persona. Alguien del equipo lo confirma
+            antes de darte acceso. Si estás empezando el curso ahora, no hace falta que toques nada aquí.
           </p>
           <div>
             <label className="label" htmlFor="am_note">¿Cuándo y con quién lo hiciste? (opcional)</label>
             <input className="input" id="am_note" maxLength={500} value={note}
               onChange={(e) => setNote(e.target.value)} placeholder="Ej.: en 2019, con el pastor Luis" />
           </div>
-          <button className="btn-primary !py-2 text-sm" disabled={pending}
+          <button className="btn-secondary w-full" disabled={pending}
             onClick={() => start(async () => {
               const r = await requestActiveMember(note);
               setMsg(r); if (r?.success) setNote('');
               router.refresh();
             })}>
-            {pending ? 'Enviando…' : 'Ya soy miembro activo'}
+            {pending ? 'Enviando…' : 'Pedir que lo confirmen'}
           </button>
         </>
       )}
-    </section>
+      </div>
+    </details>
   );
 }
 

@@ -6,7 +6,7 @@ import {
   ShieldCheck, MessageCircle, BadgeCheck, Mic, MessageSquare, type LucideIcon,
 } from 'lucide-react';
 import { marcarNotificacionesLeidas } from '@/lib/actions/bandejas';
-import { haceCuanto } from '@/lib/utils';
+import { haceCuanto, fmtDate } from '@/lib/utils';
 import { Vacio } from '@/components/ui/Vacio';
 
 export type Notificacion = {
@@ -20,7 +20,9 @@ const ICONO: Record<string, LucideIcon> = {
   guardian: ShieldCheck, comment: MessageCircle, role: BadgeCheck, speaker: Mic, message: MessageSquare,
 };
 
-export function NotificacionesUI({ items }: { items: Notificacion[] }) {
+export type Anuncio = { id: string; title: string; content: string; image_url: string | null; publish_at: string; priority: number };
+
+export function NotificacionesUI({ items, anuncios = [] }: { items: Notificacion[]; anuncios?: Anuncio[] }) {
   const sinLeer = useMemo(() => items.filter((n) => !n.read_at).length, [items]);
   // Abrir la pantalla ya cuenta como "visto": el contador se limpia solo. Lo
   // que no se ha leído sigue marcado en la lista hasta que se recargue.
@@ -30,11 +32,11 @@ export function NotificacionesUI({ items }: { items: Notificacion[] }) {
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Notificaciones</h1>
+          <h1 className="text-2xl font-extrabold">Avisos</h1>
           <p className="text-sm text-gray-500">{sinLeer > 0 ? `${sinLeer} sin leer` : 'Estás al día.'}</p>
         </div>
       </div>
-      {items.length === 0 ? (
+      {items.length === 0 && anuncios.length > 0 ? null : items.length === 0 ? (
         <Vacio Icon={BellOff} titulo="Todavía no hay avisos"
           texto="Aquí te avisamos cuando quedes inscrito, cuando se registre tu asistencia, cuando respondan una solicitud tuya y cuando haya algo nuevo para ti." />
       ) : (
@@ -62,6 +64,23 @@ export function NotificacionesUI({ items }: { items: Notificacion[] }) {
             );
           })}
         </ul>
+      )}
+
+      {anuncios.length > 0 && (
+        <section id="anuncios" className="space-y-3 scroll-mt-20 pt-2">
+          <h2 className="font-bold text-lg">Anuncios de la iglesia</h2>
+          {anuncios.map((a) => (
+            <article key={a.id} className="card space-y-2">
+              {a.image_url && <img src={a.image_url} alt="" className="rounded-xl w-full object-cover max-h-52" />}
+              <div className="flex items-center gap-2 flex-wrap">
+                {a.priority > 0 && <span className="badge bg-accent/20 text-amber-800">Importante</span>}
+                <h3 className="font-bold">{a.title}</h3>
+              </div>
+              <p className="text-sm text-gray-700 whitespace-pre-wrap">{a.content}</p>
+              <p className="text-xs text-gray-400">{fmtDate(a.publish_at)}</p>
+            </article>
+          ))}
+        </section>
       )}
     </div>
   );

@@ -38,7 +38,7 @@ export async function withdraw(enrollmentId: string): Promise<FormState> {
   const { error } = await supabase.from('enrollments')
     .update({ status: 'withdrawn' }).eq('id', enrollmentId);
   if (error) return { error: 'No pudimos procesar el retiro.' };
-  revalidatePath('/curso');
+  revalidatePath('/curso'); revalidatePath('/progreso'); revalidatePath('/inicio');
   return { success: 'Te retiraste del ciclo.' };
 }
 

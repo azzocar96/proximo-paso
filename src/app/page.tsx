@@ -87,10 +87,10 @@ export default async function Landing() {
           <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-gray-900">
             Da tu <span className="bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 bg-clip-text text-transparent">{course}</span>
           </h1>
-          <p className="text-lg text-gray-600 leading-relaxed">{objectives}</p>
+          <p className="text-lg text-gray-600 leading-relaxed">Cuatro clases cortas{schedule.when ? `, ${schedule.when}` : ''}. Una por semana.</p>
           <div className="grid sm:grid-cols-2 gap-3 max-w-sm mx-auto pt-2">
             <Link href="/registro" className="btn-primary w-full !py-3 !text-base shadow-[0_8px_24px_rgb(254_71_3/0.3)]">Crear mi cuenta</Link>
-            <Link href="/login" className="btn-secondary w-full !py-3 !text-base">Ya tengo cuenta</Link>
+            <Link href="/login" className="btn-secondary w-full !py-3 !text-base">Ya tengo cuenta: entrar</Link>
           </div>
           <p className="text-sm text-gray-500 inline-flex items-center gap-1.5">
             <MapPin className="w-4 h-4 text-brand-600" aria-hidden /> {church} · {address}
@@ -104,7 +104,8 @@ export default async function Landing() {
           <div className="text-center space-y-2">
             <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest">El recorrido</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Los 4 pasos</h2>
-            <p className="text-gray-600">Cada clase es prerrequisito de la siguiente. Tú avanzas a tu ritmo.</p>
+            <p className="text-gray-600 max-w-2xl mx-auto">{objectives}</p>
+            <p className="text-sm text-gray-500">Las clases van en orden, una por semana.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {steps.map((s, i) => (
@@ -115,9 +116,6 @@ export default async function Landing() {
                 </span>
                 <h3 className="relative font-bold text-gray-900 leading-snug">{s.name}</h3>
                 {s.hint && <p className="relative text-sm text-gray-600">{s.hint}</p>}
-                {i === 2 && (
-                  <span className="relative badge bg-accent/10 text-amber-700 mt-auto self-start">Test + Dream Team</span>
-                )}
               </div>
             ))}
           </div>

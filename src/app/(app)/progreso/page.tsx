@@ -1,23 +1,29 @@
 import Link from 'next/link';
 import { todayInChurch } from '@/lib/tz';
-import { CheckCircle2, Clock, CircleDot, Lock } from 'lucide-react';
+import { CheckCircle2, Clock, CircleDot, Lock, MapPin, GraduationCap } from 'lucide-react';
+import { WithdrawButton } from '@/app/(app)/curso/ui';
 import { requireUser } from '@/lib/auth';
 import { getActiveEnrollment, getProgress, progressPercent } from '@/lib/course';
 import { fmtDate, fmtTime } from '@/lib/utils';
 import { RequestAttendance } from './request-attendance';
 
-export const metadata = { title: 'Mi progreso' };
+export const metadata = { title: 'Mi avance' };
 export default async function ProgresoPage() {
   const { supabase, user } = await requireUser();
   const enrollment = await getActiveEnrollment(supabase, user.id);
   if (!enrollment) {
-    return <div className="card text-center space-y-3">
-      <p>Aún no estás inscrito en un ciclo.</p>
-      <Link href="/curso" className="btn-primary">Inscribirme</Link>
+    return <div className="space-y-5">
+      <h1 className="text-2xl font-extrabold">Mi avance</h1>
+      <div className="card text-center space-y-3">
+        <p className="font-semibold">Todavía no te inscribiste al curso</p>
+        <p className="text-sm text-gray-600">Cuando te inscribas, aquí verás tus cuatro pasos y lo que te falta.</p>
+        <Link href="/inicio" className="btn-primary w-full">Ir a inscribirme</Link>
+      </div>
     </div>;
   }
   const p = await getProgress(supabase, enrollment.id);
-  if (!p) return <p className="card">No pudimos cargar tu progreso. Intenta de nuevo.</p>;
+  if (!p) return <div className="card text-center space-y-3"><p>No pudimos cargar tu avance en este momento. No es un problema de tu inscripción.</p><Link href="/progreso" className="btn-primary">Intentar de nuevo</Link></div>;
+  const ciclo = (enrollment as any).course_cycles as { name?: string; location_name?: string; full_address?: string; certificate_delivery_date?: string } | null;
 
   const items: { label: string; sub?: string; state: 'done' | 'pending' | 'review' | 'locked'; href?: string; requestSessionId?: string }[] = [];
   const hoy = todayInChurch(); // una clase "ya pasó" cuando su día terminó EN LA IGLESIA
@@ -55,10 +61,13 @@ export default async function ProgresoPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">Mi progreso</h1>
-      <div className="card">
-        <div className="flex justify-between text-sm mb-1">
-          <span>Avance total</span><span className="font-bold">{progressPercent(p)}%</span>
+      <h1 className="text-2xl font-extrabold">Mi avance</h1>
+      <div className="card space-y-2">
+        {ciclo?.name && <p className="font-bold">{ciclo.name}</p>}
+        {ciclo?.location_name && <p className="text-sm text-gray-600 flex items-start gap-1.5"><MapPin className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden /> <span>{ciclo.location_name}{ciclo.full_address ? ` — ${ciclo.full_address}` : ''}</span></p>}
+        {ciclo?.certificate_delivery_date && <p className="text-sm text-gray-600 flex items-center gap-1.5"><GraduationCap className="w-4 h-4 text-brand-600 shrink-0" aria-hidden /> Entrega de certificados: {fmtDate(ciclo.certificate_delivery_date)}</p>}
+        <div className="flex justify-between text-sm mb-1 pt-1">
+          <span>Llevas</span><span className="font-bold">{progressPercent(p)}%</span>
         </div>
         <div className="h-3 rounded-full bg-gray-100 overflow-hidden">
           <div className="h-full bg-brand-600 rounded-full" style={{ width: `${progressPercent(p)}%` }} />
@@ -72,6 +81,9 @@ export default async function ProgresoPage() {
           </li>
         ))}
       </ol>
+      {['enrolled', 'registered'].includes(enrollment.status) && (
+        <div className="pt-2 text-center"><WithdrawButton enrollmentId={enrollment.id} /></div>
+      )}
     </div>
   );
 }
@@ -84,7 +96,7 @@ function ItemCard({ label, sub, state, href }: { label: string; sub?: string; st
   const cls = state === 'done' ? 'border-green-200/70 bg-green-50/50'
     : state === 'review' ? 'border-blue-200/70 bg-blue-50/50'
     : state === 'pending' ? 'border-amber-200/70 bg-amber-50/50' : 'bg-gray-50 opacity-70';
-  const label2 = state === 'done' ? 'Completado' : state === 'review' ? 'En revisión' : state === 'pending' ? 'Pendiente' : 'Bloqueado';
+  const label2 = state === 'done' ? 'Hecho' : state === 'review' ? 'En revisión' : state === 'pending' ? 'Te toca' : 'Todavía no';
   const inner = (
     <div className={`card flex items-center gap-4 ${cls}`}>
       {icon}
@@ -95,5 +107,5 @@ function ItemCard({ label, sub, state, href }: { label: string; sub?: string; st
       <span className="text-xs font-semibold text-gray-500">{label2}</span>
     </div>
   );
-  return href && state !== 'locked' ? <a href={href}>{inner}</a> : inner;
+  return href && state !== 'locked' ? <Link href={href}>{inner}</Link> : inner;
 }

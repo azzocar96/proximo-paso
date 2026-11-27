@@ -32,7 +32,7 @@ export function WithdrawButton({ enrollmentId }: { enrollmentId: string }) {
       <div className="grid grid-cols-2 gap-2">
         <button className="btn-secondary" disabled={pending} onClick={() => setConfirm(false)}>Seguir en el curso</button>
         <button className="btn-danger" disabled={pending}
-          onClick={() => start(async () => { const r = await withdraw(enrollmentId); if (r?.error) setError(r.error); })}>{pending ? 'Retirando…' : 'Sí, retirarme'}</button>
+          onClick={() => start(async () => { const r = await withdraw(enrollmentId); if (r?.error) setError(r.error); else window.location.assign('/inicio'); })}>{pending ? 'Retirando…' : 'Sí, retirarme'}</button>
       </div>
     </div>
   );

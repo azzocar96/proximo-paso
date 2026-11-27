@@ -36,7 +36,7 @@ export function Novedades({ birthdays, news }: { birthdays: Birthday[]; news: Ne
               </div>
             </article>
           ))}
-          <Link href="/anuncios" className="text-xs text-brand-700 font-medium inline-flex items-center gap-1 hover:underline">
+          <Link href="/notificaciones#anuncios" className="text-xs text-brand-700 font-medium inline-flex items-center gap-1 hover:underline">
             Ver todos los anuncios <ArrowRight className="w-3 h-3" aria-hidden />
           </Link>
         </div>

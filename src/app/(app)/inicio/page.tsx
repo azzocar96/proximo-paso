@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { todayInChurch } from '@/lib/tz';
-import { ScanLine, CalendarDays, BookOpen, Megaphone, CheckCircle2, CircleDot, Lock, ArrowRight, HeartHandshake } from 'lucide-react';
+import { ScanLine, CalendarDays, MapPin, BookOpen, Megaphone, CheckCircle2, CircleDot, Lock, ArrowRight, HeartHandshake } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { getActiveEnrollment, getProgress, progressPercent, nextActivity } from '@/lib/course';
 import { fmtDate, fmtTime, ENROLLMENT_LABEL } from '@/lib/utils';
@@ -56,6 +56,12 @@ export default async function InicioPage() {
   const nextSession = progress?.steps.find((s) => !s.attended && s.date);
   const today = todayInChurch();
   const sessionToday = progress?.steps.find((s) => s.date === today && s.status === 'open');
+  // Lo que antes vivía en la pantalla "Próxima clase": cuál es, cuándo, dónde y qué falta.
+  const sig = progress?.steps.find((s) => !s.attended) ?? null;
+  const sigEsHoy = !!sig?.date && sig.date === today;
+  const sigYaPaso = !!sig?.date && sig.date < today;
+  const faltaRequisito = !!sig && !!progress && sig.step === 4 && progress.steps_done >= 3 && (!progress.test_done || !progress.dream_team_done);
+  const lugar = (enrollment as any)?.course_cycles?.location_name as string | undefined;
 
   return (
     <div className="space-y-5">
@@ -101,33 +107,55 @@ export default async function InicioPage() {
         </section>
       ) : enrollment && progress ? (
         <section className="card space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold">{enrollment.course_cycles?.name}</h2>
-            <StatusBadge status={enrollment.status} label={ENROLLMENT_LABEL[enrollment.status]} />
-          </div>
-          <div>
-            <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-gray-500">Tu progreso</span>
-              <span className="font-bold tabular-nums">{progressPercent(progress)}%</span>
+          {progress.status === 'certified' ? (
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-green-700">Curso completado</p>
+              <h2 className="font-bold text-lg">Ya tienes tu certificado</h2>
             </div>
-            <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-accent transition-all" style={{ width: `${progressPercent(progress)}%` }} />
+          ) : sig ? (
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">{sigEsHoy ? 'Hoy' : sigYaPaso ? 'Te falta confirmar' : 'Tu próxima clase'}</p>
+              <h2 className="font-bold text-lg leading-snug">{sig.name}</h2>
+              <p className="text-sm text-gray-700 flex items-center gap-1.5">
+                <CalendarDays className="w-4 h-4 text-brand-600 shrink-0" aria-hidden />
+                {sig.date ? `${fmtDate(sig.date)}${sig.start_time ? ` · ${fmtTime(sig.start_time)}` : ''}` : 'Fecha por confirmar'}
+              </p>
+              {lugar && <p className="text-sm text-gray-700 flex items-center gap-1.5"><MapPin className="w-4 h-4 text-brand-600 shrink-0" aria-hidden /> {lugar}</p>}
             </div>
-          </div>
-          <Recorrido progress={progress} />
-          <p className="text-sm"><span className="font-semibold">Siguiente:</span> {nextActivity(progress)}</p>
-          {nextSession?.date && (
-            <p className="text-sm text-gray-600 inline-flex items-center gap-1.5">
-              <CalendarDays className="w-4 h-4 text-brand-600" aria-hidden />
-              {nextSession.name}: {fmtDate(nextSession.date)}{nextSession.start_time ? ` · ${fmtTime(nextSession.start_time)}` : ''}
-            </p>
+          ) : (
+            <div>
+              <h2 className="font-bold text-lg">Completaste las cuatro clases</h2>
+              <p className="text-sm text-gray-600">{nextActivity(progress)}.</p>
+            </div>
           )}
-          <div className="flex gap-2 flex-wrap">
-            <Link href="/progreso" className="btn-secondary text-sm !py-2">Ver mi progreso</Link>
-            {enrollment.status === 'certified'
-              ? <Link href="/certificado" className="btn-primary text-sm !py-2">Ver mi certificado</Link>
-              : <Link href="/proxima-clase" className="btn-secondary text-sm !py-2">Próxima clase</Link>}
-          </div>
+
+          <Recorrido progress={progress} />
+
+          {progress.status === 'certified' && <Link href="/certificado" className="btn-primary w-full">Ver mi certificado</Link>}
+          {progress.status !== 'certified' && sig && !sig.unlocked && faltaRequisito && (
+            <>
+              <p className="text-sm text-amber-800 bg-amber-50 rounded-xl p-3">Antes de esta clase te falta el test y el formulario Dream Team.</p>
+              {!progress.test_done
+                ? <Link href="/test" className="btn-primary w-full">Hacer el test</Link>
+                : <Link href="/dream-team" className="btn-primary w-full">Llenar el Dream Team</Link>}
+            </>
+          )}
+          {progress.status !== 'certified' && sig && !sig.unlocked && !faltaRequisito && (
+            <p className="text-sm text-amber-800 bg-amber-50 rounded-xl p-3">Las clases van en orden: primero tiene que estar confirmado el paso anterior. Míralo en tu avance.</p>
+          )}
+          {progress.status !== 'certified' && sig && sig.unlocked && sigYaPaso && (
+            <>
+              <p className="text-sm text-amber-800 bg-amber-50 rounded-xl p-3">Esta clase ya pasó y no quedó tu asistencia. Si fuiste, pide que te la confirmen.</p>
+              <Link href="/progreso" className="btn-primary w-full">Fui a esta clase</Link>
+            </>
+          )}
+          {progress.status !== 'certified' && sig && sig.unlocked && sigEsHoy && !sessionToday && (
+            <Link href="/escanear" className="btn-primary w-full">Marcar mi asistencia</Link>
+          )}
+          {progress.status !== 'certified' && sig && sig.unlocked && !sigEsHoy && !sigYaPaso && sig.date && (
+            <p className="text-sm text-gray-600">Ese día abre la app y toca <b>Asistir</b> para escanear el código del salón.</p>
+          )}
+          <Link href="/progreso" className="btn-secondary w-full">Ver mi avance</Link>
         </section>
       ) : (
         <section className="card space-y-4 py-6 border-brand-200/70">
@@ -157,7 +185,7 @@ export default async function InicioPage() {
                 </div>
               ))}
               <p className="text-xs text-gray-500">
-                Es un solo toque. Si te arrepientes, puedes retirarte desde <Link href="/curso" className="underline">Mi curso</Link>.
+                Es un solo toque. Si te arrepientes, puedes retirarte desde <Link href="/progreso" className="underline">Mi avance</Link>.
               </p>
             </div>
           ) : (
@@ -186,7 +214,7 @@ export default async function InicioPage() {
             <p className="text-[11px] font-bold text-amber-600 uppercase tracking-widest mb-0.5">Último anuncio</p>
             <h3 className="font-bold">{ann.title}</h3>
             <p className="text-sm text-gray-600 line-clamp-2">{ann.content}</p>
-            <Link href="/anuncios" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 mt-1">
+            <Link href="/notificaciones#anuncios" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 mt-1">
               Ver todos <ArrowRight className="w-3.5 h-3.5" aria-hidden />
             </Link>
           </div>

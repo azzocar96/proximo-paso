@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCapabilities } from '@/lib/capabilities';
-import { User, Users, BookOpen, HeartHandshake, Mail, Mic, Wrench, ChevronRight, Newspaper, Inbox, HandHeart, Megaphone } from 'lucide-react';
+import { User, Users, LifeBuoy, HeartHandshake, Mail, Mic, Wrench, ChevronRight, Newspaper, Inbox, HandHeart, Megaphone } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { ProfileForm, AvatarForm, ActiveMemberCard, SecurityCard } from './ui';
 import { signOut } from '@/lib/actions/auth';
@@ -26,10 +26,10 @@ export default async function PerfilPage() {
   const canSeeMinistries = navFailed || nav?.can_ministries === true;
   const canSeeWall = navFailed || nav?.can_wall === true;
   const quickLinks = [
-    { href: '/curso', label: 'Mi curso', Icon: BookOpen },
     ...(canSeeMinistries ? [{ href: '/ministerios', label: 'Ministerios', Icon: HeartHandshake }] : []),
-    { href: '/solicitudes', label: 'Solicitudes', Icon: Inbox },
-    { href: '/anuncios', label: 'Anuncios', Icon: Megaphone },
+    { href: '/solicitudes', label: 'Mis solicitudes', Icon: Inbox },
+    { href: '/ayuda', label: 'Ayuda', Icon: LifeBuoy },
+    { href: '/notificaciones', label: 'Avisos', Icon: Megaphone },
     { href: '/mensajes', label: 'Escribir a la iglesia', Icon: Mail },
     ...(isServant ? [{ href: '/servicio', label: 'Mi servicio', Icon: HandHeart }] : []),
     ...(canSeeWall ? [{ href: '/muro', label: 'Muro', Icon: Newspaper }] : []),
@@ -61,10 +61,11 @@ export default async function PerfilPage() {
         ))}
       </section>
       <AvatarForm />
-      <ActiveMemberCard profile={profile} />
       <ProfileForm profile={profile} />
       {/* El correo sale de Auth: es con el que de verdad se entra. */}
       <SecurityCard email={user.email ?? ''} emailOutbound={(await getCapabilities()).email_outbound} />
+      {/* Al final y discreta: arriba y en naranja invitaba a tocarla por error. */}
+      <ActiveMemberCard profile={profile} />
       <form action={signOut} className="md:hidden">
         <button className="btn-secondary w-full">Cerrar sesión</button>
       </form>

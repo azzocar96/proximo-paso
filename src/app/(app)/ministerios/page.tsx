@@ -28,7 +28,7 @@ export default async function MinisteriosPage() {
             Termina tus cuatro pasos y recibe tu certificado. Al hacerlo quedas como miembro
             activo y podrás postularte hasta a tres equipos en orden de preferencia.
           </p>
-          <Link href="/progreso" className="btn-primary !py-2 !px-4 text-sm inline-block">Ver mi progreso</Link>
+          <Link href="/progreso" className="btn-primary !py-2 !px-4 text-sm inline-block">Ver mi avance</Link>
         </section>
       </div>
     );

@@ -19,7 +19,7 @@ export default async function CertificadoPage() {
         <span className="mx-auto flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-600"><GraduationCap className="w-7 h-7" aria-hidden /></span>
         <h1 className="font-bold text-lg">Aún no tienes certificado</h1>
         <p className="text-sm text-gray-600">Completa los 4 pasos, el test y el formulario Dream Team para obtenerlo.</p>
-        <Link href="/progreso" className="btn-primary">Ver mi progreso</Link>
+        <Link href="/progreso" className="btn-primary">Ver mi avance</Link>
       </div>
     );
   }
