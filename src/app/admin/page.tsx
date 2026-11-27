@@ -5,10 +5,12 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CYCLE_LABEL, fmtTime } from '@/lib/utils';
 import { vigilar } from '@/lib/supabase/vigilar';
 import { utcToChurchLocal } from '@/lib/tz';
+import { getSettings } from '@/lib/settings';
 
 export const metadata = { title: 'Dashboard' };
 export default async function AdminDashboard() {
-  const { supabase } = await requireStaff();
+  const { supabase, role } = await requireStaff();
+  const esAdmin = ['pastor', 'superadmin'].includes(role);
   const [{ count: enrolled }, { count: activeP }, { count: pendingReq }, { count: eligible }, { count: issued }, { count: pendingMin }, { data: cycles }] = await Promise.all([
     supabase.from('enrollments').select('id', { count: 'exact', head: true }).not('status', 'in', '("withdrawn","cancelled")'),
     supabase.from('enrollments').select('id', { count: 'exact', head: true }).in('status', ['enrolled', 'in_progress', 'requirements_pending']),
@@ -44,20 +46,63 @@ export default async function AdminDashboard() {
         .in('cycle_id', cycleIds).eq('session_date', hoy).neq('status', 'cancelled').order('start_time'))
     : { data: [] as any[] };
 
+  // Guía de primer uso: se muestra solo a quien administra y solo mientras falte algo.
+  let pasos: { titulo: string; detalle: string; href: string; hecho: boolean }[] = [];
+  if (esAdmin) {
+    const [ajustes, { count: atienden }, { count: preguntasReales }] = await Promise.all([
+      getSettings(['class_location', 'certificate_signatures', 'assessment_mode', 'assessment_external_url']),
+      cycleIds.length ? supabase.from('cycle_coordinators').select('id', { count: 'exact', head: true }).in('cycle_id', cycleIds) : Promise.resolve({ count: 0 } as any),
+      supabase.from('assessments').select('id', { count: 'exact', head: true }).eq('is_active', true).eq('is_demo', false).is('deleted_at', null),
+    ]);
+    const loc = ajustes.class_location as { latitude?: number } | undefined;
+    const firmas = Array.isArray(ajustes.certificate_signatures) ? ajustes.certificate_signatures.length : 0;
+    const testListo = (ajustes.assessment_mode === 'external_url' && !!ajustes.assessment_external_url) || (preguntasReales ?? 0) > 0;
+    const primerCiclo = cycleIds[0];
+    pasos = [
+      { titulo: 'Decirle a la app dónde son las clases', detalle: 'Una sola vez, parado en el salón.', href: '/admin/configuracion#lugar', hecho: typeof loc?.latitude === 'number' },
+      { titulo: 'Crear el ciclo del mes', detalle: 'Las cuatro fechas y la hora.', href: '/admin/ciclos/nuevo', hecho: cycleIds.length > 0 },
+      { titulo: 'Elegir quién atiende las clases', detalle: 'Quien abrirá el QR en el salón.', href: primerCiclo ? `/admin/ciclos/${primerCiclo}` : '/admin/ciclos', hecho: (atienden ?? 0) > 0 },
+      { titulo: 'Poner las firmas del certificado', detalle: 'Sin firmas, el certificado sale sin firmar.', href: '/admin/configuracion', hecho: firmas > 0 },
+      { titulo: 'Cargar el test real', detalle: 'Hoy está el de muestra.', href: '/admin/evaluaciones', hecho: testListo },
+    ];
+    if (pasos.every((p) => p.hecho)) pasos = [];
+  }
+
   const cards = [
     { label: 'Inscritos', value: enrolled ?? 0, href: '/admin/reportes', Icon: Users },
-    { label: 'Participantes activos', value: activeP ?? 0, href: '/admin/reportes', Icon: UserCheck },
-    { label: 'Con requisitos pendientes', value: pendingReq ?? 0, href: '/admin/reportes', Icon: AlertCircle },
-    { label: 'Elegibles para certificado', value: eligible ?? 0, href: '/admin/certificados', Icon: Award },
+    { label: 'Cursando ahora', value: activeP ?? 0, href: '/admin/reportes', Icon: UserCheck },
+    { label: 'Les falta test o Dream Team', value: pendingReq ?? 0, href: '/admin/reportes', Icon: AlertCircle },
+    { label: 'Certificados por aprobar', value: eligible ?? 0, href: '/admin/certificados', Icon: Award },
     { label: 'Certificados emitidos', value: issued ?? 0, href: '/admin/certificados', Icon: GraduationCap },
-    { label: 'Pendientes de ministerio', value: pendingMin ?? 0, href: '/admin/ministerios', Icon: HeartHandshake },
+    { label: 'Esperan respuesta de un ministerio', value: pendingMin ?? 0, href: '/admin/ministerios', Icon: HeartHandshake },
   ];
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold">Dashboard</h1>
-        <p className="text-sm text-gray-500">Vista general del programa en tiempo real.</p>
+        <h1 className="text-2xl font-extrabold">Resumen</h1>
+        <p className="text-sm text-gray-500">Cómo va el curso hoy.</p>
       </div>
+      {pasos.length > 0 && (
+        <section className="card border-brand-200 space-y-3">
+          <div>
+            <p className="font-bold">Para dejar el curso listo</p>
+            <p className="text-sm text-gray-600">{pasos.filter((p) => p.hecho).length} de {pasos.length} hechos.</p>
+          </div>
+          <ol className="space-y-2">
+            {pasos.map((p, i) => (
+              <li key={p.titulo}>
+                {p.hecho
+                  ? <p className="flex items-center gap-3 text-sm text-gray-500"><span className="flex items-center justify-center w-7 h-7 rounded-full bg-green-100 text-green-700 font-bold shrink-0">✓</span><span className="line-through">{p.titulo}</span></p>
+                  : <Link href={p.href} className="flex items-center gap-3 rounded-xl border border-gray-200 p-3 hover:border-brand-600">
+                      <span className="flex items-center justify-center w-7 h-7 rounded-full bg-brand-600 text-white font-bold text-sm shrink-0">{i + 1}</span>
+                      <span className="min-w-0"><span className="block font-semibold">{p.titulo}</span><span className="block text-xs text-gray-500">{p.detalle}</span></span>
+                      <ArrowRight className="w-4 h-4 text-gray-400 ml-auto shrink-0" aria-hidden />
+                    </Link>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {(deHoy ?? []).map((s: any) => (
         <section key={s.id} className="card border-brand-200 bg-brand-50/50 space-y-3">
           <div>
@@ -86,7 +131,7 @@ export default async function AdminDashboard() {
       {byStep.length > 0 && (
         <section className="card">
           <h2 className="font-bold mb-4 inline-flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-brand-600" aria-hidden /> Asistencia por paso (ciclos activos)
+            <TrendingUp className="w-4 h-4 text-brand-600" aria-hidden /> Asistencia por paso (ciclos en curso)
           </h2>
           <div className="space-y-3">
             {byStep.map((s) => (
@@ -104,7 +149,7 @@ export default async function AdminDashboard() {
       )}
       <section className="card">
         <h2 className="font-bold mb-2">Ciclos en curso</h2>
-        {(cycles ?? []).length === 0 && <p className="text-sm text-gray-600">No hay ciclos abiertos o activos. <Link className="text-brand-600 underline" href="/admin/ciclos">Crear uno</Link>.</p>}
+        {(cycles ?? []).length === 0 && <p className="text-sm text-gray-600">No hay ningún ciclo en curso. {esAdmin ? <Link className="text-brand-600 underline" href="/admin/ciclos/nuevo">Crear uno</Link> : 'Lo crea un administrador.'}</p>}
         <ul className="divide-y divide-gray-100">
           {(cycles ?? []).map((c) => (
             <li key={c.id}>

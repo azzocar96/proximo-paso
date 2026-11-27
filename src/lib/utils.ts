@@ -36,13 +36,13 @@ export function toCsv(rows: Record<string, unknown>[], headers: string[]): strin
   return '﻿' + head + '\n' + body;
 }
 export const ENROLLMENT_LABEL: Record<string, string> = {
-  registered: 'Registrado', enrolled: 'Inscrito', in_progress: 'En progreso',
-  requirements_pending: 'Requisitos pendientes', completed: 'Completado',
+  registered: 'Inscrito', enrolled: 'Inscrito', in_progress: 'Cursando',
+  requirements_pending: 'Falta test o Dream Team', completed: 'Completado',
   certified: 'Certificado', withdrawn: 'Retirado', cancelled: 'Cancelado',
 };
 export const CERT_LABEL: Record<string, string> = {
-  eligible: 'Elegible', pending_approval: 'Pendiente de aprobación', issued: 'Emitido',
-  physical_pending: 'Físico pendiente', ready_for_pickup: 'Listo para retirar',
+  eligible: 'En revisión', pending_approval: 'En revisión', issued: 'Emitido',
+  physical_pending: 'Imprimiéndose', ready_for_pickup: 'Listo para retirar',
   delivered: 'Entregado', revoked: 'Revocado',
 };
 export const MINISTRY_ASSIGN_LABEL: Record<string, string> = {

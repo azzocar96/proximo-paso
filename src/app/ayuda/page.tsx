@@ -55,7 +55,7 @@ export default async function AyudaPage() {
             Es donde llevas tu paso por el curso Próximo Paso de {iglesia}. Creas tu cuenta, te inscribes
             al ciclo, marcas tu asistencia cada domingo y, al terminar los cuatro pasos, recibes tu certificado.
           </p>
-          <p>Todo desde el teléfono. No hay que instalar nada.</p>
+          <p>Todo desde el teléfono.</p>
         </P>
 
         <P q="Me registré, pero no aparezco inscrito en ninguna clase">

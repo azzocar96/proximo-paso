@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import type { FormState } from '@/lib/actions/auth';
 import { vigilar } from '@/lib/supabase/vigilar';
 import { getSettings, arr } from '@/lib/settings';
-import { churchLocalToUtcISO, validTz } from '@/lib/tz';
+import { churchLocalToUtcISO, validTz, todayInChurch } from '@/lib/tz';
 import { validarAjuste } from '@/lib/settings-schema';
 
 // Nota (Fase 3a): "admin" quedó inerte (ver src/lib/auth.ts). Nivel más alto: superadmin o pastor.
@@ -101,17 +101,18 @@ export async function saveSession(sessionId: string, _prev: FormState, formData:
     const parsed = sessionSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return { error: parsed.error.errors[0].message };
     const d = parsed.data;
-    const { error } = await supabase.from('course_sessions').update({
+    const { data: filas, error } = await supabase.from('course_sessions').update({
       name: d.name, description: d.description || null,
       session_date: d.session_date || null, start_time: d.start_time || null, end_time: d.end_time || null,
       location_name: d.location_name || null,
       latitude: d.latitude === '' ? null : d.latitude, longitude: d.longitude === '' ? null : d.longitude,
       allowed_radius_meters: d.allowed_radius_meters === '' ? null : d.allowed_radius_meters,
       min_accuracy_meters: d.min_accuracy_meters === '' ? 100 : d.min_accuracy_meters,
-    }).eq('id', sessionId);
-    if (error) return { error: 'No pudimos guardar la sesión.' };
-    revalidatePath('/admin/ciclos');
-    return { success: 'Sesión guardada.' };
+    }).eq('id', sessionId).select('id');
+    if (error) return { error: 'No pudimos guardar la clase.' };
+    if (!filas?.length) return { error: 'No tienes permiso para cambiar esta clase.' };
+    revalidatePath('/admin/ciclos'); revalidatePath('/admin');
+    return { success: 'Clase guardada.' };
   } catch (e) { return { error: (e as Error).message }; }
 }
 
@@ -125,6 +126,113 @@ export async function assignCoordinator(cycleId: string, email: string): Promise
     await supabase.rpc('fn_audit', { p_action: 'assign_coordinator', p_entity: 'course_cycles', p_id: cycleId, p_reason: null, p_details: { email } });
     revalidatePath(`/admin/ciclos/${cycleId}`);
     return { success: 'Servidor del ciclo asignado.' };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
+// ---------- ciclo nuevo en un solo paso ----------
+/**
+ * Crear un ciclo era: un formulario con latitud y longitud escritas a mano, que
+ * nacía en "Borrador" (nadie lo veía), y después abrir cada una de las 4 clases
+ * para ponerle fecha. Aquí se pide solo lo que cambia de un mes a otro: las
+ * cuatro fechas (las elige quien administra) y la hora. El lugar y la ubicación
+ * salen del ajuste `class_location`; el nombre, del mes de la primera clase.
+ */
+export async function createCycleQuick(_prev: FormState, formData: FormData): Promise<FormState> {
+  let nuevoId = '';
+  try {
+    const { supabase, user } = await requireAdminAction();
+    const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+    const HORA = /^\d{2}:\d{2}$/;
+    const fechas = [1, 2, 3, 4].map((n) => String(formData.get(`date_${n}`) ?? ''));
+    if (fechas.some((d) => !FECHA.test(d))) return { error: 'Elige la fecha de las cuatro clases.' };
+    for (let i = 1; i < 4; i++) if (fechas[i] <= fechas[i - 1]) return { error: `La fecha del Paso ${i + 1} tiene que ser posterior a la del Paso ${i}.` };
+    const inicio = String(formData.get('start_time') ?? '');
+    const fin = String(formData.get('end_time') ?? '');
+    if (!HORA.test(inicio)) return { error: 'Escribe la hora a la que empieza la clase.' };
+    if (fin && (!HORA.test(fin) || fin <= inicio)) return { error: 'La hora de fin tiene que ser posterior a la de inicio.' };
+    const nombre = String(formData.get('name') ?? '').trim();
+    if (nombre.length < 3) return { error: 'Ponle un nombre al ciclo.' };
+    const cierre = String(formData.get('registration_end') ?? '');
+    if (!FECHA.test(cierre)) return { error: 'Elige hasta qué día se puede inscribir la gente.' };
+    const abrir = formData.get('open_now') === 'on';
+
+    const settings = await getSettings(['church_timezone', 'step_names', 'class_location', 'church_address']);
+    const tz = validTz(settings.church_timezone);
+    const lugar = (settings.class_location ?? {}) as { name?: string; address?: string; latitude?: number; longitude?: number; radius_m?: number };
+    if (typeof lugar.latitude !== 'number' || typeof lugar.longitude !== 'number')
+      return { error: 'Falta decirle a la app dónde son las clases. Ve a Configuración › Lugar de las clases y guárdalo (se hace una sola vez).' };
+    const hoy = todayInChurch(tz);
+    if (fechas[0] < hoy) return { error: 'La primera clase no puede ser una fecha que ya pasó.' };
+
+    const { data, error } = await supabase.from('course_cycles').insert({
+      name: nombre, status: abrir ? 'registration_open' : 'draft',
+      registration_start: new Date().toISOString(),
+      registration_end: churchLocalToUtcISO(`${cierre}T23:59`, tz),
+      location_name: lugar.name || null, full_address: lugar.address || (typeof settings.church_address === 'string' ? settings.church_address : null),
+      latitude: lugar.latitude, longitude: lugar.longitude, allowed_radius_meters: lugar.radius_m ?? 150,
+      created_by: user.id,
+    }).select('id').single();
+    if (error || !data) return { error: 'No pudimos crear el ciclo. Intenta de nuevo.' };
+
+    const stepNames = arr<string>(settings, 'step_names');
+    const { error: sesError } = await supabase.from('course_sessions').insert(fechas.map((d, i) => {
+      const n = typeof stepNames[i] === 'string' ? stepNames[i].trim() : '';
+      return { cycle_id: data.id, step_number: i + 1, name: n ? `Paso ${i + 1} · ${n}` : `Paso ${i + 1}`, session_date: d, start_time: inicio, end_time: fin || null };
+    }));
+    if (sesError) {
+      // Sin sus clases el ciclo no sirve: se deshace para no dejar uno a medias.
+      await supabase.from('course_cycles').delete().eq('id', data.id);
+      console.error('[createCycleQuick/course_sessions]', sesError.message);
+      return { error: 'No pudimos crear las clases del ciclo, así que no se creó nada. Intenta de nuevo.' };
+    }
+    await supabase.rpc('fn_audit', { p_action: 'create_cycle', p_entity: 'course_cycles', p_id: data.id, p_reason: null, p_details: { fechas } });
+    revalidatePath('/admin/ciclos'); revalidatePath('/admin'); revalidatePath('/curso'); revalidatePath('/inicio');
+    nuevoId = data.id;
+  } catch (e) { return { error: (e as Error).message }; }
+  redirect(`/admin/ciclos/${nuevoId}?nuevo=1`);
+}
+
+/** Abrir o cerrar inscripciones, o dar el ciclo por terminado, con un botón. */
+export async function setCycleStatus(cycleId: string, status: 'draft' | 'registration_open' | 'active' | 'completed'): Promise<FormState> {
+  try {
+    const { supabase } = await requireAdminAction();
+    const { data, error } = await supabase.from('course_cycles').update({ status }).eq('id', cycleId).select('id');
+    if (error || !data?.length) return { error: 'No pudimos cambiar el estado del ciclo.' };
+    await supabase.rpc('fn_audit', { p_action: 'update_cycle', p_entity: 'course_cycles', p_id: cycleId, p_reason: null, p_details: { status } });
+    revalidatePath('/admin/ciclos'); revalidatePath(`/admin/ciclos/${cycleId}`); revalidatePath('/admin'); revalidatePath('/curso'); revalidatePath('/inicio');
+    return { success: status === 'registration_open' ? 'Inscripciones abiertas: ya aparece en la app.' : status === 'active' ? 'Inscripciones cerradas. El ciclo sigue en curso.' : status === 'completed' ? 'Ciclo terminado.' : 'Ciclo guardado como borrador.' };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
+/**
+ * Poner a alguien a atender un ciclo, eligiéndolo de la lista. Antes eran dos
+ * pasos en dos pantallas (escribir su correo aquí y cambiarle el rol en
+ * Usuarios); si faltaba el segundo, la persona no podía entrar al panel.
+ * Si solo es participante, recibe el rol Servidor aquí mismo.
+ */
+export async function assignCoordinatorById(cycleId: string, userId: string): Promise<FormState> {
+  try {
+    const { supabase } = await requireAdminAction();
+    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', userId);
+    const tieneAcceso = (roles ?? []).some((r) => ['coordinator', 'pastor', 'superadmin'].includes(r.role as string));
+    if (!tieneAcceso) {
+      const { error: eRol } = await supabase.rpc('set_user_role', { p_user: userId, p_role: 'coordinator' });
+      if (eRol) return { error: decirError(eRol.message) };
+    }
+    const { error } = await supabase.from('cycle_coordinators').insert({ cycle_id: cycleId, user_id: userId });
+    if (error && error.code !== '23505') return { error: 'No pudimos asignarlo. Intenta de nuevo.' };
+    await supabase.rpc('fn_audit', { p_action: 'assign_coordinator', p_entity: 'course_cycles', p_id: cycleId, p_reason: null, p_details: { user_id: userId, rol_dado: !tieneAcceso } });
+    revalidatePath(`/admin/ciclos/${cycleId}`);
+    return { success: error ? 'Esa persona ya atiende este ciclo.' : 'Listo: ya puede abrir el QR y registrar asistencia de este ciclo.' };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+export async function removeCoordinator(cycleId: string, coordinatorRowId: string): Promise<FormState> {
+  try {
+    const { supabase } = await requireAdminAction();
+    const { data, error } = await supabase.from('cycle_coordinators').delete().eq('id', coordinatorRowId).eq('cycle_id', cycleId).select('id');
+    if (error || !data?.length) return { error: 'No pudimos quitarlo.' };
+    revalidatePath(`/admin/ciclos/${cycleId}`);
+    return { success: 'Ya no atiende este ciclo.' };
   } catch (e) { return { error: (e as Error).message }; }
 }
 

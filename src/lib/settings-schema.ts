@@ -47,6 +47,12 @@ export const SETTING_SCHEMAS: Record<string, z.ZodTypeAny> = {
   assessment_mode: z.enum(['internal_test', 'external_url']),
   assessment_external_url: url,
   email_outbound_ready: z.boolean(),
+  class_location: z.object({
+    name: texto(160), address: texto(240),
+    latitude: z.coerce.number().min(-90, 'Latitud no válida').max(90, 'Latitud no válida'),
+    longitude: z.coerce.number().min(-180, 'Longitud no válida').max(180, 'Longitud no válida'),
+    radius_m: z.coerce.number().int().min(30, 'El radio mínimo es 30 metros').max(2000),
+  }),
   site_url: url.refine((v) => v !== '' && !v.endsWith('/'), 'Escribe la dirección completa, sin barra al final'),
 };
 

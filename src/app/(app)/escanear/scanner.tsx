@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import jsQR from 'jsqr';
 import { Alert } from '@/components/ui/Alert';
 
-export function Scanner() {
+export function Scanner({ autoStart = true }: { autoStart?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -14,6 +14,12 @@ export function Scanner() {
   const stopRef = useRef<() => void>(() => {});
 
   useEffect(() => () => stopRef.current(), []);
+  // Un toque menos: la cámara se enciende al abrir la pantalla. Si el teléfono
+  // no lo permite sin tocar, queda el botón "Activar cámara" de siempre.
+  useEffect(() => {
+    if (autoStart) start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function start() {
     setError(null);
@@ -61,7 +67,7 @@ export function Scanner() {
         )}
         <canvas ref={canvasRef} className="hidden" />
       </div>
-      {active && !otroQr && <p className="text-center text-sm text-gray-500">Buscando código QR…</p>}
+      {active && !otroQr && <p className="text-center text-sm text-gray-600">Apunta al código de la pantalla del salón.</p>}
       {active && otroQr && <Alert kind="warn">Ese código no es el de asistencia. Apunta al QR que muestra en pantalla quien atiende la clase.</Alert>}
     </div>
   );

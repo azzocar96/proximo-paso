@@ -23,14 +23,22 @@ export default async function CiclosPage() {
             <div>
               <p className="font-bold">{c.name}</p>
               <p className="text-xs text-gray-500">
-                {c.registration_start ? `Inscripción: ${fmtDate(c.registration_start)}` : 'Sin fechas de inscripción'}
+                {c.registration_end ? `Inscripciones hasta el ${fmtDate(c.registration_end)}` : 'Sin fecha de cierre de inscripciones'}
                 {c.capacity ? ` · Cupos: ${c.capacity}` : ''}
               </p>
             </div>
             <StatusBadge status={c.status} label={CYCLE_LABEL[c.status]} />
           </Link>
         ))}
-        {(cycles ?? []).length === 0 && <p className="card text-sm text-gray-600">No hay ciclos aún.</p>}
+        {(cycles ?? []).length === 0 && (
+          <div className="card space-y-3">
+            <p className="font-semibold">Todavía no hay ningún ciclo</p>
+            <p className="text-sm text-gray-600">Un ciclo son las cuatro clases de un mes. Mientras no haya uno abierto, nadie puede inscribirse.</p>
+            {isAdmin
+              ? <Link href="/admin/ciclos/nuevo" className="btn-primary w-full text-center block">Crear el primer ciclo</Link>
+              : <p className="text-sm text-gray-600">Lo crea un administrador o el pastor.</p>}
+          </div>
+        )}
       </div>
     </div>
   );

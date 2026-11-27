@@ -149,7 +149,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
       next: destino,
     };
   }
-  return { success: 'Cuenta creada. Ya puedes entrar con tu correo y tu contraseña.', next: destino };
+  return { success: signUpData?.session ? '¡Listo! Tu cuenta está creada.' : 'Cuenta creada. Ya puedes entrar con tu correo y tu contraseña.', next: destino };
 }
 
 export async function signOut() {

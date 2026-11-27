@@ -27,7 +27,7 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
     return (
       <div className="card text-center space-y-3">
         {error && <Alert kind="error">{error}</Alert>}
-        <p className="text-sm text-gray-600">{questions.length} preguntas · tus respuestas se guardan a medida que avanzas.</p>
+        <p className="text-sm text-gray-600">Son {questions.length} preguntas. Si lo dejas a medias, al volver sigues donde quedaste.</p>
         <button className="btn-primary w-full" disabled={pending} onClick={() => start(async () => {
           const r = await startAttempt(assessment.id);
           if (r.error) { setError(r.error); return; }
@@ -38,7 +38,7 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
           setIdx(primera === -1 ? questions.length - 1 : primera);
           setError(null);
           setAttemptId(r.attemptId!);
-        })}>{pending ? 'Abriendo…' : 'Comenzar o continuar el test'}</button>
+        })}>{pending ? 'Abriendo…' : 'Empezar el test'}</button>
       </div>
     );
   }

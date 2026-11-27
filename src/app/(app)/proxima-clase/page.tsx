@@ -51,7 +51,8 @@ export default async function ProximaClasePage() {
           <p className="text-sm text-amber-700 bg-amber-50 rounded-xl p-3">Esta clase ya pasó y no quedó tu asistencia. Si asististe, pide que te la confirmen desde tu progreso.</p>
         )}
         {next.unlocked && yaPaso && <Link href="/progreso" className="btn-primary w-full">Ir a mi progreso</Link>}
-        {next.unlocked && !yaPaso && <Link href="/escanear" className="btn-primary w-full">Registrar asistencia con QR</Link>}
+        {next.unlocked && !yaPaso && next.date === todayInChurch() && <Link href="/escanear" className="btn-primary w-full">Marcar mi asistencia</Link>}
+        {next.unlocked && !yaPaso && next.date !== todayInChurch() && <p className="text-sm text-gray-600 bg-gray-50 rounded-xl p-3">Ese día abre la app y toca <b>Asistir</b> para escanear el código del salón.</p>}
       </div>
     </div>
   );

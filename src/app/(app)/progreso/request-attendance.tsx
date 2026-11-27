@@ -13,9 +13,9 @@ export function RequestAttendance({ sessionId, label }: { sessionId: string; lab
 
   if (!open) {
     return (
-      <button type="button" className="text-xs font-semibold text-brand-700 underline"
+      <button type="button" className="btn-secondary w-full !py-2.5 text-sm" aria-label={`Fui a ${label} y no pude marcar`}
         onClick={() => setOpen(true)}>
-        ¿Ya asististe a {label} pero no pudiste marcarlo? Pide confirmación
+        Fui a esta clase y no pude marcar
       </button>
     );
   }
@@ -24,12 +24,12 @@ export function RequestAttendance({ sessionId, label }: { sessionId: string; lab
     <div className="space-y-2">
       {result?.error && <Alert kind="error">{result.error}</Alert>}
       <textarea className="input min-h-16 text-sm"
-        placeholder="Cuéntanos brevemente qué pasó (ej.: se me olvidó escanear el QR)"
+        placeholder="Cuéntanos qué pasó. Ej.: se me olvidó escanear el código."
         value={msg} onChange={(e) => setMsgText(e.target.value)} />
       <div className="flex gap-2">
         <button type="button" className="btn-primary !py-2 text-sm" disabled={pending || msg.trim().length < 5}
           onClick={() => start(async () => setResult(await requestAttendanceApproval(sessionId, msg)))}>
-          {pending ? 'Enviando…' : 'Enviar solicitud'}
+          {pending ? 'Enviando…' : 'Pedir que la confirmen'}
         </button>
         <button type="button" className="btn-secondary !py-2 text-sm" disabled={pending} onClick={() => setOpen(false)}>
           Cancelar

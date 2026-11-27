@@ -1,10 +1,11 @@
 'use client';
 import { PartyPopper, Frown, MapPin, CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Alert } from '@/components/ui/Alert';
+import { enrollByToken } from '@/lib/actions/course';
 
 type Result = { ok: boolean; code: string; message: string; step?: number; accuracy?: number };
 type Phase = 'idle' | 'locating' | 'sending' | 'done';
@@ -30,7 +31,7 @@ function siguientePaso(r: Result): string | null {
     case 'expired_token':
       return 'Escanea el código que está en pantalla ahora mismo (cuando se renueva, el anterior deja de servir).';
     case 'not_enrolled':
-      return 'Avísale a quien atiende la clase para que revise tu inscripción.';
+      return 'Es un toque: te inscribimos al curso y marcamos tu asistencia de hoy.';
     case 'session_closed':
       return 'Si llegaste a la clase, avísale a quien la atiende para que te registre a mano.';
     case 'error':
@@ -44,6 +45,28 @@ export function CheckIn({ token }: { token: string }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>('idle');
   const [result, setResult] = useState<Result | null>(null);
+  const [inscribiendo, setInscribiendo] = useState(false);
+  const arranco = useRef(false);
+
+  // Si el teléfono ya dio permiso de ubicación antes, no hace falta otro toque:
+  // se marca la asistencia al abrir la pantalla.
+  useEffect(() => {
+    if (arranco.current) return;
+    const permisos = (navigator as any).permissions;
+    if (!permisos?.query) return;
+    permisos.query({ name: 'geolocation' }).then((p: any) => {
+      if (p.state === 'granted' && !arranco.current) { arranco.current = true; go(); }
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function inscribirYMarcar() {
+    setInscribiendo(true);
+    const r = await enrollByToken(token);
+    setInscribiendo(false);
+    if (r?.error) { setResult({ ok: false, code: 'enroll_failed', message: r.error }); return; }
+    go();
+  }
 
   async function enviar(pos: GeolocationPosition) {
     setPhase('sending');
@@ -104,14 +127,17 @@ export function CheckIn({ token }: { token: string }) {
         <span className={`mx-auto flex items-center justify-center w-14 h-14 rounded-2xl ${bien ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
           {result.ok ? <PartyPopper className="w-7 h-7" aria-hidden /> : yaEstaba ? <CheckCircle2 className="w-7 h-7" aria-hidden /> : <Frown className="w-7 h-7" aria-hidden />}
         </span>
-        <p className="font-bold text-lg">{yaEstaba ? 'Listo: tu asistencia a esta clase ya estaba registrada.' : result.message}</p>
+        <p className="font-bold text-lg">{yaEstaba ? 'Listo: tu asistencia a esta clase ya estaba registrada.' : result.code === 'not_enrolled' ? 'Te falta inscribirte al curso' : result.message}</p>
         {hint && !bien && <p className="text-sm text-gray-700 text-left">{hint}</p>}
         <div className="grid gap-2">
           {bien && <Link href="/progreso" className="btn-primary w-full">Ver mi progreso</Link>}
           {!bien && reintentar && <button className="btn-primary w-full" onClick={go}>Intentar de nuevo</button>}
           {!bien && result.code === 'expired_token' && <Link href="/escanear" className="btn-primary w-full">Escanear de nuevo</Link>}
           {!bien && result.code === 'prerequisite_pending' && <Link href="/progreso" className="btn-primary w-full">Ver mi progreso</Link>}
-          {!bien && result.code === 'not_enrolled' && <Link href="/curso" className="btn-primary w-full">Ver el curso</Link>}
+          {!bien && result.code === 'not_enrolled' && (
+            <button className="btn-primary w-full" disabled={inscribiendo} onClick={inscribirYMarcar}>{inscribiendo ? 'Inscribiéndote…' : 'Inscribirme y marcar mi asistencia'}</button>
+          )}
+          {!bien && result.code === 'enroll_failed' && <Link href="/inicio" className="btn-primary w-full">Ir al inicio</Link>}
           <Link href="/inicio" className="btn-secondary w-full">Volver al inicio</Link>
         </div>
       </div>
@@ -122,11 +148,10 @@ export function CheckIn({ token }: { token: string }) {
     <div className="card text-center space-y-4">
       <span className="mx-auto flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-600"><MapPin className="w-7 h-7" aria-hidden /></span>
       <p className="text-gray-700">
-        Para registrar tu asistencia necesitamos verificar que estás en el lugar de la clase.
-        Tu ubicación exacta <strong>no se guarda</strong>: solo la distancia al punto de reunión.
+        Comprobamos que estás en el salón. Tu ubicación <strong>no se guarda</strong>.
       </p>
       <button className="btn-primary w-full" onClick={go} disabled={phase !== 'idle' && phase !== 'done'}>
-        {phase === 'locating' ? 'Obteniendo ubicación…' : phase === 'sending' ? 'Registrando…' : 'Registrar mi asistencia'}
+        {phase === 'locating' ? 'Buscando tu ubicación…' : phase === 'sending' ? 'Marcando…' : 'Marcar mi asistencia'}
       </button>
       {phase === 'locating' && <Alert kind="info">Si tu teléfono lo pide, toca "Permitir" para compartir tu ubicación.</Alert>}
     </div>

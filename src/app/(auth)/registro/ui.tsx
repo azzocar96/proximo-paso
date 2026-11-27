@@ -7,6 +7,9 @@ import { Alert } from '@/components/ui/Alert';
 import { revisarCorreo } from '@/lib/email-typos';
 import Link from 'next/link';
 
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const ANIO_ACTUAL = new Date().getFullYear();
+
 function Submit({ blocked }: { blocked: boolean }) {
   const { pending } = useFormStatus();
   return (
@@ -34,6 +37,12 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
   const qs = next ? `?next=${encodeURIComponent(next)}` : '';
   const [birth, setBirth] = useState('');
   const [alreadyMember, setAlreadyMember] = useState(false);
+  const [dia, setDia] = useState(''); const [mes, setMes] = useState(''); const [anio, setAnio] = useState('');
+  const [verClave, setVerClave] = useState(false);
+  const fecha = (d: string, m: string, y: string) => {
+    setDia(d); setMes(m); setAnio(y);
+    setBirth(d && m && y ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '');
+  };
   // El correo es la llave de la cuenta y aquí nadie lo verifica por correo:
   // se escribe dos veces y se avisa de los errores de dedo (.coom, gmial…).
   const [email, setEmail] = useState('');
@@ -69,23 +78,34 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
       <input type="hidden" name="next" value={next} />
       <div className="grid grid-cols-2 gap-3">
         <div><label className="label" htmlFor="first_name">Nombre *</label>
-          <input className="input" id="first_name" name="first_name" required /></div>
+          <input className="input" id="first_name" name="first_name" autoComplete="given-name" required /></div>
         <div><label className="label" htmlFor="middle_name">Segundo nombre</label>
-          <input className="input" id="middle_name" name="middle_name" /></div>
+          <input className="input" id="middle_name" name="middle_name" autoComplete="additional-name" /></div>
       </div>
       <div><label className="label" htmlFor="last_name">Apellido *</label>
-        <input className="input" id="last_name" name="last_name" required /></div>
+        <input className="input" id="last_name" name="last_name" autoComplete="family-name" required /></div>
 
       <div>
-        <label className="label" htmlFor="birth_date">Fecha de nacimiento *</label>
-        <input className="input" id="birth_date" name="birth_date" type="date" required
-          max={new Date().toISOString().slice(0, 10)}
-          value={birth} onChange={(e) => setBirth(e.target.value)}
-          aria-describedby="birth_help" />
-        <p id="birth_help" className="text-xs text-gray-500 mt-1">
-          Solo usamos el día y el mes para celebrar tu cumpleaños con la comunidad. Nunca mostramos el año ni tu edad,
-          y puedes desactivarlo cuando quieras desde tu perfil.
-        </p>
+        {/* Tres listas en vez del calendario: en Android el calendario obliga a retroceder décadas mes a mes. */}
+        <fieldset aria-describedby="birth_help">
+          <legend className="label">Fecha de nacimiento *</legend>
+          <div className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
+            <select className="input" aria-label="Día" autoComplete="bday-day" value={dia} onChange={(e) => fecha(e.target.value, mes, anio)}>
+              <option value="">Día</option>
+              {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <select className="input" aria-label="Mes" autoComplete="bday-month" value={mes} onChange={(e) => fecha(dia, e.target.value, anio)}>
+              <option value="">Mes</option>
+              {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+            </select>
+            <select className="input" aria-label="Año" autoComplete="bday-year" value={anio} onChange={(e) => fecha(dia, mes, e.target.value)}>
+              <option value="">Año</option>
+              {Array.from({ length: 101 }, (_, i) => ANIO_ACTUAL - i).map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+          <input type="hidden" name="birth_date" value={birth} />
+        </fieldset>
+        <p id="birth_help" className="text-xs text-gray-500 mt-1">Para saludarte en tu cumpleaños. Nunca mostramos el año ni tu edad.</p>
         {invalidDate && <p className="text-xs text-red-600 mt-1">Esa fecha no existe. Revísala, por favor.</p>}
         {futureDate && <p className="text-xs text-red-600 mt-1">Esa fecha está en el futuro. Revísala, por favor.</p>}
       </div>
@@ -161,7 +181,11 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
         {noCoinciden && <p className="text-xs text-red-600 mt-1">Los dos correos no son iguales. Revísalos.</p>}
       </div>
       <div><label className="label" htmlFor="password">Contraseña * (mínimo 8 caracteres)</label>
-        <input className="input" id="password" name="password" type="password" minLength={8} autoComplete="new-password" required /></div>
+        <div className="relative">
+          <input className="input pr-24" id="password" name="password" type={verClave ? 'text' : 'password'} minLength={8} autoComplete="new-password" required />
+          <button type="button" className="absolute inset-y-0 right-0 px-3 text-sm font-medium text-brand-600" onClick={() => setVerClave(!verClave)}>{verClave ? 'Ocultar' : 'Mostrar'}</button>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">Anótala o guárdala en tu teléfono: es la que usarás siempre.</p></div>
       {/* Fase 3f: levantar la mano. Marcarlo NO da acceso a nada todavía —
           queda pendiente de que un director o el administrador lo confirmen.
           Los campos se ocultan con CSS, nunca se desmontan: si se desmontan no
@@ -190,7 +214,7 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
         <input type="checkbox" name="privacy_consent" className="mt-1 w-5 h-5" required />
         <span>Acepto la <Link href="/privacidad" target="_blank" className="text-brand-600 underline">política de privacidad</Link> y el uso de mis datos para el curso. *</span>
       </label>
-      <Submit blocked={tooYoungToRegister || futureDate || invalidDate || noCoinciden || revision.imposible || (!!revision.sugerencia && !emailOk)} />
+      <Submit blocked={!birth || tooYoungToRegister || futureDate || invalidDate || noCoinciden || revision.imposible || (!!revision.sugerencia && !emailOk)} />
       <p className="text-sm text-center">¿Ya tienes cuenta? <Link className="text-brand-600 underline" href={`/login${qs}`}>Inicia sesión</Link></p>
     </form>
   );

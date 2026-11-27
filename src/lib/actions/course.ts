@@ -20,6 +20,19 @@ export async function enroll(cycleId: string): Promise<FormState> {
   return { success: '¡Inscripción realizada! Nos vemos en el Paso 1.' };
 }
 
+/**
+ * Quien llega nuevo a la clase por el QR (escanea → crea su cuenta → vuelve al
+ * QR) todavía no está inscrito. En vez de mandarlo a buscar dónde inscribirse
+ * y a escanear otra vez, se inscribe aquí mismo al ciclo de ESE código.
+ */
+export async function enrollByToken(token: string): Promise<FormState> {
+  const supabase = createClient();
+  const { error } = await supabase.rpc('enroll_by_attendance_token', { p_token: token });
+  if (error) return { error: decirError(error.message, 'No pudimos inscribirte. Avísale a quien atiende la clase.') };
+  revalidatePath('/curso'); revalidatePath('/inicio'); revalidatePath('/progreso');
+  return { success: 'Inscripción realizada.' };
+}
+
 export async function withdraw(enrollmentId: string): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.from('enrollments')

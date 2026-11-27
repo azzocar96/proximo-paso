@@ -74,6 +74,10 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Con sesión, la portada ("Crear mi cuenta / Ya tengo cuenta") no tiene sentido:
+  // "Volver al inicio" desde Ayuda o Privacidad llevaba ahí.
+  if (user && path === '/') return NextResponse.redirect(new URL('/inicio', request.url));
+
   if (user && ['/login', '/registro'].includes(path)) {
     // Con sesión ya abierta, /login?next=/a/<token> lleva directo al destino
     // (validado: solo rutas internas). Sin `next`, a /inicio como siempre.

@@ -12,7 +12,8 @@ type Campo =
   | { tipo: 'si_no'; etiqueta: string; ayuda?: string }
   | { tipo: 'opciones'; etiqueta: string; ayuda?: string; opciones: [string, string][] }
   | { tipo: 'pasos'; etiqueta: string; ayuda?: string }
-  | { tipo: 'firmas'; etiqueta: string; ayuda?: string };
+  | { tipo: 'firmas'; etiqueta: string; ayuda?: string }
+  | { tipo: 'ubicacion'; etiqueta: string; ayuda?: string };
 type Ajuste = { key: string; titulo: string; ayuda?: string; critico?: boolean; campos: Campo[] };
 
 const ZONAS: [string, string][] = [
@@ -44,6 +45,10 @@ const GRUPOS: { titulo: string; ajustes: Ajuste[] }[] = [
       { tipo: 'lista', clave: 'months_excluded', etiqueta: 'Meses sin curso', ayuda: 'Separados por coma. Ej.: diciembre, enero' }] },
   ] },
   { titulo: 'Asistencia', ajustes: [
+    { key: 'class_location', titulo: 'Lugar de las clases', ayuda: 'Con esto la app comprueba que quien marca asistencia está en el salón. Los ciclos nuevos lo usan automáticamente.', campos: [
+      { tipo: 'texto', clave: 'name', etiqueta: 'Nombre del salón' }, { tipo: 'texto', clave: 'address', etiqueta: 'Dirección' },
+      { tipo: 'ubicacion', etiqueta: 'Ubicación' },
+      { tipo: 'numero', clave: 'radius_m', etiqueta: 'A cuántos metros del salón se acepta la asistencia', ayuda: 'Recomendado: 150. Si a la gente le dice "estás fuera del área" estando dentro, súbelo.' }] },
     { key: 'qr_solo_el_dia', titulo: 'El QR solo se abre el día de la clase', ayuda: 'Apágalo solo para hacer una prueba; con él apagado se puede abrir el QR de cualquier clase cualquier día.', campos: [{ tipo: 'si_no', etiqueta: 'Activado' }] },
     { key: 'default_token_ttl_min', titulo: 'Cuánto dura el QR', campos: [{ tipo: 'numero', etiqueta: 'Minutos', ayuda: 'Entre 5 y 180.' }] },
     { key: 'default_attendance_window_min', titulo: 'Ventana de asistencia', campos: [{ tipo: 'numero', etiqueta: 'Minutos' }] },
@@ -87,6 +92,7 @@ function Editor({ ajuste, inicial, bloqueado }: { ajuste: Ajuste; inicial: unkno
   const [valor, setValor] = useState<any>(inicial);
   const [msg, setMsg] = useState<{ error?: string; success?: string } | null>(null);
   const [pending, start] = useTransition();
+  const [ubicando, setUbicando] = useState(false);
   const router = useRouter();
   const sucio = JSON.stringify(valor) !== JSON.stringify(inicial);
 
@@ -97,7 +103,7 @@ function Editor({ ajuste, inicial, bloqueado }: { ajuste: Ajuste; inicial: unkno
   };
 
   return (
-    <div className="card space-y-3">
+    <div className="card space-y-3 scroll-mt-4" id={ajuste.key === 'class_location' ? 'lugar' : undefined}>
       <div>
         <p className="font-semibold">{ajuste.titulo} {bloqueado && <Lock className="inline w-3.5 h-3.5 text-gray-400 ml-1 -mt-0.5" aria-hidden />}</p>
         {ajuste.ayuda && <p className="text-xs text-gray-500">{ajuste.ayuda}</p>}
@@ -134,6 +140,29 @@ function Editor({ ajuste, inicial, bloqueado }: { ajuste: Ajuste; inicial: unkno
                       onChange={(e) => { const arr = [0, 1, 2, 3].map((k) => (Array.isArray(v) ? v[k] : '') ?? ''); arr[n] = e.target.value; escribir(c, arr); }} />
                   </div>
                 ))}
+              </div>
+            )}
+            {c.tipo === 'ubicacion' && (
+              <div className="space-y-2">
+                <p className="text-sm text-gray-700">{typeof valor?.latitude === 'number' && typeof valor?.longitude === 'number'
+                  ? <>Guardada: {Number(valor.latitude).toFixed(5)}, {Number(valor.longitude).toFixed(5)} · <a className="text-brand-600 underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${valor.latitude},${valor.longitude}`}>ver en el mapa</a></>
+                  : 'Todavía no hay ubicación guardada.'}</p>
+                <button type="button" className="btn-secondary w-full" disabled={bloqueado || ubicando} onClick={() => {
+                  if (!('geolocation' in navigator)) { setMsg({ error: 'Este navegador no puede dar la ubicación.' }); return; }
+                  setUbicando(true); setMsg(null);
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => { setUbicando(false); setValor((p: any) => ({ ...(p ?? {}), latitude: Number(pos.coords.latitude.toFixed(7)), longitude: Number(pos.coords.longitude.toFixed(7)) })); setMsg({ success: `Ubicación tomada (precisión de ${Math.round(pos.coords.accuracy)} m). Toca Guardar para dejarla.` }); },
+                    () => { setUbicando(false); setMsg({ error: 'No pudimos leer tu ubicación. Dale permiso de ubicación a esta página e intenta de nuevo.' }); },
+                    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+                  );
+                }}>{ubicando ? 'Buscando tu ubicación…' : 'Estoy en el salón: usar mi ubicación actual'}</button>
+                <details>
+                  <summary className="cursor-pointer text-xs text-gray-500 py-1">Escribir las coordenadas a mano</summary>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <input className="input" type="number" step="any" aria-label="Latitud" placeholder="Latitud" disabled={bloqueado} value={valor?.latitude ?? ''} onChange={(e) => setValor((p: any) => ({ ...(p ?? {}), latitude: e.target.value === '' ? '' : Number(e.target.value) }))} />
+                    <input className="input" type="number" step="any" aria-label="Longitud" placeholder="Longitud" disabled={bloqueado} value={valor?.longitude ?? ''} onChange={(e) => setValor((p: any) => ({ ...(p ?? {}), longitude: e.target.value === '' ? '' : Number(e.target.value) }))} />
+                  </div>
+                </details>
               </div>
             )}
             {c.tipo === 'firmas' && (

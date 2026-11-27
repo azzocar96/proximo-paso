@@ -61,8 +61,19 @@ export default async function InicioPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">Hola, {profile?.first_name || 'bienvenido'}</h1>
-        <p className="text-sm text-gray-500">Qué bueno verte por aquí.</p>
       </div>
+
+      {/* Lo de HOY va primero: es lo único urgente de esta pantalla. */}
+      {sessionToday && (
+        <Link href="/escanear" className="card card-hover relative overflow-hidden flex items-center justify-between !border-transparent bg-gradient-to-r from-brand-600 to-brand-500 text-white">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-dark opacity-40" />
+          <div className="relative">
+            <p className="font-bold text-lg">¡Hoy es {sessionToday.name}!</p>
+            <p className="text-brand-100 text-sm">Toca aquí para marcar tu asistencia.</p>
+          </div>
+          <ScanLine className="relative w-9 h-9 opacity-90" aria-hidden />
+        </Link>
+      )}
 
       <InstalarApp />
 
@@ -80,17 +91,6 @@ export default async function InicioPage() {
             Ver los ministerios <ArrowRight className="w-3.5 h-3.5" aria-hidden />
           </Link>
         </section>
-      )}
-
-      {sessionToday && (
-        <Link href="/escanear" className="card card-hover relative overflow-hidden flex items-center justify-between !border-transparent bg-gradient-to-r from-brand-600 to-brand-500 text-white">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-dark opacity-40" />
-          <div className="relative">
-            <p className="font-bold text-lg">¡Hoy es {sessionToday.name}!</p>
-            <p className="text-brand-100 text-sm">Toca aquí para escanear el QR y registrar tu asistencia.</p>
-          </div>
-          <ScanLine className="relative w-9 h-9 opacity-90" aria-hidden />
-        </Link>
       )}
 
       {enrollment && !progress ? (
@@ -138,8 +138,8 @@ export default async function InicioPage() {
             <div>
               <h2 className="font-bold text-lg leading-snug">Te falta un paso: inscribirte al curso</h2>
               <p className="text-gray-600 text-sm mt-1">
-                Tu cuenta ya existe, pero todavía no estás en ningún ciclo. Sin esto, el domingo tu
-                asistencia no queda registrada.
+                Tu cuenta ya está creada, pero todavía no te inscribiste al curso. Sin eso, el domingo
+                no podrás marcar tu asistencia.
               </p>
             </div>
           </div>
@@ -162,14 +162,15 @@ export default async function InicioPage() {
             </div>
           ) : (
             <div className="rounded-xl bg-gray-50 p-3 text-sm text-gray-700">
-              Ahora mismo no hay un ciclo con inscripciones abiertas. En cuanto se abra el próximo, te
-              aparecerá aquí para que te anotes con un toque.
+              Ahora mismo no hay un curso con inscripciones abiertas. Cuando abra el próximo, aparecerá
+              aquí para que te inscribas con un toque.
+              <Link href="/mensajes" className="btn-secondary w-full mt-3">Escribir a la iglesia</Link>
             </div>
           )}
         </section>
       )}
 
-      {progress && (
+      {progress && (progress.test_unlocked || progress.dream_team_unlocked || progress.test_done || progress.dream_team_done) && (
         <section className="grid grid-cols-2 gap-3">
           <Requisito done={progress.test_done} unlocked={progress.test_unlocked} href="/test" label="Test de personalidad" />
           <Requisito done={progress.dream_team_done} unlocked={progress.dream_team_unlocked} href="/dream-team" label="Dream Team" />
