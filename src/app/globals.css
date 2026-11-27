@@ -17,9 +17,15 @@
 
 body { @apply bg-gray-50/80 text-gray-900 antialiased; }
 
+/* Accesibilidad (27-nov-2026): el naranja de marca #FE4703 sobre blanco da 3.4:1,
+   por debajo del 4.5:1 que pide el texto normal. Texto y botones usan brand-700
+   (4.7:1); el #FE4703 queda para el logo, íconos y acentos grandes. */
+input[type='checkbox'], input[type='radio'] { flex-shrink: 0; accent-color: rgb(var(--brand-700)); }
+::selection { background: rgb(var(--brand-100)); color: rgb(var(--brand-800)); }
+
 /* Botones: más contenidos, menos "burbuja" */
 .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-[15px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none; }
-.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-600 shadow-sm; }
+.btn-primary { @apply btn bg-brand-700 text-white hover:bg-[rgb(186_52_3)] focus-visible:ring-brand-700 shadow-sm; }
 .btn-secondary { @apply btn bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-gray-400 shadow-sm; }
 .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 shadow-sm; }
 
@@ -31,8 +37,8 @@ body { @apply bg-gray-50/80 text-gray-900 antialiased; }
 
 /* Navegación lateral */
 .nav-item { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors; }
-.nav-item-icon { @apply w-[18px] h-[18px] shrink-0 text-gray-400; }
-.nav-item:hover .nav-item-icon { @apply text-brand-600; }
+.nav-item-icon { @apply w-[18px] h-[18px] shrink-0 text-gray-500; }
+.nav-item:hover .nav-item-icon { @apply text-brand-700; }
 
 /* Encabezados de página consistentes */
 h1 { letter-spacing: -0.02em; }
@@ -42,7 +48,8 @@ h1 { letter-spacing: -0.02em; }
 .bg-grid-dark { background-image: linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px); background-size: 36px 36px; }
 .grad-text { @apply bg-gradient-to-r from-brand-600 via-brand-500 to-accent bg-clip-text text-transparent; }
 .glass { @apply bg-white/70 backdrop-blur-xl border border-gray-200/60; }
-.card-hover { @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgb(0_0_0/0.08)]; }
+/* Sin saltos: en el teléfono no hay hover y en computadora basta con marcar el borde. */
+.card-hover { @apply transition-colors duration-150 hover:border-gray-300; }
 
 /* Quien tiene activado "reducir movimiento" en su teléfono no debe ver nada
    que se deslice, gire o parpadee: se respeta esa preferencia del sistema. */

@@ -19,7 +19,7 @@ export function ServantAddMember({ ministries }: { ministries: { id: string; nam
   return (
     <section className="card space-y-3">
       <h2 className="font-bold inline-flex items-center gap-2">
-        <UserPlus className="w-4 h-4 text-brand-600" aria-hidden /> Sumar a alguien al equipo
+        <UserPlus className="w-4 h-4 text-brand-700" aria-hidden /> Sumar a alguien al equipo
       </h2>
       <p className="text-xs text-gray-500">
         Solo miembros activos. Si la persona completó el curso pero no aparece, tiene que pedirlo desde su

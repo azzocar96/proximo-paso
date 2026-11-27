@@ -71,13 +71,12 @@ export default async function InicioPage() {
 
       {/* Lo de HOY va primero: es lo único urgente de esta pantalla. */}
       {sessionToday && (
-        <Link href="/escanear" className="card card-hover relative overflow-hidden flex items-center justify-between !border-transparent bg-gradient-to-r from-brand-600 to-brand-500 text-white">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-dark opacity-40" />
-          <div className="relative">
+        <Link href="/escanear" className="card flex items-center justify-between gap-4 !border-transparent bg-brand-700 text-white hover:bg-[rgb(186_52_3)] transition-colors">
+          <div>
             <p className="font-bold text-lg">¡Hoy es {sessionToday.name}!</p>
-            <p className="text-brand-100 text-sm">Toca aquí para marcar tu asistencia.</p>
+            <p className="text-white/90 text-sm">Toca aquí para marcar tu asistencia.</p>
           </div>
-          <ScanLine className="relative w-9 h-9 opacity-90" aria-hidden />
+          <ScanLine className="w-9 h-9 shrink-0" aria-hidden />
         </Link>
       )}
 
@@ -86,7 +85,7 @@ export default async function InicioPage() {
       {invitarAServir && (
         <section className="card space-y-2 border-brand-200/60 bg-brand-50/40">
           <p className="font-semibold inline-flex items-center gap-2">
-            <HeartHandshake className="w-4 h-4 text-brand-600" aria-hidden /> Ya eres parte de la comunidad
+            <HeartHandshake className="w-4 h-4 text-brand-700" aria-hidden /> Ya eres parte de la comunidad
           </p>
           <p className="text-sm text-gray-600">
             Si en algún momento quieres servir en un ministerio, puedes postularte cuando gustes. No
@@ -117,10 +116,10 @@ export default async function InicioPage() {
               <p className="text-xs font-bold uppercase tracking-wide text-brand-700">{sigEsHoy ? 'Hoy' : sigYaPaso ? 'Te falta confirmar' : 'Tu próxima clase'}</p>
               <h2 className="font-bold text-lg leading-snug">{sig.name}</h2>
               <p className="text-sm text-gray-700 flex items-center gap-1.5">
-                <CalendarDays className="w-4 h-4 text-brand-600 shrink-0" aria-hidden />
+                <CalendarDays className="w-4 h-4 text-brand-700 shrink-0" aria-hidden />
                 {sig.date ? `${fmtDate(sig.date)}${sig.start_time ? ` · ${fmtTime(sig.start_time)}` : ''}` : 'Fecha por confirmar'}
               </p>
-              {lugar && <p className="text-sm text-gray-700 flex items-center gap-1.5"><MapPin className="w-4 h-4 text-brand-600 shrink-0" aria-hidden /> {lugar}</p>}
+              {lugar && <p className="text-sm text-gray-700 flex items-center gap-1.5"><MapPin className="w-4 h-4 text-brand-700 shrink-0" aria-hidden /> {lugar}</p>}
             </div>
           ) : (
             <div>
@@ -160,7 +159,7 @@ export default async function InicioPage() {
       ) : (
         <section className="card space-y-4 py-6 border-brand-200/70">
           <div className="flex items-start gap-3">
-            <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 shrink-0">
+            <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 shrink-0">
               <BookOpen className="w-6 h-6" aria-hidden />
             </span>
             <div>
@@ -214,7 +213,7 @@ export default async function InicioPage() {
             <p className="text-[11px] font-bold text-amber-600 uppercase tracking-widest mb-0.5">Último anuncio</p>
             <h3 className="font-bold">{ann.title}</h3>
             <p className="text-sm text-gray-600 line-clamp-2">{ann.content}</p>
-            <Link href="/notificaciones#anuncios" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 mt-1">
+            <Link href="/notificaciones#anuncios" className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-700 mt-1">
               Ver todos <ArrowRight className="w-3.5 h-3.5" aria-hidden />
             </Link>
           </div>
@@ -227,7 +226,7 @@ export default async function InicioPage() {
 function Requisito({ done, unlocked, href, label }: { done: boolean; unlocked: boolean; href: string; label: string }) {
   const icon = done ? <CheckCircle2 className="w-4 h-4 text-green-600" aria-hidden />
     : unlocked ? <CircleDot className="w-4 h-4 text-amber-500" aria-hidden />
-    : <Lock className="w-3.5 h-3.5 text-gray-400" aria-hidden />;
+    : <Lock className="w-3.5 h-3.5 text-gray-500" aria-hidden />;
   const state = done ? 'Completado' : unlocked ? 'Pendiente' : 'Bloqueado';
   const cls = done ? 'border-green-200/70 bg-green-50/50' : unlocked ? 'border-amber-200/70 bg-amber-50/50' : 'border-gray-200 bg-gray-50 opacity-70';
   return (

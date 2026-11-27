@@ -64,7 +64,7 @@ export function AnnouncementList({ anns, cycles, ministries }: { anns: any[]; cy
         <details key={a.id} className="card">
           <summary className="cursor-pointer flex justify-between items-center">
             <span className="font-semibold">{a.title} <span className="badge bg-gray-100 text-gray-600">{AUD_LABEL[a.audience]}</span></span>
-            <span className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="flex items-center gap-3 text-xs text-gray-500">
               {fmtDate(a.publish_at)}
               <button className="text-red-600 underline" disabled={pending}
                 onClick={(e) => { e.preventDefault(); if (confirm('¿Eliminar anuncio?')) start(async () => { await deleteAnnouncement(a.id); router.refresh(); }); }}>Eliminar</button>

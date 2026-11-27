@@ -105,7 +105,7 @@ function Editor({ ajuste, inicial, bloqueado }: { ajuste: Ajuste; inicial: unkno
   return (
     <div className="card space-y-3 scroll-mt-4" id={ajuste.key === 'class_location' ? 'lugar' : undefined}>
       <div>
-        <p className="font-semibold">{ajuste.titulo} {bloqueado && <Lock className="inline w-3.5 h-3.5 text-gray-400 ml-1 -mt-0.5" aria-hidden />}</p>
+        <p className="font-semibold">{ajuste.titulo} {bloqueado && <Lock className="inline w-3.5 h-3.5 text-gray-500 ml-1 -mt-0.5" aria-hidden />}</p>
         {ajuste.ayuda && <p className="text-xs text-gray-500">{ajuste.ayuda}</p>}
       </div>
       {ajuste.campos.map((c, i) => {
@@ -145,7 +145,7 @@ function Editor({ ajuste, inicial, bloqueado }: { ajuste: Ajuste; inicial: unkno
             {c.tipo === 'ubicacion' && (
               <div className="space-y-2">
                 <p className="text-sm text-gray-700">{typeof valor?.latitude === 'number' && typeof valor?.longitude === 'number'
-                  ? <>Guardada: {Number(valor.latitude).toFixed(5)}, {Number(valor.longitude).toFixed(5)} · <a className="text-brand-600 underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${valor.latitude},${valor.longitude}`}>ver en el mapa</a></>
+                  ? <>Guardada: {Number(valor.latitude).toFixed(5)}, {Number(valor.longitude).toFixed(5)} · <a className="text-brand-700 underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${valor.latitude},${valor.longitude}`}>ver en el mapa</a></>
                   : 'Todavía no hay ubicación guardada.'}</p>
                 <button type="button" className="btn-secondary w-full" disabled={bloqueado || ubicando} onClick={() => {
                   if (!('geolocation' in navigator)) { setMsg({ error: 'Este navegador no puede dar la ubicación.' }); return; }

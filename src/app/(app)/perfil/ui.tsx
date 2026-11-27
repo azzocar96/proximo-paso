@@ -108,7 +108,7 @@ export function ActiveMemberCard({ profile }: { profile: any }) {
   return (
     <details className="card group" open={pendiente || rechazada}>
       <summary className="cursor-pointer text-sm font-medium text-gray-700 list-none flex items-center gap-2">
-        <BadgeCheck className="w-4 h-4 text-gray-400 shrink-0" aria-hidden /> ¿Hiciste el curso antes de que existiera esta app?
+        <BadgeCheck className="w-4 h-4 text-gray-500 shrink-0" aria-hidden /> ¿Hiciste el curso antes de que existiera esta app?
       </summary>
       <div className="space-y-3 pt-3">
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
@@ -164,7 +164,7 @@ export function SecurityCard({ email, emailOutbound = true }: { email: string; e
   return (
     <section className="card space-y-4">
       <h2 className="font-bold inline-flex items-center gap-2">
-        <KeyRound className="w-4 h-4 text-brand-600" aria-hidden /> Correo y contraseña
+        <KeyRound className="w-4 h-4 text-brand-700" aria-hidden /> Correo y contraseña
       </h2>
 
       <form action={pwAction} className="space-y-3">

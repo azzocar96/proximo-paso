@@ -50,7 +50,7 @@ export function RepresentantesUI({ pendientes, bandeja, site }: {
     <div className="space-y-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-extrabold inline-flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-brand-600" aria-hidden /> Representantes de menores
+          <ShieldCheck className="w-6 h-6 text-brand-700" aria-hidden /> Representantes de menores
         </h1>
         <p className="text-sm text-gray-600">
           Cuando un menor de edad crea su cuenta, queda detenida hasta que su representante autoriza.

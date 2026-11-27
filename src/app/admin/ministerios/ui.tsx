@@ -76,7 +76,7 @@ export function AssignmentsTable({ assignments }: { assignments: any[] }) {
           <tbody className="divide-y">
             {assignments.map((a) => (
               <tr key={a.id}>
-                <td className="py-2">{a.profiles?.first_name} {a.profiles?.last_name}<br /><span className="text-xs text-gray-400">{a.profiles?.email}</span></td>
+                <td className="py-2">{a.profiles?.first_name} {a.profiles?.last_name}<br /><span className="text-xs text-gray-500">{a.profiles?.email}</span></td>
                 <td>{a.ministries?.name}</td>
                 <td>
                   <select className="input !py-1.5 !px-2 text-sm" defaultValue={a.status} disabled={pending}
@@ -90,7 +90,7 @@ export function AssignmentsTable({ assignments }: { assignments: any[] }) {
                     if (n !== null) start(async () => { setMsg(await setAssignmentStatus(a.id, a.status, n)); router.refresh(); });
                   }}>{a.notes ? a.notes.slice(0, 40) : 'Agregar nota'}</button>
                 </td>
-                <td><a className="text-brand-600 underline" href={`/admin/participantes/${a.profiles?.id}`}>Ficha</a></td>
+                <td><a className="text-brand-700 underline" href={`/admin/participantes/${a.profiles?.id}`}>Ficha</a></td>
               </tr>
             ))}
             {assignments.length === 0 && <tr><td colSpan={5} className="py-3 text-gray-500">Sin asignaciones.</td></tr>}
@@ -144,7 +144,7 @@ export function MinistryLeadersPanel({ leaders, ministries, canManage }: {
             {leaders.map((l) => (
               <tr key={l.id}>
                 <td className="py-2">{l.ministries?.name}</td>
-                <td>{l.profiles?.first_name} {l.profiles?.last_name} <span className="text-xs text-gray-400">{l.profiles?.email}</span></td>
+                <td>{l.profiles?.first_name} {l.profiles?.last_name} <span className="text-xs text-gray-500">{l.profiles?.email}</span></td>
                 <td>
                   {canManage && (
                     <button className="text-red-600 underline text-xs" disabled={pending}

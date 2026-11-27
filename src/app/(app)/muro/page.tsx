@@ -76,7 +76,7 @@ export default async function MuroPage({ searchParams }: { searchParams: { w?: s
         <nav className="flex flex-wrap gap-2" aria-label="Muros disponibles">
           {tabs.map((t) => (
             <Link key={t.key} href={`/muro?w=${encodeURIComponent(t.key)}`}
-              className={`badge !py-1.5 !px-3 ${t.key === sel ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              className={`badge !py-1.5 !px-3 ${t.key === sel ? 'bg-brand-700 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
               {t.label}
             </Link>
           ))}

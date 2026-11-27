@@ -10,12 +10,16 @@ import Link from 'next/link';
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const ANIO_ACTUAL = new Date().getFullYear();
 
-function Submit({ blocked }: { blocked: boolean }) {
+function Submit({ motivo }: { motivo: string | null }) {
   const { pending } = useFormStatus();
   return (
-    <button className="btn-primary w-full" disabled={pending || blocked}>
-      {pending ? 'Creando cuenta…' : 'Crear cuenta'}
-    </button>
+    <div className="space-y-2">
+      <button className="btn-primary w-full" disabled={pending || !!motivo} aria-describedby={motivo ? 'motivo_bloqueo' : undefined}>
+        {pending ? 'Creando cuenta…' : 'Crear cuenta'}
+      </button>
+      {/* Un botón apagado sin explicación parece una app rota: se dice qué falta. */}
+      {motivo && <p id="motivo_bloqueo" className="text-sm text-gray-600 text-center">{motivo}</p>}
+    </div>
   );
 }
 
@@ -121,7 +125,7 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
       {needsGuardian && (
         <section className="card space-y-3 border-brand-200/70 bg-brand-50/40">
           <p className="text-sm font-semibold inline-flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-brand-600" aria-hidden /> Datos de tu representante
+            <ShieldCheck className="w-4 h-4 text-brand-700" aria-hidden /> Datos de tu representante
           </p>
           <p className="text-xs text-gray-600">
             Como tienes menos de {minAge} años, necesitamos los datos de tu papá, mamá o representante,
@@ -168,7 +172,7 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
             <button type="button" className="btn-secondary !py-2 w-full" onClick={() => { setEmail(revision.sugerencia!); setEmail2(''); }}>Sí, corregirlo</button>
             {!revision.imposible && (
               <label className="flex items-start gap-2 text-xs text-gray-700">
-                <input type="checkbox" name="email_ok" className="mt-0.5 w-4 h-4" checked={emailOk} onChange={(e) => setEmailOk(e.target.checked)} />
+                <input type="checkbox" name="email_ok" className="mt-0.5 w-5 h-5" checked={emailOk} onChange={(e) => setEmailOk(e.target.checked)} />
                 <span>No, mi correo está bien escrito así.</span>
               </label>
             )}
@@ -183,7 +187,7 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
       <div><label className="label" htmlFor="password">Contraseña * (mínimo 8 caracteres)</label>
         <div className="relative">
           <input className="input pr-24" id="password" name="password" type={verClave ? 'text' : 'password'} minLength={8} autoComplete="new-password" required />
-          <button type="button" className="absolute inset-y-0 right-0 px-3 text-sm font-medium text-brand-600" onClick={() => setVerClave(!verClave)}>{verClave ? 'Ocultar' : 'Mostrar'}</button>
+          <button type="button" className="absolute inset-y-0 right-0 px-3 text-sm font-medium text-brand-700" onClick={() => setVerClave(!verClave)}>{verClave ? 'Ocultar' : 'Mostrar'}</button>
         </div>
         <p className="text-xs text-gray-500 mt-1">Anótala o guárdala en tu teléfono: es la que usarás siempre.</p></div>
       {/* Fase 3f: levantar la mano. Marcarlo NO da acceso a nada todavía —
@@ -212,10 +216,17 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
 
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="privacy_consent" className="mt-1 w-5 h-5" required />
-        <span>Acepto la <Link href="/privacidad" target="_blank" className="text-brand-600 underline">política de privacidad</Link> y el uso de mis datos para el curso. *</span>
+        <span>Acepto la <Link href="/privacidad" target="_blank" className="text-brand-700 underline">política de privacidad</Link> y el uso de mis datos para el curso. *</span>
       </label>
-      <Submit blocked={!birth || tooYoungToRegister || futureDate || invalidDate || noCoinciden || revision.imposible || (!!revision.sugerencia && !emailOk)} />
-      <p className="text-sm text-center">¿Ya tienes cuenta? <Link className="text-brand-600 underline" href={`/login${qs}`}>Inicia sesión</Link></p>
+      <Submit motivo={
+        !birth ? 'Elige tu fecha de nacimiento para continuar.'
+        : invalidDate || futureDate ? 'Revisa tu fecha de nacimiento.'
+        : tooYoungToRegister ? 'Lee el aviso sobre la edad, arriba.'
+        : noCoinciden ? 'Los dos correos tienen que ser iguales.'
+        : revision.imposible ? 'Corrige tu correo para continuar.'
+        : revision.sugerencia && !emailOk ? 'Confirma si tu correo está bien escrito.'
+        : null} />
+      <p className="text-sm text-center">¿Ya tienes cuenta? <Link className="text-brand-700 underline" href={`/login${qs}`}>Inicia sesión</Link></p>
     </form>
   );
 }

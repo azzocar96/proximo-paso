@@ -75,10 +75,10 @@ export function HiloUI({ hilo, userId }: { hilo: Hilo; userId: string }) {
         {hilo.mensajes.map((m) => (
           <li key={m.id} className={`flex ${m.mio ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.04)] ${
-              m.mio ? 'bg-brand-600 text-white rounded-br-md' : 'bg-white border border-gray-200/80 rounded-bl-md'}`}>
+              m.mio ? 'bg-brand-700 text-white rounded-br-md' : 'bg-white border border-gray-200/80 rounded-bl-md'}`}>
               {!m.mio && <p className="text-[11px] font-semibold text-brand-700 mb-0.5">{m.de}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
-              <p className={`text-[10px] mt-1 ${m.mio ? 'text-brand-100' : 'text-gray-400'}`}>
+              <p className={`text-[10px] mt-1 ${m.mio ? 'text-brand-100' : 'text-gray-500'}`}>
                 {new Date(m.created_at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>

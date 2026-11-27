@@ -53,7 +53,7 @@ export function AssessmentAdmin({ assessments, mode, externalUrl, activeId }: {
                   {a.is_active ? 'Desactivar' : 'Activar'}
                 </button>
                 {activeId !== a.id && (
-                  <button className="text-sm underline text-brand-600" disabled={pending}
+                  <button className="text-sm underline text-brand-700" disabled={pending}
                     onClick={(e) => { e.preventDefault(); if (confirm(`¿Usar "${a.title}" como el test del curso? Quien llegue al test verá este.`)) run(() => saveSetting('assessment_active_id', a.id)); }}>Usar en el curso</button>
                 )}
                 {activeId !== a.id && (
@@ -93,7 +93,7 @@ function AssessmentEditor({ assessment, run, pending }: { assessment: any; run: 
                 <p className="text-gray-800">{n + 1}. {qq.text}{qq.required && ' *'}</p>
                 <p className="text-xs text-gray-500">{TIPO[qq.question_type] ?? qq.question_type}{qq.assessment_options?.length ? ` · ${qq.assessment_options.map((o: any) => o.text).join(' / ')}` : ''}</p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs mt-1">
-                  <button className="underline text-brand-600 py-1" disabled={pending} onClick={async () => {
+                  <button className="underline text-brand-700 py-1" disabled={pending} onClick={async () => {
                     const t = await pedirMotivo('Corregir la pregunta', { inicial: qq.text, minimo: 3, boton: 'Guardar', ayuda: 'Cambia solo el texto. Las opciones no se tocan.' });
                     if (t) run(() => updateQuestion(qq.id, t, qq.required));
                   }}>Corregir texto</button>

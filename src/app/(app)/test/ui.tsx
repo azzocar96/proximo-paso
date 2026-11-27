@@ -81,7 +81,7 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
                   const next = q.question_type === 'single_choice' ? [o.id] : on ? sel.filter((x) => x !== o.id) : [...sel, o.id];
                   setAnswers((prev) => ({ ...prev, [q.id]: { option_ids: next } }));
                 }}>
-                <span className="inline-flex items-center gap-2">{on ? <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" aria-hidden /> : <Square className="w-4 h-4 text-gray-400 shrink-0" aria-hidden />} {o.text}</span>
+                <span className="inline-flex items-center gap-2">{on ? <CheckSquare className="w-4 h-4 text-brand-700 shrink-0" aria-hidden /> : <Square className="w-4 h-4 text-gray-500 shrink-0" aria-hidden />} {o.text}</span>
               </button>
             );
           })}
@@ -92,7 +92,7 @@ export function TestRunner({ assessment }: { assessment: Assessment }) {
         <div className="flex gap-2 justify-center flex-wrap">
           {Array.from({ length: (q.scale_max ?? 5) - (q.scale_min ?? 1) + 1 }, (_, i) => (q.scale_min ?? 1) + i).map((v) => (
             <button key={v} type="button"
-              className={`w-12 h-12 rounded-full border-2 font-bold ${a?.scale_value === v ? 'border-brand-600 bg-brand-600 text-white' : 'border-gray-300 hover:border-brand-600'}`}
+              className={`w-12 h-12 rounded-full border-2 font-bold ${a?.scale_value === v ? 'border-brand-600 bg-brand-700 text-white' : 'border-gray-300 hover:border-brand-600'}`}
               onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: { scale_value: v } }))}>{v}</button>
           ))}
         </div>

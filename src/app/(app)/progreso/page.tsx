@@ -64,8 +64,8 @@ export default async function ProgresoPage() {
       <h1 className="text-2xl font-extrabold">Mi avance</h1>
       <div className="card space-y-2">
         {ciclo?.name && <p className="font-bold">{ciclo.name}</p>}
-        {ciclo?.location_name && <p className="text-sm text-gray-600 flex items-start gap-1.5"><MapPin className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden /> <span>{ciclo.location_name}{ciclo.full_address ? ` — ${ciclo.full_address}` : ''}</span></p>}
-        {ciclo?.certificate_delivery_date && <p className="text-sm text-gray-600 flex items-center gap-1.5"><GraduationCap className="w-4 h-4 text-brand-600 shrink-0" aria-hidden /> Entrega de certificados: {fmtDate(ciclo.certificate_delivery_date)}</p>}
+        {ciclo?.location_name && <p className="text-sm text-gray-600 flex items-start gap-1.5"><MapPin className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden /> <span>{ciclo.location_name}{ciclo.full_address ? ` — ${ciclo.full_address}` : ''}</span></p>}
+        {ciclo?.certificate_delivery_date && <p className="text-sm text-gray-600 flex items-center gap-1.5"><GraduationCap className="w-4 h-4 text-brand-700 shrink-0" aria-hidden /> Entrega de certificados: {fmtDate(ciclo.certificate_delivery_date)}</p>}
         <div className="flex justify-between text-sm mb-1 pt-1">
           <span>Llevas</span><span className="font-bold">{progressPercent(p)}%</span>
         </div>
@@ -92,7 +92,7 @@ function ItemCard({ label, sub, state, href }: { label: string; sub?: string; st
   const icon = state === 'done' ? <CheckCircle2 className="w-6 h-6 text-green-600" aria-hidden />
     : state === 'review' ? <Clock className="w-6 h-6 text-blue-600" aria-hidden />
     : state === 'pending' ? <CircleDot className="w-6 h-6 text-amber-500" aria-hidden />
-    : <Lock className="w-5 h-5 text-gray-400" aria-hidden />;
+    : <Lock className="w-5 h-5 text-gray-500" aria-hidden />;
   const cls = state === 'done' ? 'border-green-200/70 bg-green-50/50'
     : state === 'review' ? 'border-blue-200/70 bg-blue-50/50'
     : state === 'pending' ? 'border-amber-200/70 bg-amber-50/50' : 'bg-gray-50 opacity-70';

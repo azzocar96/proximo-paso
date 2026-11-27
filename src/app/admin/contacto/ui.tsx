@@ -14,9 +14,9 @@ export function ContactAdmin({ reqs }: { reqs: any[] }) {
         <div key={r.id} className="card space-y-2">
           <div className="flex justify-between items-start gap-3">
             <div>
-              <p className="font-semibold">{r.name} <span className="text-xs text-gray-400">· {r.email} · {r.category}</span></p>
+              <p className="font-semibold">{r.name} <span className="text-xs text-gray-500">· {r.email} · {r.category}</span></p>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{r.message}</p>
-              <p className="text-xs text-gray-400">{fmtDate(r.created_at)}</p>
+              <p className="text-xs text-gray-500">{fmtDate(r.created_at)}</p>
             </div>
             <select className="input !w-auto !py-1.5 text-sm shrink-0" defaultValue={r.status} disabled={pending}
               onChange={(e) => start(async () => { await setContactStatus(r.id, e.target.value); router.refresh(); })}>

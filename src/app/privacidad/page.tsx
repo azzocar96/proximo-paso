@@ -17,7 +17,7 @@ export default async function PrivacidadPage() {
   }
   return (
     <main className="max-w-2xl mx-auto px-6 py-12">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-6">
+      <Link href="/" className="inline-flex items-center gap-1.5 py-2.5 text-sm text-gray-500 hover:text-gray-800 mb-4">
         <ArrowLeft className="w-4 h-4" aria-hidden /> Volver
       </Link>
       <h1 className="text-2xl font-bold mb-4">Política de privacidad</h1>

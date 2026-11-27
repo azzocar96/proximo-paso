@@ -56,7 +56,7 @@ export default async function MinisteriosPage() {
 
       {current && (
         <section className="card space-y-1 border-brand-200/60 bg-brand-50/40">
-          <p className="text-[11px] font-bold text-brand-600 uppercase tracking-widest inline-flex items-center gap-1.5">
+          <p className="text-[11px] font-bold text-brand-700 uppercase tracking-widest inline-flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" aria-hidden /> Tu ministerio
           </p>
           <p className="font-bold text-lg">{(current as any).ministries?.name}</p>
@@ -105,7 +105,7 @@ export default async function MinisteriosPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="font-bold inline-flex items-center gap-2">
-                <HeartHandshake className="w-4 h-4 text-brand-600" aria-hidden /> {m.name}
+                <HeartHandshake className="w-4 h-4 text-brand-700" aria-hidden /> {m.name}
               </h3>
               {m.leader_name && <p className="text-xs text-gray-500">Líder: {m.leader_name}</p>}
             </div>
@@ -114,7 +114,7 @@ export default async function MinisteriosPage() {
           {m.description && <p className="text-sm text-gray-600">{m.description}</p>}
           {m.meeting_info && (
             <p className="text-xs text-gray-600 inline-flex items-center gap-1.5">
-              <CalendarClock className="w-3.5 h-3.5 text-brand-600 shrink-0" aria-hidden /> {m.meeting_info}
+              <CalendarClock className="w-3.5 h-3.5 text-brand-700 shrink-0" aria-hidden /> {m.meeting_info}
             </p>
           )}
           {m.requirements && <p className="text-xs text-amber-700">Requisitos: {m.requirements}</p>}
@@ -124,7 +124,7 @@ export default async function MinisteriosPage() {
             <div className="pt-1.5 border-t border-gray-100 text-xs text-gray-600 space-y-0.5">
               {m.leader_contact && (
                 <p className="inline-flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-brand-600 shrink-0" aria-hidden />
+                  <Phone className="w-3.5 h-3.5 text-brand-700 shrink-0" aria-hidden />
                   {m.leader_name ? `${m.leader_name}: ` : ''}{m.leader_contact}
                 </p>
               )}

@@ -20,9 +20,9 @@ export function DreamTeamAdmin({ questions }: { questions: any[] }) {
       <ul className="divide-y text-sm">
         {questions.map((q) => (
           <li key={q.id} className="py-2 flex justify-between items-center gap-3">
-            <span className={q.is_active ? '' : 'text-gray-400 line-through'}>{q.text}{q.required && ' *'}</span>
+            <span className={q.is_active ? '' : 'text-gray-500 line-through'}>{q.text}{q.required && ' *'}</span>
             <span className="flex flex-wrap justify-end gap-x-3 shrink-0 text-sm">
-              <button className="underline text-brand-600 py-1" disabled={pending} onClick={async () => {
+              <button className="underline text-brand-700 py-1" disabled={pending} onClick={async () => {
                 const t = await pedirMotivo('Corregir la pregunta', { inicial: q.text, minimo: 5, boton: 'Guardar', ayuda: 'Cambia solo el texto.' });
                 if (t) run(() => updateDreamTeamQuestion(q.id, t, q.required));
               }}>Corregir</button>

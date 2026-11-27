@@ -57,7 +57,7 @@ export function SpeakersPanel({ steps, speakers }: { steps: number[]; speakers: 
               <p className="font-semibold">Paso {n}</p>
               {s ? (
                 <>
-                  <p>{s.profiles?.first_name} {s.profiles?.last_name} <span className="text-xs text-gray-400">{s.profiles?.email}</span></p>
+                  <p>{s.profiles?.first_name} {s.profiles?.last_name} <span className="text-xs text-gray-500">{s.profiles?.email}</span></p>
                   {s.bio && <p className="text-xs text-gray-600">{s.bio}</p>}
                   {s.contact_phone && <p className="text-xs text-gray-500">Tel: {s.contact_phone}</p>}
                   <button className="text-red-600 underline text-xs" disabled={pending}

@@ -38,7 +38,7 @@ export function NuevaConversacion({ ministerios, inscrito, paraMiembro, onCerrar
       <div className="flex items-center justify-between">
         <p className="font-semibold">{paraMiembro ? `Escribir a ${paraMiembro.nombre}` : 'Nuevo mensaje'}</p>
         {onCerrar && (
-          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="text-gray-400 hover:text-gray-700"><X className="w-4 h-4" aria-hidden /></button>
+          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="text-gray-500 hover:text-gray-700"><X className="w-4 h-4" aria-hidden /></button>
         )}
       </div>
       {state?.error && <Alert kind="error">{state.error}</Alert>}
@@ -105,13 +105,13 @@ export function MensajesUI({ conversaciones, ministerios, inscrito, esEquipo = f
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className={`text-sm truncate ${c.sin_leer ? 'font-semibold' : 'font-medium'}`}>{c.con_quien}</p>
-                      <span className="text-xs text-gray-400 shrink-0">{haceCuanto(c.last_message_at)}</span>
+                      <span className="text-xs text-gray-500 shrink-0">{haceCuanto(c.last_message_at)}</span>
                     </div>
                     <p className="text-sm text-gray-700 truncate">{c.subject}</p>
                     {c.ultimo && <p className="text-sm text-gray-500 truncate">{c.ultimo}</p>}
                   </div>
                   {c.sin_leer > 0 && (
-                    <span className="self-center min-w-[20px] h-5 px-1.5 rounded-full bg-brand-600 text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">{c.sin_leer}</span>
+                    <span className="self-center min-w-[20px] h-5 px-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">{c.sin_leer}</span>
                   )}
                 </Link>
               </li>

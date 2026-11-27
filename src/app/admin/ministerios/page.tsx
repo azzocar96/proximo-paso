@@ -29,7 +29,7 @@ export default async function MinisteriosAdminPage() {
           ))}
         </div>
         <details className="card">
-          <summary className="cursor-pointer font-semibold text-brand-600">+ Nuevo ministerio</summary>
+          <summary className="cursor-pointer font-semibold text-brand-700">+ Nuevo ministerio</summary>
           <div className="pt-3"><MinistryForm /></div>
         </details>
       </section>

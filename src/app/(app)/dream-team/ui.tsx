@@ -101,7 +101,7 @@ export function DreamTeamForm({ ministries, questions, initial }: {
                   : 'border-gray-200 text-gray-600 hover:border-brand-600'
                 }`}>
                 {selected && (
-                  <span className="w-5 h-5 rounded-full bg-brand-600 text-white text-xs flex items-center justify-center">{order + 1}</span>
+                  <span className="w-5 h-5 rounded-full bg-brand-700 text-white text-xs flex items-center justify-center">{order + 1}</span>
                 )}
                 {m.name}
               </button>

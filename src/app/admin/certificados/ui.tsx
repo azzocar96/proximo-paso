@@ -49,7 +49,7 @@ export function CertTable({ certs }: { certs: any[] }) {
           <tbody className="divide-y">
             {certs.map((c) => (
               <tr key={c.id}>
-                <td className="py-2">{c.full_name}<br /><span className="text-xs text-gray-400">{c.profiles?.email}</span></td>
+                <td className="py-2">{c.full_name}<br /><span className="text-xs text-gray-500">{c.profiles?.email}</span></td>
                 <td className="text-xs">{c.enrollments?.course_cycles?.name}</td>
                 <td className="text-xs">{fmtDate(c.completion_date)}</td>
                 <td><StatusBadge status={c.status} label={CERT_LABEL[c.status]} /></td>
@@ -58,7 +58,7 @@ export function CertTable({ certs }: { certs: any[] }) {
                     <button className="text-green-700 underline" disabled={pending} onClick={() => run(() => approveCertificate(c.id))}>Aprobar</button>
                   )}
                   {['issued', 'physical_pending', 'ready_for_pickup', 'delivered'].includes(c.status) && (
-                    <a className="text-brand-600 underline" href={`/api/certificados/${c.id}/pdf`}>PDF</a>
+                    <a className="text-brand-700 underline" href={`/api/certificados/${c.id}/pdf`}>PDF</a>
                   )}
                   {c.status === 'issued' && <button className="underline" disabled={pending} onClick={() => run(() => setCertificateStatus(c.id, 'physical_pending'))}>Físico pendiente</button>}
                   {c.status === 'physical_pending' && <button className="underline" disabled={pending} onClick={() => run(() => setCertificateStatus(c.id, 'ready_for_pickup'))}>Listo p/ retirar</button>}

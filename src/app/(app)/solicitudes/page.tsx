@@ -35,7 +35,7 @@ export default async function SolicitudesPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold inline-flex items-center gap-2">
-          <Inbox className="w-6 h-6 text-brand-600" aria-hidden /> Solicitudes
+          <Inbox className="w-6 h-6 text-brand-700" aria-hidden /> Solicitudes
         </h1>
         <p className="text-sm text-gray-500">
           Lo que pediste, lo que te toca resolver y lo que ya se resolvió.

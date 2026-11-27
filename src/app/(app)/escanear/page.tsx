@@ -26,7 +26,7 @@ export default async function EscanearPage() {
         : p && proxima
           ? <p className="card text-sm text-gray-700">Hoy no tienes clase. Tu próxima clase es <b>{proxima.name}</b>, el {fmtDate(proxima.date)}{proxima.start_time ? ` a las ${fmtTime(proxima.start_time)}` : ''}. Ese día abre esta pantalla y escanea el código del salón.</p>
           : p
-            ? <p className="card text-sm text-gray-700">No tienes clases pendientes. <Link href="/progreso" className="text-brand-600 underline">Ver mi avance</Link></p>
+            ? <p className="card text-sm text-gray-700">No tienes clases pendientes. <Link href="/progreso" className="text-brand-700 underline">Ver mi avance</Link></p>
             : <p className="text-gray-700">Apunta la cámara al código QR de la pantalla del salón.</p>}
       <Scanner autoStart={!!claseHoy || !p} />
     </div>

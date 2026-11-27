@@ -83,7 +83,7 @@ export default async function CicloDetailPage({ params, searchParams }: { params
                   {esHoy && <p className="text-xs font-bold uppercase tracking-wide text-brand-700">Hoy</p>}
                   <p className="font-semibold">{s.is_certification ? `Certificación · ${s.name}` : s.name}</p>
                   <p className="text-sm text-gray-600 inline-flex items-center gap-1.5">
-                    <CalendarDays className="w-4 h-4 text-brand-600 shrink-0" aria-hidden />
+                    <CalendarDays className="w-4 h-4 text-brand-700 shrink-0" aria-hidden />
                     {s.session_date ? `${fmtDate(s.session_date)}${s.start_time ? ` · ${fmtTime(s.start_time)}` : ''}` : 'Sin fecha todavía'}
                     {s.status === 'cancelled' ? ' · cancelada' : ''}
                   </p>
@@ -95,7 +95,7 @@ export default async function CicloDetailPage({ params, searchParams }: { params
                   <Link href={`/admin/asistencia?sesion=${s.id}`} className="btn-secondary !py-2 text-center">Asistencia</Link>
                 </div>
                 <details>
-                  <summary className="cursor-pointer text-sm text-brand-600 underline py-1">Cambiar fecha u hora</summary>
+                  <summary className="cursor-pointer text-sm text-brand-700 underline py-1">Cambiar fecha u hora</summary>
                   <div className="pt-3">
                     <SessionForm session={s} isAdmin={isAdmin} />
                     {/* key con la fecha: remonta el form tras reprogramar para no mostrar la fecha vieja */}
@@ -132,7 +132,7 @@ export default async function CicloDetailPage({ params, searchParams }: { params
                 </span>
                 <span className="flex items-center gap-2 shrink-0">
                   <StatusBadge status={e.status} label={ENROLLMENT_LABEL[e.status]} />
-                  {isAdmin && <Link className="text-sm text-brand-600 underline py-2" href={`/admin/participantes/${e.profiles?.id}`}>Ver</Link>}
+                  {isAdmin && <Link className="text-sm text-brand-700 underline py-2" href={`/admin/participantes/${e.profiles?.id}`}>Ver</Link>}
                 </span>
               </li>
             ))}

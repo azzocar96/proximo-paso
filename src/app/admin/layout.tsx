@@ -41,7 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </Link>
         <div className="px-3 pb-3">
           <p className="font-bold text-[15px]">Panel del curso</p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             {role === 'superadmin' || role === 'pastor' ? 'Administrador' : 'Servidor'}
           </p>
         </div>

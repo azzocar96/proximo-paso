@@ -52,7 +52,7 @@ export function NotificacionesUI({ items, anuncios = [] }: { items: Notificacion
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm leading-snug ${nuevo ? 'font-semibold text-gray-900' : 'font-medium text-gray-800'}`}>{n.title}</p>
                   {n.body && <p className="text-sm text-gray-500 mt-0.5 line-clamp-2">{n.body}</p>}
-                  <p className="text-xs text-gray-400 mt-1">{haceCuanto(n.created_at)}</p>
+                  <p className="text-xs text-gray-500 mt-1">{haceCuanto(n.created_at)}</p>
                 </div>
                 {nuevo && <span aria-label="Sin leer" className="mt-2 w-2 h-2 rounded-full bg-brand-600 shrink-0" />}
               </div>
@@ -77,7 +77,7 @@ export function NotificacionesUI({ items, anuncios = [] }: { items: Notificacion
                 <h3 className="font-bold">{a.title}</h3>
               </div>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{a.content}</p>
-              <p className="text-xs text-gray-400">{fmtDate(a.publish_at)}</p>
+              <p className="text-xs text-gray-500">{fmtDate(a.publish_at)}</p>
             </article>
           ))}
         </section>

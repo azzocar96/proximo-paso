@@ -26,7 +26,7 @@ export default async function DreamTeamAdminPage() {
                 <td className="text-xs">{(f.interest_areas ?? []).join(', ')}</td>
                 <td className="text-xs">{(f.weekly_availability ?? []).join(', ')}</td>
                 <td className="text-xs">{fmtDate(f.completed_at)}</td>
-                <td><a className="text-brand-600 underline" href={`/admin/participantes/${f.profiles?.id}`}>Ficha</a></td>
+                <td><a className="text-brand-700 underline" href={`/admin/participantes/${f.profiles?.id}`}>Ficha</a></td>
               </tr>
             ))}
             {(forms ?? []).length === 0 && <tr><td colSpan={5} className="py-3 text-gray-500">Sin respuestas aún.</td></tr>}

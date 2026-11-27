@@ -16,7 +16,7 @@ export default async function CertificadoPage() {
   if (!cert) {
     return (
       <div className="card text-center space-y-3">
-        <span className="mx-auto flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-600"><GraduationCap className="w-7 h-7" aria-hidden /></span>
+        <span className="mx-auto flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-700"><GraduationCap className="w-7 h-7" aria-hidden /></span>
         <h1 className="font-bold text-lg">Aún no tienes certificado</h1>
         <p className="text-sm text-gray-600">Completa los 4 pasos, el test y el formulario Dream Team para obtenerlo.</p>
         <Link href="/progreso" className="btn-primary">Ver mi avance</Link>
@@ -50,7 +50,7 @@ export default async function CertificadoPage() {
           </div>
         )}
         {downloadable && (
-          <p className="text-xs text-gray-400 break-all">
+          <p className="text-xs text-gray-500 break-all">
             Código de verificación: <b>{cert.verify_code}</b><br />
             Cualquier persona puede verificarlo en {site}/verificar
           </p>

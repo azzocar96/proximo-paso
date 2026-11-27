@@ -56,10 +56,10 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
       <div className="grid md:grid-cols-2 gap-4">
         <section className="card text-sm space-y-1">
           <h2 className="font-bold mb-2">Datos</h2>
-          <p className="flex items-center gap-2"><Mail className="w-4 h-4 text-gray-400 shrink-0" aria-hidden /> {profile.email}</p>
-          {profile.phone && <p className="flex items-center gap-2"><Phone className="w-4 h-4 text-gray-400 shrink-0" aria-hidden /> {profile.phone}</p>}
-          {profile.birth_date && <p className="flex items-center gap-2"><Cake className="w-4 h-4 text-gray-400 shrink-0" aria-hidden /> {fmtDate(profile.birth_date)}{calcAge(profile.birth_date) != null ? ` (${calcAge(profile.birth_date)} años)` : ''}</p>}
-          {profile.city && <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-gray-400 shrink-0" aria-hidden /> {[profile.address, profile.city, profile.state, profile.zip_code].filter(Boolean).join(', ')}</p>}
+          <p className="flex items-center gap-2"><Mail className="w-4 h-4 text-gray-500 shrink-0" aria-hidden /> {profile.email}</p>
+          {profile.phone && <p className="flex items-center gap-2"><Phone className="w-4 h-4 text-gray-500 shrink-0" aria-hidden /> {profile.phone}</p>}
+          {profile.birth_date && <p className="flex items-center gap-2"><Cake className="w-4 h-4 text-gray-500 shrink-0" aria-hidden /> {fmtDate(profile.birth_date)}{calcAge(profile.birth_date) != null ? ` (${calcAge(profile.birth_date)} años)` : ''}</p>}
+          {profile.city && <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-gray-500 shrink-0" aria-hidden /> {[profile.address, profile.city, profile.state, profile.zip_code].filter(Boolean).join(', ')}</p>}
           {(profile.emergency_contact_name || profile.emergency_contact_phone) && (
             <p className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" aria-hidden /> Emergencia: {[profile.emergency_contact_name, profile.emergency_contact_phone].filter(Boolean).join(' · ')}</p>
           )}
@@ -70,14 +70,14 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
           {progress ? (
             <ul className="space-y-1">
               {progress.steps?.map((s: any) => (
-                <li key={s.step} className="flex items-center gap-2">{s.attended ? <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" aria-hidden /> : s.unlocked ? <CircleDot className="w-4 h-4 text-amber-500 shrink-0" aria-hidden /> : <Lock className="w-3.5 h-3.5 text-gray-400 shrink-0" aria-hidden />} {s.is_certification ? 'Certificación' : `Paso ${s.step}`} {s.date ? `· ${fmtDate(s.date)}` : ''}</li>
+                <li key={s.step} className="flex items-center gap-2">{s.attended ? <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" aria-hidden /> : s.unlocked ? <CircleDot className="w-4 h-4 text-amber-500 shrink-0" aria-hidden /> : <Lock className="w-3.5 h-3.5 text-gray-500 shrink-0" aria-hidden />} {s.is_certification ? 'Certificación' : `Paso ${s.step}`} {s.date ? `· ${fmtDate(s.date)}` : ''}</li>
               ))}
               <li className="flex items-center gap-2">{progress.test_done ? <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" aria-hidden /> : <Circle className="w-4 h-4 text-gray-300 shrink-0" aria-hidden />} Test de personalidad</li>
               <li className="flex items-center gap-2">{progress.dream_team_done ? <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" aria-hidden /> : <Circle className="w-4 h-4 text-gray-300 shrink-0" aria-hidden />} Dream Team</li>
             </ul>
           ) : <p className="text-gray-500">Sin inscripción activa.</p>}
           {(att ?? []).length > 0 && (
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-gray-500 mt-2">
               Asistencias: {(att ?? []).map((a: any) => `P${a.course_sessions?.step_number}${a.method !== 'qr_geolocation' ? '*' : ''}`).join(', ')} (* = manual)
             </p>
           )}
@@ -86,7 +86,7 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
 
       <div className="grid md:grid-cols-2 gap-4">
         <section className="card text-sm">
-          <h2 className="font-bold mb-2 inline-flex items-center gap-1.5">Resultado del test <Lock className="w-3.5 h-3.5 text-gray-400" aria-hidden /></h2>
+          <h2 className="font-bold mb-2 inline-flex items-center gap-1.5">Resultado del test <Lock className="w-3.5 h-3.5 text-gray-500" aria-hidden /></h2>
           {(attempts ?? []).filter((a) => a.completed_at).map((a: any) => {
             const r = Array.isArray(a.assessment_results) ? a.assessment_results[0] : a.assessment_results;
             return (
@@ -101,7 +101,7 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
             );
           })}
           {(attempts ?? []).filter((a) => a.completed_at).length === 0 && <p className="text-gray-500">Sin test completado.</p>}
-          <p className="text-xs text-gray-400 mt-2">Información privada — visible solo para administradores.</p>
+          <p className="text-xs text-gray-500 mt-2">Información privada — visible solo para administradores.</p>
         </section>
         <section className="card text-sm">
           <h2 className="font-bold mb-2">Dream Team</h2>
@@ -119,7 +119,7 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
               {dt.theological_studies && <p><b>Estudios teológicos:</b> sí{dt.theological_studies_degree ? ` — ${dt.theological_studies_degree}` : ''}</p>}
               {dt.guidance_interest && <p><b>Le gustaría recibir orientación en:</b> {dt.guidance_interest}</p>}
               {dt.comments && <p><b>Comentarios:</b> {dt.comments}</p>}
-              <p className="text-xs text-gray-400">{dt.completed_at ? `Enviado: ${fmtDate(dt.completed_at)}` : 'Borrador sin enviar'} · Contacto autorizado: {dt.contact_consent ? 'sí' : 'no'}</p>
+              <p className="text-xs text-gray-500">{dt.completed_at ? `Enviado: ${fmtDate(dt.completed_at)}` : 'Borrador sin enviar'} · Contacto autorizado: {dt.contact_consent ? 'sí' : 'no'}</p>
             </div>
           ) : <p className="text-gray-500">Sin formulario.</p>}
         </section>

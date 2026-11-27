@@ -27,7 +27,7 @@ export function AutorizarForm({ token, menor, iglesia }: { token: string; menor:
   return (
     <>
       <h1 className="text-xl font-bold inline-flex items-center gap-2">
-        <ShieldCheck className="w-5 h-5 text-brand-600" aria-hidden /> Tu permiso, por favor
+        <ShieldCheck className="w-5 h-5 text-brand-700" aria-hidden /> Tu permiso, por favor
       </h1>
 
       <p className="text-sm text-gray-700">
@@ -38,18 +38,18 @@ export function AutorizarForm({ token, menor, iglesia }: { token: string; menor:
       <div className="rounded-xl border border-gray-200 p-3 space-y-3 text-sm text-gray-700">
         <p className="font-semibold text-gray-900">Qué estás autorizando</p>
         <p className="flex gap-2">
-          <MapPin className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden />
+          <MapPin className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden />
           <span>Que participe en las cuatro clases presenciales del curso, en la iglesia, los domingos.</span>
         </p>
         <p className="flex gap-2">
-          <Bell className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden />
+          <Bell className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden />
           <span>
             Que te avisemos cada vez que pase algo importante: cuando se inscriba a un ciclo,
             cada vez que se registre su asistencia, cuando reciba su certificado y si cambia su correo o su contraseña.
           </span>
         </p>
         <p className="flex gap-2">
-          <Lock className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden />
+          <Lock className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden />
           <span>
             Para marcar asistencia la app le pide la ubicación del teléfono en ese momento, solo para comprobar
             que está en el salón. No guardamos dónde estuvo: solo a qué distancia estaba y si se aceptó o no.

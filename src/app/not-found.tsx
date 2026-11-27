@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-gradient-to-b from-brand-50 to-white">
       <div className="w-full max-w-md text-center space-y-4">
         <img src="/logo.png" alt="Próximo Paso" className="h-10 w-auto mx-auto" />
-        <Compass className="w-10 h-10 text-brand-600 mx-auto" aria-hidden />
+        <Compass className="w-10 h-10 text-brand-700 mx-auto" aria-hidden />
         <h1 className="text-2xl font-extrabold">Esta página no existe</h1>
         <p className="text-[15px] text-gray-600">
           Puede que el enlace esté mal escrito o que ya no esté disponible. No pasa nada: desde aquí

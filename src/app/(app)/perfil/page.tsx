@@ -44,7 +44,7 @@ export default async function PerfilPage() {
       <div className="card flex items-center gap-4">
         {profile?.photo_url
           ? <img src={profile.photo_url} alt="Foto de perfil" className="w-16 h-16 rounded-full object-cover" />
-          : <div className="w-16 h-16 rounded-full bg-brand-50 flex items-center justify-center text-brand-600"><User className="w-7 h-7" aria-hidden /></div>}
+          : <div className="w-16 h-16 rounded-full bg-brand-50 flex items-center justify-center text-brand-700"><User className="w-7 h-7" aria-hidden /></div>}
         <div className="flex-1">
           <p className="font-bold">{profile?.first_name} {profile?.last_name}</p>
           <p className="text-sm text-gray-600">{profile?.email}</p>
@@ -54,7 +54,7 @@ export default async function PerfilPage() {
       <section className="md:hidden card !p-2 divide-y divide-gray-100">
         {quickLinks.map(({ href, label, Icon }) => (
           <Link key={href} href={href} className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-gray-700">
-            <Icon className="w-[18px] h-[18px] text-brand-600 shrink-0" aria-hidden />
+            <Icon className="w-[18px] h-[18px] text-brand-700 shrink-0" aria-hidden />
             <span className="flex-1">{label}</span>
             <ChevronRight className="w-4 h-4 text-gray-300" aria-hidden />
           </Link>

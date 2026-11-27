@@ -18,7 +18,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <p className="text-[15px] text-gray-600">
           No fue nada que hicieras tú. Prueba otra vez; si vuelve a pasar, escríbenos y lo revisamos.
         </p>
-        {error.digest && <p className="text-xs text-gray-400">Referencia: {error.digest}</p>}
+        {error.digest && <p className="text-xs text-gray-500">Referencia: {error.digest}</p>}
         <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
           <button onClick={reset} className="btn-primary inline-flex items-center justify-center gap-2">
             <RotateCcw className="w-4 h-4" aria-hidden /> Intentar de nuevo

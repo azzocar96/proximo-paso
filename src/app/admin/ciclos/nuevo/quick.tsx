@@ -96,8 +96,8 @@ export function QuickCycleForm({ hoy, courseName, stepNames, startTime, endTime,
             <input className="input" id="end_time" name="end_time" type="time" defaultValue={endTime} /></div>
         </div>
         <p className="text-sm text-gray-600 inline-flex items-start gap-1.5">
-          <MapPin className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden />
-          <span>{lugar.name || 'Lugar de las clases'}{lugar.address ? ` — ${lugar.address}` : ''}. <Link href="/admin/configuracion#lugar" className="text-brand-600 underline">Cambiar el lugar</Link></span>
+          <MapPin className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden />
+          <span>{lugar.name || 'Lugar de las clases'}{lugar.address ? ` — ${lugar.address}` : ''}. <Link href="/admin/configuracion#lugar" className="text-brand-700 underline">Cambiar el lugar</Link></span>
         </p>
       </section>
 

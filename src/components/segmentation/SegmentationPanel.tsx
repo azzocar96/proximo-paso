@@ -103,7 +103,7 @@ export function SegmentationPanel({
                       <tr key={r.id}>
                         <td className="py-2 font-medium">
                           {canOpenFicha
-                            ? <Link className="text-brand-600 underline" href={`/admin/participantes/${r.id}`}>{r.name || '—'}</Link>
+                            ? <Link className="text-brand-700 underline" href={`/admin/participantes/${r.id}`}>{r.name || '—'}</Link>
                             : (r.name || '—')}
                         </td>
                         <td>{r.email}</td>

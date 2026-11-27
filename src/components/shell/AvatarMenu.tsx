@@ -32,7 +32,7 @@ export function AvatarMenu({ iniciales, nombre, email, foto }: { iniciales: stri
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-haspopup="menu" aria-expanded={abierto} aria-label="Menú de tu cuenta"
         className="inline-flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
         <Avatar texto={iniciales} foto={foto} />
-        <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden />
+        <ChevronDown className={`w-3.5 h-3.5 text-gray-500 transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {abierto && (
         <div role="menu" className="absolute right-0 mt-2 w-64 rounded-xl bg-white border border-gray-200 shadow-[0_12px_32px_rgb(0_0_0/0.12)] p-1.5 z-50">
@@ -40,10 +40,10 @@ export function AvatarMenu({ iniciales, nombre, email, foto }: { iniciales: stri
             <p className="text-sm font-semibold truncate">{nombre}</p>
             <p className="text-xs text-gray-500 truncate">{email}</p>
           </div>
-          <Link href="/perfil" role="menuitem" className={item} onClick={() => setAbierto(false)}><User className="w-4 h-4 text-gray-400" aria-hidden /> Mi perfil</Link>
-          <Link href="/notificaciones" role="menuitem" className={item} onClick={() => setAbierto(false)}><Bell className="w-4 h-4 text-gray-400" aria-hidden /> Avisos</Link>
-          <Link href="/mensajes" role="menuitem" className={item} onClick={() => setAbierto(false)}><MessageSquare className="w-4 h-4 text-gray-400" aria-hidden /> Mensajes</Link>
-          <Link href="/ayuda" role="menuitem" className={item} onClick={() => setAbierto(false)}><LifeBuoy className="w-4 h-4 text-gray-400" aria-hidden /> Ayuda</Link>
+          <Link href="/perfil" role="menuitem" className={item} onClick={() => setAbierto(false)}><User className="w-4 h-4 text-gray-500" aria-hidden /> Mi perfil</Link>
+          <Link href="/notificaciones" role="menuitem" className={item} onClick={() => setAbierto(false)}><Bell className="w-4 h-4 text-gray-500" aria-hidden /> Avisos</Link>
+          <Link href="/mensajes" role="menuitem" className={item} onClick={() => setAbierto(false)}><MessageSquare className="w-4 h-4 text-gray-500" aria-hidden /> Mensajes</Link>
+          <Link href="/ayuda" role="menuitem" className={item} onClick={() => setAbierto(false)}><LifeBuoy className="w-4 h-4 text-gray-500" aria-hidden /> Ayuda</Link>
           <div className="border-t border-gray-100 my-1" />
           <form action={signOut}>
             <button type="submit" role="menuitem" className={`${item} w-full text-left !text-red-700 hover:!bg-red-50`}>

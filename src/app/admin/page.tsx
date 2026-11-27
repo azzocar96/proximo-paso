@@ -94,9 +94,9 @@ export default async function AdminDashboard() {
                 {p.hecho
                   ? <p className="flex items-center gap-3 text-sm text-gray-500"><span className="flex items-center justify-center w-7 h-7 rounded-full bg-green-100 text-green-700 font-bold shrink-0">✓</span><span className="line-through">{p.titulo}</span></p>
                   : <Link href={p.href} className="flex items-center gap-3 rounded-xl border border-gray-200 p-3 hover:border-brand-600">
-                      <span className="flex items-center justify-center w-7 h-7 rounded-full bg-brand-600 text-white font-bold text-sm shrink-0">{i + 1}</span>
+                      <span className="flex items-center justify-center w-7 h-7 rounded-full bg-brand-700 text-white font-bold text-sm shrink-0">{i + 1}</span>
                       <span className="min-w-0"><span className="block font-semibold">{p.titulo}</span><span className="block text-xs text-gray-500">{p.detalle}</span></span>
-                      <ArrowRight className="w-4 h-4 text-gray-400 ml-auto shrink-0" aria-hidden />
+                      <ArrowRight className="w-4 h-4 text-gray-500 ml-auto shrink-0" aria-hidden />
                     </Link>}
               </li>
             ))}
@@ -120,7 +120,7 @@ export default async function AdminDashboard() {
         {cards.map(({ label, value, href, Icon }) => (
           <Link key={label} href={href} className="card card-hover relative overflow-hidden group">
             <div aria-hidden className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-brand-50 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-            <span className="relative inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-50 text-brand-600 mb-3">
+            <span className="relative inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-50 text-brand-700 mb-3">
               <Icon className="w-[18px] h-[18px]" aria-hidden />
             </span>
             <p className="relative text-3xl font-extrabold tracking-tight text-gray-900 tabular-nums">{value}</p>
@@ -131,7 +131,7 @@ export default async function AdminDashboard() {
       {byStep.length > 0 && (
         <section className="card">
           <h2 className="font-bold mb-4 inline-flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-brand-600" aria-hidden /> Asistencia por paso (ciclos en curso)
+            <TrendingUp className="w-4 h-4 text-brand-700" aria-hidden /> Asistencia por paso (ciclos en curso)
           </h2>
           <div className="space-y-3">
             {byStep.map((s) => (
@@ -149,7 +149,7 @@ export default async function AdminDashboard() {
       )}
       <section className="card">
         <h2 className="font-bold mb-2">Ciclos en curso</h2>
-        {(cycles ?? []).length === 0 && <p className="text-sm text-gray-600">No hay ningún ciclo en curso. {esAdmin ? <Link className="text-brand-600 underline" href="/admin/ciclos/nuevo">Crear uno</Link> : 'Lo crea un administrador.'}</p>}
+        {(cycles ?? []).length === 0 && <p className="text-sm text-gray-600">No hay ningún ciclo en curso. {esAdmin ? <Link className="text-brand-700 underline" href="/admin/ciclos/nuevo">Crear uno</Link> : 'Lo crea un administrador.'}</p>}
         <ul className="divide-y divide-gray-100">
           {(cycles ?? []).map((c) => (
             <li key={c.id}>
@@ -158,7 +158,7 @@ export default async function AdminDashboard() {
                   <span className="font-medium text-gray-800">{c.name}</span>
                   <StatusBadge status={c.status} label={CYCLE_LABEL[c.status]} />
                 </span>
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-400 group-hover:text-brand-600 transition-colors">
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-500 group-hover:text-brand-700 transition-colors">
                   Gestionar <ArrowRight className="w-4 h-4" aria-hidden />
                 </span>
               </Link>

@@ -36,13 +36,13 @@ export default async function AyudaPage() {
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="max-w-2xl mx-auto px-5 py-8 space-y-4">
-        <Link href="/" className="text-sm text-gray-500 inline-flex items-center gap-1">
+        <Link href="/" className="py-2.5 text-sm text-gray-500 inline-flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" aria-hidden /> Volver al inicio
         </Link>
 
         <header className="space-y-2">
           <h1 className="text-2xl font-extrabold inline-flex items-center gap-2">
-            <HelpCircle className="w-6 h-6 text-brand-600" aria-hidden /> ¿En qué te ayudamos?
+            <HelpCircle className="w-6 h-6 text-brand-700" aria-hidden /> ¿En qué te ayudamos?
           </h1>
           <p className="text-[15px] text-gray-600">
             Si algo no te funciona o no entiendes qué hacer, aquí está. Y si después de leer esto
@@ -110,7 +110,7 @@ export default async function AyudaPage() {
         <P q="Olvidé mi contraseña">
           {caps.email_outbound ? (
             <p>
-              Ve a <Link className="text-brand-600 underline" href="/recuperar">olvidé mi contraseña</Link>,
+              Ve a <Link className="text-brand-700 underline" href="/recuperar">olvidé mi contraseña</Link>,
               pon tu correo y te llega un enlace para crear una nueva.
             </p>
           ) : (
@@ -143,7 +143,7 @@ export default async function AyudaPage() {
 
         <P q="¿Qué hacen con mis datos?">
           <p>
-            Lo explicamos completo en la <Link className="text-brand-600 underline" href="/privacidad">política
+            Lo explicamos completo en la <Link className="text-brand-700 underline" href="/privacidad">política
             de privacidad</Link>. Lo más preguntado: para la asistencia usamos tu ubicación solo en el momento
             de escanear, y <b>no guardamos dónde estuviste</b> — solo a qué distancia estabas del salón y si
             se aceptó o no.
@@ -181,12 +181,12 @@ export default async function AyudaPage() {
           <p className="text-sm text-gray-500">{direccion}</p>
         </section>
 
-        <p className="text-center text-sm text-gray-400 pt-2">
-          <Link href="/" className="underline hover:text-gray-600">Inicio</Link>
+        <p className="text-center text-sm text-gray-500 pt-2">
+          <Link href="/" className="inline-block py-2 underline hover:text-gray-600">Inicio</Link>
           {' · '}
-          <Link href="/privacidad" className="underline hover:text-gray-600">Privacidad</Link>
+          <Link href="/privacidad" className="inline-block py-2 underline hover:text-gray-600">Privacidad</Link>
           {' · '}
-          <Link href="/verificar" className="underline hover:text-gray-600">Verificar un certificado</Link>
+          <Link href="/verificar" className="inline-block py-2 underline hover:text-gray-600">Verificar un certificado</Link>
         </p>
       </div>
     </main>

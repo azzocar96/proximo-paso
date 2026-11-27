@@ -27,7 +27,7 @@ export function JoinRequestRow({ request, myOptions, allPrefs, since, canReject 
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       {msg?.success && <Alert kind="success">{msg.success}</Alert>}
       <div className="flex justify-between flex-wrap gap-1 text-sm">
-        <span className="font-medium">{p?.first_name} {p?.last_name} <span className="text-xs text-gray-400">{p?.email}</span></span>
+        <span className="font-medium">{p?.first_name} {p?.last_name} <span className="text-xs text-gray-500">{p?.email}</span></span>
         <span className="text-xs text-gray-500">{since} · eligió {allPrefs} ministerio(s)</span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -64,7 +64,7 @@ export function OtherRequestRow({ request, kindLabel, ministryName, since }: {
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       {msg?.success && <Alert kind="success">{msg.success}</Alert>}
       <div className="flex justify-between flex-wrap gap-1 text-sm">
-        <span className="font-medium">{p?.first_name} {p?.last_name} <span className="text-xs text-gray-400">{p?.email}</span></span>
+        <span className="font-medium">{p?.first_name} {p?.last_name} <span className="text-xs text-gray-500">{p?.email}</span></span>
         <span className="text-xs text-gray-500">{since}</span>
       </div>
       <p className="text-sm text-gray-600">
@@ -103,7 +103,7 @@ export function MemberRow({ member }: {
         {msg?.error && <Alert kind="error">{msg.error}</Alert>}
         <span className="min-w-0">
           <span className="font-medium">{p?.first_name} {p?.last_name}</span>{' '}
-          <span className="text-xs text-gray-400">{p?.email}</span>
+          <span className="text-xs text-gray-500">{p?.email}</span>
           <span className="block text-xs text-gray-500">{member.ministries?.name}</span>
         </span>
         <span className="flex items-center gap-3 shrink-0">
@@ -156,7 +156,7 @@ export function MinistryProfileCard({ ministry }: { ministry: any }) {
     <details className="card">
       <summary className="cursor-pointer font-bold">
         <span className="inline-flex items-center gap-2 align-middle">
-          <Pencil className="w-4 h-4 text-brand-600" aria-hidden />
+          <Pencil className="w-4 h-4 text-brand-700" aria-hidden />
           Editar la ficha de {ministry.name}
         </span>
         <span className="block text-xs font-normal text-gray-500 mt-0.5">
@@ -265,7 +265,7 @@ export function AddMemberCard({ ministries }: { ministries: { id: string; name: 
   return (
     <section className="card space-y-3">
       <h2 className="font-bold inline-flex items-center gap-2">
-        <UserPlus className="w-4 h-4 text-brand-600" aria-hidden /> Sumar a alguien a tu equipo
+        <UserPlus className="w-4 h-4 text-brand-700" aria-hidden /> Sumar a alguien a tu equipo
       </h2>
       <p className="text-xs text-gray-500">
         Para quienes ya sirven contigo y no hace falta que pasen por una solicitud. Solo puedes sumar a
@@ -351,7 +351,7 @@ export function ServantsCard({ ministry, servants, candidates }: {
   return (
     <section className="card space-y-3">
       <h2 className="font-bold inline-flex items-center gap-2">
-        <HandHeart className="w-4 h-4 text-brand-600" aria-hidden /> Servidores de {ministry.name}
+        <HandHeart className="w-4 h-4 text-brand-700" aria-hidden /> Servidores de {ministry.name}
       </h2>
       <p className="text-xs text-gray-500">
         Son tu gente de confianza dentro del equipo. Tú decides qué puede hacer cada uno y se lo puedes quitar
@@ -367,7 +367,7 @@ export function ServantsCard({ ministry, servants, candidates }: {
               <div className="min-w-0">
                 <p className="font-semibold text-sm">{s.nombre}</p>
                 {s.title && <p className="text-xs text-gray-500">{s.title}</p>}
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500">
                   {PERMISOS.filter((p) => s[snake(p.k)]).map((p) => p.label).join(' · ') || 'Sin responsabilidades'}
                   {(s.pasos ?? []).length > 0 ? ` · Paso ${(s.pasos as number[]).join(', ')}` : ''}
                 </p>
@@ -447,7 +447,7 @@ export function ServantsCard({ ministry, servants, candidates }: {
                   const on = (form.steps as number[]).includes(n);
                   return (
                     <button key={n} type="button" aria-pressed={on}
-                      className={`px-3 py-1.5 rounded-full text-sm font-semibold border ${on ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}
+                      className={`px-3 py-1.5 rounded-full text-sm font-semibold border ${on ? 'bg-brand-700 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}
                       onClick={() => setForm({
                         ...form,
                         steps: on ? (form.steps as number[]).filter((x) => x !== n) : [...(form.steps as number[]), n],

@@ -70,7 +70,7 @@ export default async function LiderazgoPage() {
 
       <section className="card space-y-3">
         <h2 className="font-bold inline-flex items-center gap-2">
-          <Inbox className="w-4 h-4 text-brand-600" aria-hidden />
+          <Inbox className="w-4 h-4 text-brand-700" aria-hidden />
           Solicitudes de ingreso ({joins.length})
         </h2>
         <p className="text-xs text-gray-500">
@@ -126,7 +126,7 @@ export default async function LiderazgoPage() {
 
       <section className="card space-y-3">
         <h2 className="font-bold inline-flex items-center gap-2">
-          <Users className="w-4 h-4 text-brand-600" aria-hidden />
+          <Users className="w-4 h-4 text-brand-700" aria-hidden />
           Miembros de tu equipo ({(members ?? []).length})
         </h2>
         <ul className="divide-y divide-gray-100">
@@ -137,10 +137,10 @@ export default async function LiderazgoPage() {
 
       <Link href="/liderazgo/segmentacion" className="card card-hover flex items-center justify-between text-sm">
         <span className="inline-flex items-center gap-2 font-medium">
-          <Filter className="w-4 h-4 text-brand-600" aria-hidden />
+          <Filter className="w-4 h-4 text-brand-700" aria-hidden />
           Ver interesados en mi ministerio (segmentación Dream Team)
         </span>
-        <span className="text-gray-400">→</span>
+        <span className="text-gray-500">→</span>
       </Link>
     </div>
   );

@@ -39,7 +39,7 @@ export function JoinRequestPanel({ ministries }: { ministries: Ministry[] }) {
               className={`rounded-full px-4 py-2 text-sm font-medium border transition-colors inline-flex items-center gap-2 ${
                 idx >= 0 ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-gray-300 text-gray-600 hover:border-brand-600'}`}>
               {idx >= 0 && (
-                <span className="flex items-center justify-center w-5 h-5 rounded-full bg-brand-600 text-white text-[11px] font-bold">
+                <span className="flex items-center justify-center w-5 h-5 rounded-full bg-brand-700 text-white text-[11px] font-bold">
                   {idx + 1}
                 </span>
               )}

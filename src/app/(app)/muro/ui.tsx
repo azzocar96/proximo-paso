@@ -31,7 +31,7 @@ function timeAgo(iso: string): string {
 function Avatar({ url, name }: { url?: string | null; name?: string }) {
   return url
     ? <img src={url} alt={name ?? ''} className="w-9 h-9 rounded-full object-cover shrink-0" />
-    : <div className="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><User className="w-4 h-4" aria-hidden /></div>;
+    : <div className="w-9 h-9 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><User className="w-4 h-4" aria-hidden /></div>;
 }
 
 export function Composer({ refData }: { refData: WallRef }) {
@@ -46,7 +46,7 @@ export function Composer({ refData }: { refData: WallRef }) {
         aria-label="Escribe una publicación"
         value={text} onChange={(e) => setText(e.target.value)} disabled={pending} />
       <div className="flex justify-end">
-        <button className="btn-primary !py-1.5 !px-4 text-sm inline-flex items-center gap-1.5"
+        <button className="btn-primary !py-2.5 !px-4 text-sm inline-flex items-center gap-1.5"
           disabled={pending || text.trim().length === 0}
           onClick={() => start(async () => {
             const r = await createPost(refData, text);
@@ -114,10 +114,10 @@ export function PostCard({ post }: { post: any }) {
         <Avatar url={post.author_photo} name={post.author_name} />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-sm truncate">{post.author_name}</p>
-          <p className="text-xs text-gray-400">{timeAgo(post.created_at)}</p>
+          <p className="text-xs text-gray-500">{timeAgo(post.created_at)}</p>
         </div>
         {post.can_delete && (
-          <button className="text-gray-400 hover:text-red-600" title="Eliminar publicación" aria-label="Eliminar publicación" disabled={pending}
+          <button className="-m-2 p-2.5 rounded-full text-gray-500 hover:text-red-600 hover:bg-gray-100" title="Eliminar publicación" aria-label="Eliminar publicación" disabled={pending}
             onClick={() => {
               if (!confirm('¿Eliminar esta publicación?')) return;
               start(async () => { const r = await deletePost(post.id); if (r?.error) setMsg(r); else router.refresh(); });
@@ -134,13 +134,13 @@ export function PostCard({ post }: { post: any }) {
           return (
             <button key={k} title={label} aria-label={`${label}${n > 0 ? ` (${n})` : ''}`} aria-pressed={active}
               disabled={pending} onClick={() => react(k)}
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center justify-center gap-1 min-w-[40px] min-h-[40px] rounded-full px-2.5 text-xs font-medium transition-colors ${
                 active ? 'bg-brand-50 text-brand-700' : 'text-gray-500 hover:bg-gray-100'}`}>
               <Icon className="w-3.5 h-3.5" aria-hidden />{n > 0 && <span className="tabular-nums">{n}</span>}
             </button>
           );
         })}
-        <button className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100"
+        <button className="ml-auto inline-flex items-center gap-1 min-h-[40px] rounded-full px-3 text-xs font-medium text-gray-600 hover:bg-gray-100"
           onClick={loadComments}>
           <MessageCircle className="w-3.5 h-3.5" aria-hidden />
           {commentCount > 0 ? `${commentCount} comentario(s)` : 'Comentar'}
@@ -148,15 +148,15 @@ export function PostCard({ post }: { post: any }) {
       </footer>
       {open && (
         <div className="space-y-2 pt-1">
-          {comments === null && <p className="text-xs text-gray-400">Cargando comentarios…</p>}
+          {comments === null && <p className="text-xs text-gray-500">Cargando comentarios…</p>}
           {(comments ?? []).map((c) => (
             <div key={c.id} className="flex gap-2 text-sm">
               <Avatar url={c.author_photo} name={c.author_name} />
               <div className="bg-gray-50 rounded-xl px-3 py-2 flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-xs">{c.author_name} <span className="font-normal text-gray-400">· {timeAgo(c.created_at)}</span></p>
+                  <p className="font-semibold text-xs">{c.author_name} <span className="font-normal text-gray-500">· {timeAgo(c.created_at)}</span></p>
                   {c.can_delete && (
-                    <button className="text-gray-300 hover:text-red-600" title="Eliminar comentario" aria-label="Eliminar comentario" disabled={pending}
+                    <button className="-m-2 p-2.5 rounded-full text-gray-500 hover:text-red-600 hover:bg-gray-100" title="Eliminar comentario" aria-label="Eliminar comentario" disabled={pending}
                       onClick={() => {
                         if (!confirm('¿Eliminar este comentario?')) return;
                         start(async () => {
@@ -179,7 +179,7 @@ export function PostCard({ post }: { post: any }) {
               aria-label="Escribe un comentario"
               value={text} onChange={(e) => setText(e.target.value)} disabled={pending}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitComment(); } }} />
-            <button className="btn-secondary !py-1.5 !px-3 text-sm" disabled={pending || text.trim().length === 0}
+            <button className="btn-secondary !py-2.5 !px-3 text-sm" disabled={pending || text.trim().length === 0}
               onClick={submitComment}>
               Enviar
             </button>

@@ -33,7 +33,7 @@ export default async function AutorizacionPendientePage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold inline-flex items-center gap-2">
-        <Clock className="w-5 h-5 text-brand-600" aria-hidden />
+        <Clock className="w-5 h-5 text-brand-700" aria-hidden />
         {revocado ? 'Tu cuenta está detenida' : 'Falta un permiso'}
       </h1>
 

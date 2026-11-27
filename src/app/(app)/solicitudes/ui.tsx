@@ -77,7 +77,7 @@ export function RequestsHub({ mine, inbox, archive, ministries, isAdmin, isActiv
           <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`}
             aria-selected={tab === k} onClick={() => setTab(k)}
             className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border transition
-              ${tab === k ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}>
+              ${tab === k ? 'bg-brand-700 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}>
             <Icon className="w-4 h-4" aria-hidden /> {label}
             {n > 0 && <span className={`text-[11px] px-1.5 rounded-full ${tab === k ? 'bg-white/25' : 'bg-gray-100'}`}>{n}</span>}
           </button>
@@ -102,7 +102,7 @@ export function RequestsHub({ mine, inbox, archive, ministries, isAdmin, isActiv
                   <div>
                     <p className="font-semibold">{TITULO[r.tipo] ?? r.tipo}</p>
                     {r.ministerio && <p className="text-xs text-gray-500">{r.ministerio}</p>}
-                    <p className="text-xs text-gray-400 inline-flex items-center gap-1">
+                    <p className="text-xs text-gray-500 inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" aria-hidden /> Enviada el {fmtDate(r.fecha)}
                     </p>
                   </div>
@@ -153,7 +153,7 @@ export function RequestsHub({ mine, inbox, archive, ministries, isAdmin, isActiv
                   <div className="min-w-0">
                     <p className="font-semibold">{r.persona}</p>
                     <p className="text-sm text-gray-600">{TITULO[r.tipo] ?? r.tipo}{r.ministerio ? ` · ${r.ministerio}` : ''}</p>
-                    <p className="text-xs text-gray-400">Lo pidió el {fmtDate(r.fecha)}</p>
+                    <p className="text-xs text-gray-500">Lo pidió el {fmtDate(r.fecha)}</p>
                   </div>
                 </div>
                 {r.extra === 'con_certificado' && (
@@ -235,7 +235,7 @@ export function RequestsHub({ mine, inbox, archive, ministries, isAdmin, isActiv
                     {TITULO[r.tipo] ?? r.tipo}{r.ministerio ? ` · ${r.ministerio}` : ''}
                   </p>
                   <p className="text-xs text-gray-500">{r.mia ? 'La pediste tú' : r.persona}</p>
-                  <p className="text-xs text-gray-400">{fmtDate(r.fecha)}</p>
+                  <p className="text-xs text-gray-500">{fmtDate(r.fecha)}</p>
                 </div>
                 <Tag estado={r.estado} />
               </div>
@@ -283,7 +283,7 @@ function DirectorRequestCard({ ministries, busy, onSend }: {
   return (
     <section className="card space-y-3">
       <h2 className="font-bold inline-flex items-center gap-2">
-        <ShieldQuestion className="w-4 h-4 text-brand-600" aria-hidden /> ¿Quieres dirigir un ministerio?
+        <ShieldQuestion className="w-4 h-4 text-brand-700" aria-hidden /> ¿Quieres dirigir un ministerio?
       </h2>
       {!open ? (
         <>

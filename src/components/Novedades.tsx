@@ -23,13 +23,13 @@ export function Novedades({ birthdays, news }: { birthdays: Birthday[]; news: Ne
   if (birthdays.length === 0 && news.length === 0) return null;
   return (
     <section className="card space-y-4 border-brand-200/60 bg-gradient-to-br from-brand-50/60 to-white">
-      <h2 className="text-[11px] font-bold text-brand-600 uppercase tracking-widest">Novedades de la semana</h2>
+      <h2 className="text-[11px] font-bold text-brand-700 uppercase tracking-widest">Novedades de la semana</h2>
 
       {news.length > 0 && (
         <div className="space-y-2">
           {news.map((n) => (
             <article key={n.id} className="flex gap-3">
-              <Megaphone className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden />
+              <Megaphone className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden />
               <div className="min-w-0">
                 <p className="font-semibold text-sm">{n.title}</p>
                 <p className="text-sm text-gray-600 line-clamp-2">{n.content}</p>
@@ -45,7 +45,7 @@ export function Novedades({ birthdays, news }: { birthdays: Birthday[]; news: Ne
       {birthdays.length > 0 && (
         <div className={news.length > 0 ? 'pt-3 border-t border-brand-100' : ''}>
           <p className="text-sm font-semibold inline-flex items-center gap-2 mb-2">
-            <Cake className="w-4 h-4 text-brand-600" aria-hidden />
+            <Cake className="w-4 h-4 text-brand-700" aria-hidden />
             {birthdays.length === 1 ? 'Cumpleaños' : 'Cumpleaños de esta semana'}
           </p>
           <ul className="space-y-2">
@@ -53,7 +53,7 @@ export function Novedades({ birthdays, news }: { birthdays: Birthday[]; news: Ne
               <li key={`${b.nombre}-${i}`} className="flex items-center gap-2.5 text-sm">
                 {b.foto
                   ? <img src={b.foto} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                  : <span className="w-8 h-8 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><User className="w-4 h-4" aria-hidden /></span>}
+                  : <span className="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><User className="w-4 h-4" aria-hidden /></span>}
                 <span className="min-w-0">
                   <b className="font-semibold">{b.nombre}</b>{' '}
                   <span className={b.faltan === 0 ? 'text-brand-700 font-semibold' : 'text-gray-500'}>

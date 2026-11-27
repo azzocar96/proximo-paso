@@ -85,7 +85,7 @@ export default async function ServicioPage() {
           )}
           <ul className="text-sm text-gray-700 space-y-1 pt-1">
             {PERMISOS.filter((p) => m[p.k]).map((p) => (
-              <li key={p.k} className="flex gap-2"><span className="text-brand-600" aria-hidden>·</span>{p.label}</li>
+              <li key={p.k} className="flex gap-2"><span className="text-brand-700" aria-hidden>·</span>{p.label}</li>
             ))}
             {PERMISOS.every((p) => !m[p.k]) && (
               <li className="text-gray-500">Sin responsabilidades técnicas asignadas todavía.</li>
@@ -102,7 +102,7 @@ export default async function ServicioPage() {
       {mis.some((m: any) => m.can_approve_attendance) && (
         <p className="text-sm text-gray-600">
           Las asistencias olvidadas de tus pasos las resuelves en{' '}
-          <Link href="/solicitudes" className="text-brand-600 underline">Solicitudes → Buzón</Link>.
+          <Link href="/solicitudes" className="text-brand-700 underline">Solicitudes → Buzón</Link>.
         </p>
       )}
 
@@ -116,13 +116,13 @@ export default async function ServicioPage() {
       {clases.length > 0 && (
         <>
           <h2 className="text-lg font-bold inline-flex items-center gap-2 pt-1">
-            <CalendarDays className="w-4 h-4 text-brand-600" aria-hidden /> Clases de tus pasos
+            <CalendarDays className="w-4 h-4 text-brand-700" aria-hidden /> Clases de tus pasos
           </h2>
           {clases.map((c: any) => (
             <section key={c.id} className="card space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-semibold">{c.name} <span className="text-xs text-gray-400">· Paso {c.step_number}</span></p>
+                  <p className="font-semibold">{c.name} <span className="text-xs text-gray-500">· Paso {c.step_number}</span></p>
                   <p className="text-xs text-gray-500">
                     {c.ciclo}{c.session_date ? ` · ${fmtDate(c.session_date)}` : ' · sin fecha'}
                     {c.start_time ? ` · ${String(c.start_time).slice(0, 5)}` : ''}

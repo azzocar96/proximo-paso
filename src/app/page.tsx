@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, MapPin, Clock3, Timer, CalendarDays, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, MapPin, CheckCircle2 } from 'lucide-react';
 import { getSettings, str, arr, obj } from '@/lib/settings';
 
 // Siempre en vivo: la caché de 60 s de getSettings ya da la velocidad; lo que
@@ -68,7 +68,7 @@ export default async function Landing() {
       {/* Encabezado */}
       <header className="relative z-20 flex items-center justify-between px-6 py-5 max-w-5xl mx-auto">
         <img src="/logo.png" alt={course} className="h-8 w-auto" />
-        <Link href="/login" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 hover:text-brand-700 transition-colors">
+        <Link href="/login" className="inline-flex items-center gap-1.5 py-2.5 text-sm font-semibold text-gray-700 hover:text-brand-700 transition-colors">
           Iniciar sesión <ArrowRight className="w-4 h-4" aria-hidden />
         </Link>
       </header>
@@ -80,45 +80,38 @@ export default async function Landing() {
         <div aria-hidden className="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-accent/20 blur-3xl" />
 
         <div className="relative text-center max-w-2xl mx-auto space-y-6">
-          <span className="badge glass !px-3 !py-1.5 text-gray-700 inline-flex items-center gap-1.5 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-brand-600" aria-hidden />
-            Curso de membresía · {church}
-          </span>
           <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-gray-900">
-            Da tu <span className="bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 bg-clip-text text-transparent">{course}</span>
+            Da tu <span className="bg-gradient-to-r from-brand-700 to-brand-600 bg-clip-text text-transparent">{course}</span>
           </h1>
-          <p className="text-lg text-gray-600 leading-relaxed">Cuatro clases cortas{schedule.when ? `, ${schedule.when}` : ''}. Una por semana.</p>
-          <div className="grid sm:grid-cols-2 gap-3 max-w-sm mx-auto pt-2">
+          <p className="text-lg text-gray-600 leading-relaxed">El curso de membresía de {church}: cuatro clases cortas{schedule.when ? `, ${schedule.when}` : ''}. Una por semana.</p>
+          <div className="grid sm:grid-cols-2 gap-3 max-w-lg mx-auto pt-2">
             <Link href="/registro" className="btn-primary w-full !py-3 !text-base shadow-[0_8px_24px_rgb(254_71_3/0.3)]">Crear mi cuenta</Link>
             <Link href="/login" className="btn-secondary w-full !py-3 !text-base">Ya tengo cuenta: entrar</Link>
           </div>
-          <p className="text-sm text-gray-500 inline-flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-brand-600" aria-hidden /> {church} · {address}
+          <p className="text-sm text-gray-600 inline-flex items-start justify-center gap-1.5">
+            <MapPin className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden /> <span>{address}</span>
           </p>
         </div>
       </section>
 
-      {/* Los 4 pasos */}
-      <section className="relative px-6 py-16 bg-gray-50/80 border-y border-gray-100">
-        <div className="max-w-5xl mx-auto space-y-10">
-          <div className="text-center space-y-2">
-            <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest">El recorrido</p>
+      {/* Los 4 pasos: el orden importa (cada uno abre el siguiente), por eso van numerados y en línea. */}
+      <section className="py-16 bg-gray-50/80 border-y border-gray-100">
+        <div className="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-10">
+          <div className="space-y-3">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Los 4 pasos</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">{objectives}</p>
-            <p className="text-sm text-gray-500">Las clases van en orden, una por semana.</p>
+            <p className="text-gray-600 leading-relaxed max-w-prose">{objectives}</p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ol className="space-y-6">
             {steps.map((s, i) => (
-              <div key={s.name} className="card relative flex flex-col gap-3 overflow-hidden">
-                <div aria-hidden className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-brand-50 blur-xl" />
-                <span className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white font-bold shadow-[0_4px_12px_rgb(254_71_3/0.35)]">
-                  {i + 1}
-                </span>
-                <h3 className="relative font-bold text-gray-900 leading-snug">{s.name}</h3>
-                {s.hint && <p className="relative text-sm text-gray-600">{s.hint}</p>}
-              </div>
+              <li key={s.name} className="flex gap-4">
+                <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand-700 text-white font-bold" aria-hidden>{i + 1}</span>
+                <div className="pt-1">
+                  <h3 className="font-bold text-gray-900 leading-snug"><span className="sr-only">Paso {i + 1}: </span>{s.name}</h3>
+                  {s.hint && <p className="text-sm text-gray-600 mt-0.5">{s.hint}</p>}
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -126,27 +119,24 @@ export default async function Landing() {
       <section className="px-6 py-16 max-w-5xl mx-auto">
         <div className="grid md:grid-cols-2 gap-10 items-start">
           <div className="space-y-5">
-            <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest">La logística</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Cómo funciona</h2>
             <p className="text-gray-600 leading-relaxed">
-              {course} es presencial, después del servicio principal
-              {schedule.cadence ? ` — se dicta ${schedule.cadence}` : ''}. Cada clase dura solo unos
-              minutos — el reto no es el tiempo, es dar el paso.
+              {course} es presencial. Cada clase dura unos {schedule.duration_min ?? 20} minutos:
+              el reto no es el tiempo, es dar el paso.
             </p>
-            <div className="rounded-xl border border-brand-200/60 bg-brand-50/50 p-4 text-sm text-gray-700 flex gap-3">
-              <CheckCircle2 className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" aria-hidden />
+            <div className="rounded-xl bg-brand-50 p-4 text-sm text-gray-700 flex gap-3">
+              <CheckCircle2 className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" aria-hidden />
               <span>
                 <strong className="text-gray-900">En el Paso 3</strong> completas el test de personalidad y te inscribes al Dream
                 Team. Junto con asistir a los 4 pasos, son los dos requisitos para completar el programa.
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <InfoTile Icon={MapPin} label="Salón" value={schedule.location_name ?? '—'} />
-            <InfoTile Icon={Clock3} label="Horario" value={`${schedule.time ?? ''} · ${schedule.when ?? ''}`} />
-            <InfoTile Icon={Timer} label="Duración" value={`~${schedule.duration_min ?? 20} min por clase`} />
-            <InfoTile Icon={CalendarDays} label="Frecuencia" value={`${schedule.cadence ?? schedule.frequency ?? 'Mensual'}, ${months}`} />
-          </div>
+          <dl className="divide-y divide-gray-100 border-y border-gray-100">
+            <Dato label="Dónde" value={schedule.location_name ?? '—'} />
+            <Dato label="Hora" value={[schedule.time, schedule.when].filter(Boolean).join(', ')} />
+            <Dato label="Cuándo" value={`${schedule.cadence ?? schedule.frequency ?? 'Mensual'}, ${months}`} />
+          </dl>
         </div>
       </section>
 
@@ -155,7 +145,7 @@ export default async function Landing() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-dark [mask-image:radial-gradient(ellipse_60%_70%_at_50%_50%,black,transparent)]" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full bg-brand-600/30 blur-3xl" />
         <div className="relative max-w-xl mx-auto space-y-5">
-          <h2 className="text-3xl sm:text-4xl font-extrabold">No lo hagas <span className="grad-text">solo</span></h2>
+          <h2 className="text-3xl sm:text-4xl font-extrabold">No lo hagas <span className="text-brand-500">solo</span></h2>
           <p className="text-gray-300">
             {course} es tu manera de conectar, crecer y encontrar tu lugar en {church}. Estamos para
             caminar contigo, un paso a la vez.
@@ -169,28 +159,23 @@ export default async function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="px-6 py-8 text-center text-sm text-gray-400 space-y-1">
+      <footer className="px-6 py-8 text-center text-sm text-gray-500 space-y-1">
         <p>{church} · {address}</p>
-        <p>
-          <Link href="/ayuda" className="underline hover:text-gray-600">Ayuda</Link>
-          {' · '}
-          <Link href="/verificar" className="underline hover:text-gray-600">Verificar un certificado</Link>
-          {' · '}
-          <Link href="/privacidad" className="underline hover:text-gray-600">Privacidad</Link>
-        </p>
+        <nav aria-label="Enlaces" className="flex flex-wrap justify-center gap-x-4">
+          <Link href="/ayuda" className="inline-block py-2 underline hover:text-gray-700">Ayuda</Link>
+          <Link href="/verificar" className="inline-block py-2 underline hover:text-gray-700">Verificar un certificado</Link>
+          <Link href="/privacidad" className="inline-block py-2 underline hover:text-gray-700">Privacidad</Link>
+        </nav>
       </footer>
     </main>
   );
 }
 
-function InfoTile({ Icon, label, value }: { Icon: React.ComponentType<{ className?: string }>; label: string; value: string }) {
+function Dato({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card space-y-2">
-      <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-50 text-brand-600">
-        <Icon className="w-[18px] h-[18px]" />
-      </span>
-      <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">{label}</p>
-      <p className="text-sm font-medium text-gray-800">{value}</p>
+    <div className="grid grid-cols-[5.5rem_1fr] gap-3 py-3">
+      <dt className="text-sm text-gray-500">{label}</dt>
+      <dd className="text-sm font-medium text-gray-900">{value}</dd>
     </div>
   );
 }

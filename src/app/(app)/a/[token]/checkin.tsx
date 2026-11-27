@@ -146,7 +146,7 @@ export function CheckIn({ token }: { token: string }) {
 
   return (
     <div className="card text-center space-y-4">
-      <span className="mx-auto flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-600"><MapPin className="w-7 h-7" aria-hidden /></span>
+      <span className="mx-auto flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-700"><MapPin className="w-7 h-7" aria-hidden /></span>
       <p className="text-gray-700">
         Comprobamos que estás en el salón. Tu ubicación <strong>no se guarda</strong>.
       </p>

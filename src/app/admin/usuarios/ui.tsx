@@ -76,7 +76,7 @@ export function UsersTable({ users, canSetRoles, publishers = [] }: { users: any
                     </button>
                   </td>
                 )}
-                <td><Link className="text-brand-600 underline" href={`/admin/participantes/${u.id}`}>Ficha</Link></td>
+                <td><Link className="text-brand-700 underline" href={`/admin/participantes/${u.id}`}>Ficha</Link></td>
               </tr>
             ))}
           </tbody>
@@ -105,7 +105,7 @@ export function RoleChangeRequests({ requests }: { requests: any[] }) {
         {requests.map((r) => (
           <li key={r.id} className="py-2 space-y-1">
             <div className="flex justify-between flex-wrap gap-1">
-              <span className="font-medium">{r.profiles?.first_name} {r.profiles?.last_name} <span className="text-xs text-gray-400">{r.profiles?.email}</span></span>
+              <span className="font-medium">{r.profiles?.first_name} {r.profiles?.last_name} <span className="text-xs text-gray-500">{r.profiles?.email}</span></span>
               <span className="text-xs text-gray-500">{r.since}</span>
             </div>
             {r.details && <p className="text-gray-600 italic">"{r.details}"</p>}

@@ -19,10 +19,10 @@ export function Recorrido({ progress }: { progress: Progress }) {
       {items.map((it, i) => {
         const ultimo = i === items.length - 1;
         const cls = {
-          hecho: 'bg-brand-600 text-white ring-brand-100',
-          hoy: 'bg-white text-brand-700 ring-brand-600 ring-2 animate-pulse',
+          hecho: 'bg-brand-700 text-white ring-brand-100',
+          hoy: 'bg-brand-50 text-brand-700 ring-brand-700 ring-2',
           proximo: 'bg-white text-gray-700 ring-gray-300',
-          bloqueado: 'bg-gray-100 text-gray-400 ring-gray-100',
+          bloqueado: 'bg-gray-100 text-gray-500 ring-gray-100',
         }[it.estado];
         return (
           <li key={it.key} className="flex-1 flex flex-col items-center relative min-w-0">
@@ -35,7 +35,7 @@ export function Recorrido({ progress }: { progress: Progress }) {
                 : it.estado === 'bloqueado' ? <Lock className="w-3.5 h-3.5" aria-hidden />
                 : i + 1}
             </span>
-            <span className={`mt-1.5 text-[11px] font-medium text-center leading-tight ${it.estado === 'bloqueado' ? 'text-gray-400' : 'text-gray-700'}`}>{it.label}</span>
+            <span className={`mt-1.5 text-[11px] font-medium text-center leading-tight ${it.estado === 'bloqueado' ? 'text-gray-500' : 'text-gray-700'}`}>{it.label}</span>
           </li>
         );
       })}

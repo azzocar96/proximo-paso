@@ -11,7 +11,7 @@ export type Contadores = { solicitudes: number; notificaciones: number; mensajes
 function Insignia({ n }: { n: number }) {
   if (!n) return null;
   return (
-    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold inline-flex items-center justify-center ring-2 ring-white tabular-nums">
+    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-700 text-white text-[10px] font-bold inline-flex items-center justify-center ring-2 ring-white tabular-nums">
       {n > 99 ? '99+' : n}
     </span>
   );

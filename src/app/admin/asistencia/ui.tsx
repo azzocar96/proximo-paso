@@ -93,7 +93,7 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
           ))}
         </select>
         {selectedId && (
-          <a href={`/admin/sesiones/${selectedId}/qr`} className="text-sm text-brand-600 underline inline-block mt-1">Ir al QR de esta clase</a>
+          <a href={`/admin/sesiones/${selectedId}/qr`} className="text-sm text-brand-700 underline inline-block mt-1">Ir al QR de esta clase</a>
         )}
       </div>
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
@@ -113,7 +113,7 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
                     start(async () => { setMsg(await removeAttendance(selectedId!, r.user_id, motivo)); router.refresh(); });
                   }}>Eliminar</button>
                 </div>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500">
                   {r.result === 'pending_approval' ? 'PENDIENTE: la pidió el participante; apruébala arriba, en "Solicitudes de confirmación".'
                     : r.method === 'qr_geolocation' ? `QR · a ${r.distance_meters ?? '?'} m (GPS ±${r.accuracy_meters ?? '?'} m)`
                     : r.method === 'self_reported' ? `Solicitada por el participante, aprobada${r.manual_reason ? `: ${r.manual_reason}` : ''}`
@@ -141,7 +141,7 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
                 ))}
               </ul>}
           {absent.length > 1 && (
-            <button type="button" className="text-sm text-brand-600 underline" onClick={() =>
+            <button type="button" className="text-sm text-brand-700 underline" onClick={() =>
               setElegidos(elegidos.size === absent.length ? new Set() : new Set(absent.map((e) => e.user_id)))}>
               {elegidos.size === absent.length ? 'Desmarcar a todos' : 'Marcar a todos'}
             </button>

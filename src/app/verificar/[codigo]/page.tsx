@@ -47,7 +47,7 @@ export default async function VerificarPage({ params }: { params: { codigo: stri
             <p className="text-gray-600">{r.course}</p>
           </>
         )}
-        <Link href="/verificar" className="text-sm text-brand-600 underline">Verificar otro código</Link>
+        <Link href="/verificar" className="text-sm text-brand-700 underline">Verificar otro código</Link>
       </div>
     </main>
   );

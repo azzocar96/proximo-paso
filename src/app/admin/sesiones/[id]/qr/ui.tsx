@@ -178,7 +178,7 @@ export function QrScreen({ session, initialToken, siteUrl }: {
             {attendance.map((a) => (
               <li key={a.id} className="py-2 flex justify-between text-sm">
                 <span>{a.profiles?.first_name} {a.profiles?.last_name}</span>
-                <span className="text-gray-400">
+                <span className="text-gray-500">
                   {new Date(a.recorded_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                   {a.method !== 'qr_geolocation' && ' · manual'}
                 </span>

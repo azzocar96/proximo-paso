@@ -32,7 +32,7 @@ export function RecuperarForm({ correoListo, contacto }: { correoListo: boolean;
           <Submit />
         </>
       )}
-      <p className="text-sm text-center"><Link className="text-brand-600 underline" href="/login">Volver a iniciar sesión</Link></p>
+      <p className="text-sm text-center"><Link className="text-brand-700 underline" href="/login">Volver a iniciar sesión</Link></p>
     </form>
   );
 }

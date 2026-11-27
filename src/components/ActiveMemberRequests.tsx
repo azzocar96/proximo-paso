@@ -45,7 +45,7 @@ export function ActiveMemberRequests({ requests, loadError }: { requests: Req[];
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-bold inline-flex items-center gap-2">
-        <BadgeCheck className="w-4 h-4 text-brand-600" aria-hidden />
+        <BadgeCheck className="w-4 h-4 text-brand-700" aria-hidden />
         Solicitudes de miembro activo ({requests.length})
       </h2>
       <p className="text-sm text-gray-600">
@@ -72,13 +72,13 @@ export function ActiveMemberRequests({ requests, loadError }: { requests: Req[];
           <div className="flex items-start gap-3">
             {r.foto
               ? <img src={r.foto} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-              : <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center font-bold shrink-0">
+              : <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center font-bold shrink-0">
                   {r.nombre.slice(0, 1)}
                 </div>}
             <div className="min-w-0">
               <p className="font-semibold">{r.nombre}</p>
               {r.email && <p className="text-xs text-gray-500 break-all">{r.email}</p>}
-              <p className="text-xs text-gray-400">Lo pidió el {fmtDate(r.desde)}</p>
+              <p className="text-xs text-gray-500">Lo pidió el {fmtDate(r.desde)}</p>
             </div>
           </div>
 
