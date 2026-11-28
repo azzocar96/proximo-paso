@@ -74,18 +74,16 @@ export default async function Landing() {
       </header>
 
       {/* Hero */}
-      <section className="relative px-6 pt-10 pb-20 max-w-5xl mx-auto">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_70%_60%_at_50%_35%,black,transparent)]" />
-        <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-brand-100 blur-3xl opacity-80" />
-        <div aria-hidden className="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-accent/20 blur-3xl" />
-
-        <div className="relative text-center max-w-2xl mx-auto space-y-6">
+      {/* Crítica visual del 28-nov-2026: sin halos, rejilla ni degradados de
+          adorno. Es una iglesia, no un producto de software: color plano. */}
+      <section className="px-6 pt-10 pb-20 max-w-5xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto space-y-6">
           <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-gray-900">
-            Da tu <span className="bg-gradient-to-r from-brand-700 to-brand-600 bg-clip-text text-transparent">{course}</span>
+            Da tu {course}
           </h1>
           <p className="text-lg text-gray-600 leading-relaxed">El curso de membresía de {church}: cuatro clases cortas{schedule.when ? `, ${schedule.when}` : ''}. Una por semana.</p>
           <div className="grid sm:grid-cols-2 gap-3 max-w-lg mx-auto pt-2">
-            <Link href="/registro" className="btn-primary w-full !py-3 !text-base shadow-[0_8px_24px_rgb(254_71_3/0.3)]">Crear mi cuenta</Link>
+            <Link href="/registro" className="btn-primary w-full !py-3 !text-base">Crear mi cuenta</Link>
             <Link href="/login" className="btn-secondary w-full !py-3 !text-base">Ya tengo cuenta: entrar</Link>
           </div>
           <p className="text-sm text-gray-600 inline-flex items-start justify-center gap-1.5">
@@ -135,31 +133,16 @@ export default async function Landing() {
           <dl className="divide-y divide-gray-100 border-y border-gray-100">
             <Dato label="Dónde" value={schedule.location_name ?? '—'} />
             <Dato label="Hora" value={[schedule.time, schedule.when].filter(Boolean).join(', ')} />
-            <Dato label="Cuándo" value={`${schedule.cadence ?? schedule.frequency ?? 'Mensual'}, ${months}`} />
+            <Dato label="Cuándo" value={capitalizar(`${schedule.cadence ?? schedule.frequency ?? 'Mensual'}, ${months}`)} />
           </dl>
         </div>
       </section>
 
-      {/* Cierre / comunidad */}
-      <section className="relative px-6 py-20 bg-gray-950 text-white text-center overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-dark [mask-image:radial-gradient(ellipse_60%_70%_at_50%_50%,black,transparent)]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full bg-brand-600/30 blur-3xl" />
-        <div className="relative max-w-xl mx-auto space-y-5">
-          <h2 className="text-3xl sm:text-4xl font-extrabold">No lo hagas <span className="text-brand-500">solo</span></h2>
-          <p className="text-gray-300">
-            {course} es tu manera de conectar, crecer y encontrar tu lugar en {church}. Estamos para
-            caminar contigo, un paso a la vez.
-          </p>
-          <div className="pt-2">
-            <Link href="/registro" className="btn bg-white text-gray-900 hover:bg-gray-100 !py-3 !text-base inline-flex shadow-[0_8px_30px_rgb(254_71_3/0.25)]">
-              Empieza aquí <ArrowRight className="w-4 h-4" aria-hidden />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* La banda oscura "No lo hagas solo / Empieza aquí" se quitó el
+          28-nov-2026: repetía el botón de arriba y era el bloque más de plantilla. */}
 
       {/* Footer */}
-      <footer className="px-6 py-8 text-center text-sm text-gray-500 space-y-1">
+      <footer className="px-6 py-8 text-center text-sm text-gray-500 space-y-1 border-t border-gray-100">
         <p>{church} · {address}</p>
         <nav aria-label="Enlaces" className="flex flex-wrap justify-center gap-x-4">
           <Link href="/ayuda" className="inline-block py-2 underline hover:text-gray-700">Ayuda</Link>
@@ -170,6 +153,8 @@ export default async function Landing() {
     </main>
   );
 }
+
+const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function Dato({ label, value }: { label: string; value: string }) {
   return (

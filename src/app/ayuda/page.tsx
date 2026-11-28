@@ -18,7 +18,9 @@ export const dynamic = 'force-dynamic';
  */
 function P({ q, children }: { q: string; children: React.ReactNode }) {
   return (
-    <section className="card space-y-2">
+    // Crítica visual del 28-nov-2026: antes cada pregunta era una tarjeta (unas
+    // 12 apiladas). Ahora son una lista con separadores: se agrupa por cercanía.
+    <section className="py-6 space-y-2">
       <h2 className="font-bold text-[17px] leading-snug">{q}</h2>
       <div className="text-[15px] leading-relaxed text-gray-700 space-y-2">{children}</div>
     </section>
@@ -34,7 +36,7 @@ export default async function AyudaPage() {
   const caps = await getCapabilities();
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-white">
       <div className="max-w-2xl mx-auto px-5 py-8 space-y-4">
         <Link href="/" className="py-2.5 text-sm text-gray-500 inline-flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" aria-hidden /> Volver al inicio
@@ -50,6 +52,7 @@ export default async function AyudaPage() {
           </p>
         </header>
 
+        <div className="divide-y divide-gray-100 border-y border-gray-100">
         <P q="¿Qué es esta app?">
           <p>
             Es donde llevas tu paso por el curso Próximo Paso de {iglesia}. Creas tu cuenta, te inscribes
@@ -149,10 +152,11 @@ export default async function AyudaPage() {
             se aceptó o no.
           </p>
         </P>
+        </div>
 
-        <section className="card space-y-2 bg-gray-900 text-gray-100 border-gray-900">
+        <section className="pt-4 space-y-2">
           <h2 className="font-bold text-[17px]">Para quien quiere el detalle</h2>
-          <div className="text-[15px] leading-relaxed text-gray-300 space-y-2">
+          <div className="text-sm leading-relaxed text-gray-600 space-y-2">
             <p>
               La asistencia se valida en el servidor, no en el teléfono: el código QR lleva un testigo
               aleatorio con caducidad y la distancia se calcula contra las coordenadas de la sede. Del GPS
@@ -166,7 +170,7 @@ export default async function AyudaPage() {
           </div>
         </section>
 
-        <section className="card space-y-1">
+        <section className="pt-6 space-y-1 border-t border-gray-100">
           <h2 className="font-bold text-[17px]">Escríbenos</h2>
           <p className="text-[15px] text-gray-700">
             {iglesia}

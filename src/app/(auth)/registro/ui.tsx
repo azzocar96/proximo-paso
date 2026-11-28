@@ -194,7 +194,7 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
           queda pendiente de que un director o el administrador lo confirmen.
           Los campos se ocultan con CSS, nunca se desmontan: si se desmontan no
           llegan en el FormData (lección de la auditoría de la fase 3e). */}
-      <section className="rounded-xl border border-gray-200 p-3 space-y-3">
+      <section className="space-y-3 border-t border-gray-100 pt-4">
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" name="already_member" className="mt-1 w-5 h-5"
             checked={alreadyMember} onChange={(e) => setAlreadyMember(e.target.checked)} />
