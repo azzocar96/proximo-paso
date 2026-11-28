@@ -274,6 +274,33 @@ export async function removeAttendance(sessionId: string, userId: string, reason
   revalidatePath('/admin/asistencia');
   return { success: 'Asistencia eliminada.' };
 }
+// ---------- inscripciones (tanda C, 27-nov-2026) ----------
+// Quien se retira no vuelve solo, y pasar a alguien al ciclo siguiente lo
+// decide quien administra: las dos cosas viven en la ficha del participante.
+export async function reactivateEnrollment(enrollmentId: string, userId: string, reason: string): Promise<FormState> {
+  try {
+    const { supabase } = await requireAdminAction();
+    if (!reason || reason.trim().length < 5) return { error: 'Escribe el motivo (mínimo 5 caracteres).' };
+    const { error } = await supabase.rpc('reactivate_enrollment', { p_enrollment: enrollmentId, p_reason: reason.trim() });
+    if (error) return { error: decirError(error.message) };
+    revalidatePath(`/admin/participantes/${userId}`);
+    return { success: 'Inscripción reactivada. La persona ya ve sus próximas clases.' };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+export async function moveEnrollment(enrollmentId: string, userId: string, targetCycleId: string, reason: string, keepSteps: boolean): Promise<FormState> {
+  try {
+    const { supabase } = await requireAdminAction();
+    if (!targetCycleId) return { error: 'Elige el ciclo al que pasa.' };
+    if (!reason || reason.trim().length < 5) return { error: 'Escribe el motivo (mínimo 5 caracteres).' };
+    const { error } = await supabase.rpc('move_enrollment', {
+      p_enrollment: enrollmentId, p_target_cycle: targetCycleId, p_reason: reason.trim(), p_keep_steps: keepSteps,
+    });
+    if (error) return { error: decirError(error.message) };
+    revalidatePath(`/admin/participantes/${userId}`);
+    return { success: keepSteps ? 'Listo: pasó al ciclo nuevo con los pasos que ya tenía.' : 'Listo: pasó al ciclo nuevo y empieza desde el Paso 1.' };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
 // Fase 3g: estas dos también se usan desde el buzón de Solicitudes, que ve
 // gente que no entra al panel (oradores y servidores de paso). Por eso ahora
 // refrescan las dos pantallas y traducen el error a algo legible.

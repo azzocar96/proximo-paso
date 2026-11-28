@@ -7,7 +7,7 @@ import {
   EDUCATION_LEVEL_LABEL, CHURCH_ATTENDANCE_LABEL,
 } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { OverridePanel, SuggestPanel, ActiveMemberToggle } from './ui';
+import { OverridePanel, SuggestPanel, ActiveMemberToggle, EnrollmentsPanel } from './ui';
 import { EscribirMensaje } from './escribir';
 import { vigilar } from '@/lib/supabase/vigilar';
 
@@ -17,14 +17,23 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
   const { data: profile } = await vigilar('app/admin/participantes/[id]/profiles', supabase.from('profiles').select('*').eq('id', params.id).maybeSingle());
   if (!profile) notFound();
 
-  const [{ data: enrollments }, { data: attempts }, { data: dtForms }, { data: assignments }, { data: certs }, { data: ministries }] = await Promise.all([
-    supabase.from('enrollments').select('*, course_cycles(name)').eq('user_id', params.id).order('created_at', { ascending: false }),
+  const [{ data: enrollments }, { data: attempts }, { data: dtForms }, { data: assignments }, { data: certs }, { data: ministries }, { data: ciclos }] = await Promise.all([
+    supabase.from('enrollments').select('*, course_cycles(name,status,deleted_at)').eq('user_id', params.id).order('created_at', { ascending: false }),
     supabase.from('assessment_attempts').select('id,completed_at,enrollment_id, assessment_results(total_score,dimension_scores,summary,external_result)').eq('user_id', params.id),
     supabase.from('dream_team_forms').select('*').eq('user_id', params.id),
     supabase.from('ministry_assignments').select('*, ministries(name)').eq('user_id', params.id),
     supabase.from('certificates').select('*').eq('user_id', params.id),
     supabase.from('ministries').select('id,name').eq('status', 'active').order('name'),
+    // Ciclos a los que se puede pasar a alguien (los mismos que acepta move_enrollment).
+    supabase.from('course_cycles').select('id,name').is('deleted_at', null)
+      .in('status', ['draft', 'registration_open', 'active']).order('created_at', { ascending: false }),
   ]);
+  const CICLO_ABIERTO = ['draft', 'registration_open', 'active'];
+  const inscripciones = (enrollments ?? []).map((e: any) => ({
+    id: e.id as string, status: e.status as string, cycle_id: e.cycle_id as string,
+    ciclo: (e.course_cycles?.name ?? 'Ciclo') as string,
+    cicloAbierto: !e.course_cycles?.deleted_at && CICLO_ABIERTO.includes(e.course_cycles?.status),
+  }));
 
   const active = (enrollments ?? []).find((e) => !['withdrawn', 'cancelled'].includes(e.status));
   let progress: any = null;
@@ -83,6 +92,8 @@ export default async function FichaPage({ params }: { params: { id: string } }) 
           )}
         </section>
       </div>
+
+      <EnrollmentsPanel userId={profile.id} inscripciones={inscripciones} ciclos={(ciclos ?? []) as { id: string; name: string }[]} />
 
       <div className="grid md:grid-cols-2 gap-4">
         <section className="card text-sm">

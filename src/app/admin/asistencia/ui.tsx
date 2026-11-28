@@ -11,8 +11,14 @@ async function conRed(f: () => Promise<{ error?: string; success?: string } | nu
   try { return (await f()) ?? null; } catch { return { error: "No hay conexión: no se guardó. Intenta de nuevo cuando vuelva el internet." }; }
 }
 
-export function AttendancePanel({ sessions, selectedId, todayId, records, enrolled, pendingRequests }: {
+/**
+ * `soloEstaClase`: la versión del servidor de paso en /servicio/[id] (tanda C,
+ * 27-nov-2026). Sin selector de clases ni enlace al QR: ya está en la pantalla
+ * de esa clase, y la base solo le deja corregir las clases de su paso.
+ */
+export function AttendancePanel({ sessions, selectedId, todayId, records, enrolled, pendingRequests, soloEstaClase = false }: {
   sessions: any[]; selectedId: string | null; todayId?: string | null; records: any[]; enrolled: any[]; pendingRequests?: any[];
+  soloEstaClase?: boolean;
 }) {
   const router = useRouter();
   const [msg, setMsg] = useState<{ error?: string; success?: string } | null>(null);
@@ -95,7 +101,7 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
         </section>
       )}
 
-      <div>
+      {!soloEstaClase && <div>
         <label className="label" htmlFor="sesion">Clase</label>
         <select id="sesion" className="input md:max-w-md" value={selectedId ?? ''} onChange={(e) => { setElegidos(new Set()); setMsg(null); router.push(`/admin/asistencia?sesion=${e.target.value}`); }}>
           {sessions.map((s) => (
@@ -107,7 +113,7 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
         {selectedId && (
           <a href={`/admin/sesiones/${selectedId}/qr`} className="text-sm text-brand-700 underline inline-block mt-1">Ir al QR de esta clase</a>
         )}
-      </div>
+      </div>}
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       {msg?.success && <Alert kind="success">{msg.success}</Alert>}
 

@@ -43,6 +43,7 @@ export default async function CicloDetailPage({ params, searchParams }: { params
   const candidatos = (people ?? []).filter((p: any) => !yaAtienden.has(p.id))
     .map((p: any) => ({ id: p.id as string, nombre: `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim(), email: (p.email ?? '') as string }));
   const inscritos = (enrollments ?? []).filter((e: any) => !['withdrawn', 'cancelled'].includes(e.status));
+  const retirados = (enrollments ?? []).filter((e: any) => ['withdrawn', 'cancelled'].includes(e.status));
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -143,6 +144,20 @@ export default async function CicloDetailPage({ params, searchParams }: { params
             )}
           </ul>
         </div>
+        {isAdmin && retirados.length > 0 && (
+          <details className="card">
+            <summary className="cursor-pointer font-semibold">Se retiraron ({retirados.length})</summary>
+            <p className="text-xs text-gray-500 mt-2">No pueden volver solos a este ciclo. Desde su ficha puedes reactivarlos aquí o pasarlos a otro ciclo.</p>
+            <ul className="divide-y divide-gray-100 mt-1">
+              {retirados.map((e: any) => (
+                <li key={e.id} className="py-3 flex items-center justify-between gap-3">
+                  <span className="block font-medium truncate min-w-0">{e.profiles?.first_name} {e.profiles?.last_name}</span>
+                  <Link className="text-sm text-brand-700 underline py-2 shrink-0" href={`/admin/participantes/${e.profiles?.id}`}>Ver ficha</Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       {isAdmin && (

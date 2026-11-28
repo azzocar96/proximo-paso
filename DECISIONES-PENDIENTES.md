@@ -23,6 +23,11 @@
 
 - UI 100% en español; correo = nombre de usuario; verificación de correo obligatoria.
 - Un participante tiene **una** inscripción activa a la vez (puede re-inscribirse en otro ciclo si se retira o termina).
+- **Tanda C (decisiones de Jesús, 27-nov-2026; migración 042):**
+  - Quien se retira **no vuelve solo al mismo ciclo**: lo decide quien administra, que puede reactivarlo desde la ficha del participante (`reactivate_enrollment`).
+  - Pasar a alguien que faltó **al ciclo siguiente** lo decide quien administra, desde la ficha (`move_enrollment`): conserva el test y el Dream Team y, si se marca, los pasos ya hechos (copiados como "importados" con el nombre del ciclo de origen).
+  - El **servidor de un paso** puede corregir la asistencia a mano (marcar y quitar, con motivo) en las clases de su paso, desde `/servicio/[id]`. Nadie se marca a sí mismo, salvo el Servidor del ciclo.
+  - Un **Servidor** (rol coordinator) ve solo a las personas inscritas en sus ciclos y a los demás Servidores de esos ciclos; ya no todos los perfiles.
 - El test y el Dream Team se desbloquean al completar el Paso 3, y ambos son prerrequisito del Paso 4 (según spec).
 - Radio por defecto 100 m (configurable por ciclo y por sesión); precisión GPS mínima aceptada 100 m (configurable por sesión).
 - El QR se muestra en la pantalla del coordinador y vence por tiempo (5–90 min); regenerarlo revoca el anterior.
