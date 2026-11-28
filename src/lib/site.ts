@@ -7,7 +7,7 @@
  * dominio propio se cambia NEXT_PUBLIC_SITE_URL en Netlify (y se vuelve a
  * desplegar) y el ajuste `site_url` en la base; el código no se toca.
  */
-const RESERVA = 'https://proximo-paso.netlify.app';
+const RESERVA = 'https://proximopasofl.com';
 
 export function siteUrl(): string {
   const v = (process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '');
