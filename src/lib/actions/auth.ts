@@ -83,7 +83,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const allowMinors = policy?.allow_minors === true;
   if (age < minAge) {
     if (!allowMinors) {
-      return { error: `Para registrarte por tu cuenta necesitas tener al menos ${minAge} años. Escríbenos desde la página de contacto y te inscribimos junto a tu representante.` };
+      return { error: `Para registrarte por tu cuenta necesitas tener al menos ${minAge} años. Escríbenos (el teléfono y el correo están en Ayuda) y te inscribimos junto a tu representante.` };
     }
     // Los cuatro datos, uno por uno, para poder decir exactamente cuál falta.
     if (!d.guardian_first_name) return { error: 'Falta el nombre de tu representante.' };

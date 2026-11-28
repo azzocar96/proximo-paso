@@ -62,8 +62,8 @@ export default async function AutorizacionPendientePage() {
       )}
 
       <p className="text-xs text-gray-500">
-        Mientras tanto no puedes inscribirte a un ciclo ni marcar asistencia. Si vas a una clase, avísale a
-        quien la atiende: puede registrarte la asistencia a mano y no pierdes nada.
+        Mientras tanto no puedes inscribirte al curso ni marcar asistencia. En cuanto tu representante
+        autorice tu cuenta, esta pantalla se abre sola y te inscribes desde Inicio.
       </p>
 
       {!revocado && <Comprobar />}

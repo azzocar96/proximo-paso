@@ -19,13 +19,8 @@ export function CycleForm({ cycle, tz = DEFAULT_CHURCH_TZ }: { cycle?: any; tz?:
     <form action={formAction} className="card space-y-4">
       {state?.error && <Alert kind="error">{state.error}</Alert>}
       {state?.success && <Alert kind="success">{state.success}</Alert>}
-      <div className="grid md:grid-cols-2 gap-4">
-        <div><label className="label">Nombre *</label><input className="input" name="name" defaultValue={cycle?.name ?? ''} required /></div>
-        <div><label className="label">Estado</label>
-          <select className="input" name="status" defaultValue={cycle?.status ?? 'draft'}>
-            {Object.entries(CYCLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select></div>
-      </div>
+      <div><label className="label">Nombre *</label><input className="input" name="name" defaultValue={cycle?.name ?? ''} required /></div>
+      {cycle && <p className="text-xs text-gray-600 -mt-2">Estado: <strong>{CYCLE_LABEL[cycle.status as keyof typeof CYCLE_LABEL] ?? cycle.status}</strong>. Para abrir o cerrar inscripciones usa los botones de arriba.</p>}
       <div><label className="label">Descripción</label><textarea className="input" name="description" defaultValue={cycle?.description ?? ''} /></div>
       <div className="grid md:grid-cols-2 gap-4">
         <div><label className="label">Inicio de inscripciones</label><input className="input" type="datetime-local" name="registration_start" defaultValue={dt(cycle?.registration_start)} /></div>

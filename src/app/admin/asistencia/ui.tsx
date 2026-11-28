@@ -6,6 +6,11 @@ import { manualAttendance, removeAttendance, approveAttendanceRequest, rejectAtt
 import { Alert } from '@/components/ui/Alert';
 import { fmtDate } from '@/lib/utils';
 
+/** Sin internet una acción lanza en vez de devolver error: aquí se convierte en un mensaje. */
+async function conRed(f: () => Promise<{ error?: string; success?: string } | null | undefined>) {
+  try { return (await f()) ?? null; } catch { return { error: "No hay conexión: no se guardó. Intenta de nuevo cuando vuelva el internet." }; }
+}
+
 export function AttendancePanel({ sessions, selectedId, todayId, records, enrolled, pendingRequests }: {
   sessions: any[]; selectedId: string | null; todayId?: string | null; records: any[]; enrolled: any[]; pendingRequests?: any[];
 }) {
@@ -31,7 +36,14 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
       const fallidos: string[] = [];
       let ok = 0;
       for (const id of ids) {
-        const r = await manualAttendance(selectedId!, id, reason.trim(), method);
+        let r: { error?: string } | null | undefined;
+        try {
+          r = await manualAttendance(selectedId!, id, reason.trim(), method);
+        } catch {
+          // Sin internet la acción lanza en vez de devolver error: antes se
+          // perdía en silencio y la persona quedaba como "registrada".
+          r = { error: 'sin conexión, no se guardó' };
+        }
         if (r?.error) {
           const p = absent.find((e) => e.user_id === id)?.profiles;
           fallos.push(`${p?.first_name ?? ''} ${p?.last_name ?? ''}: ${r.error}`.trim());
@@ -66,13 +78,13 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
                 {r.request_note && <p className="text-gray-600 italic">"{r.request_note}"</p>}
                 <div className="flex gap-3">
                   <button className="btn-primary !py-1 !px-3 text-xs" disabled={pending}
-                    onClick={() => start(async () => { setMsg(await approveAttendanceRequest(r.id)); router.refresh(); })}>
+                    onClick={() => start(async () => { setMsg(await conRed(() => approveAttendanceRequest(r.id))); router.refresh(); })}>
                     Aprobar
                   </button>
                   <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
                     const motivo = await pedirMotivo('¿Por qué rechazas esta solicitud?', { boton: 'Rechazar', peligro: true });
                     if (!motivo) return;
-                    start(async () => { setMsg(await rejectAttendanceRequest(r.id, motivo)); router.refresh(); });
+                    start(async () => { setMsg(await conRed(() => rejectAttendanceRequest(r.id, motivo))); router.refresh(); });
                   }}>
                     Rechazar
                   </button>
@@ -110,7 +122,7 @@ export function AttendancePanel({ sessions, selectedId, todayId, records, enroll
                   <button className="text-red-600 underline text-xs" disabled={pending} onClick={async () => {
                     const motivo = await pedirMotivo('¿Por qué eliminas esta asistencia?', { boton: 'Eliminar', peligro: true });
                     if (!motivo) return;
-                    start(async () => { setMsg(await removeAttendance(selectedId!, r.user_id, motivo)); router.refresh(); });
+                    start(async () => { setMsg(await conRed(() => removeAttendance(selectedId!, r.user_id, motivo))); router.refresh(); });
                   }}>Eliminar</button>
                 </div>
                 <p className="text-xs text-gray-500">

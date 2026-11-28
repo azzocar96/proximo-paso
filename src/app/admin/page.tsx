@@ -49,21 +49,43 @@ export default async function AdminDashboard() {
   // Guía de primer uso: se muestra solo a quien administra y solo mientras falte algo.
   let pasos: { titulo: string; detalle: string; href: string; hecho: boolean }[] = [];
   if (esAdmin) {
-    const [ajustes, { count: atienden }, { count: preguntasReales }] = await Promise.all([
-      getSettings(['class_location', 'certificate_signatures', 'assessment_mode', 'assessment_external_url']),
+    const [ajustes, { count: atienden }, { data: filaLugar }, { data: borradores }] = await Promise.all([
+      getSettings(['class_location', 'certificate_signatures', 'assessment_mode', 'assessment_external_url', 'assessment_active_id']),
       cycleIds.length ? supabase.from('cycle_coordinators').select('id', { count: 'exact', head: true }).in('cycle_id', cycleIds) : Promise.resolve({ count: 0 } as any),
-      supabase.from('assessments').select('id', { count: 'exact', head: true }).eq('is_active', true).eq('is_demo', false).is('deleted_at', null),
+      supabase.from('app_settings').select('updated_by').eq('key', 'class_location').maybeSingle(),
+      supabase.from('course_cycles').select('id,name').eq('status', 'draft').is('deleted_at', null).order('created_at', { ascending: false }).limit(1),
     ]);
     const loc = ajustes.class_location as { latitude?: number } | undefined;
+    // El lugar viene precargado de fábrica: solo cuenta como hecho cuando una
+    // persona lo revisó y lo guardó (updated_by), idealmente parada en el salón.
+    const lugarRevisado = typeof loc?.latitude === 'number' && !!filaLugar?.updated_by;
     const firmas = Array.isArray(ajustes.certificate_signatures) ? ajustes.certificate_signatures.length : 0;
-    const testListo = (ajustes.assessment_mode === 'external_url' && !!ajustes.assessment_external_url) || (preguntasReales ?? 0) > 0;
+    // El test cuenta como listo solo si el que está EN EL CURSO es real, activo y tiene preguntas.
+    let testListo = ajustes.assessment_mode === 'external_url' && !!ajustes.assessment_external_url;
+    const idTest = typeof ajustes.assessment_active_id === 'string' ? ajustes.assessment_active_id : '';
+    if (!testListo && idTest) {
+      const { data: t } = await supabase.from('assessments').select('id,is_demo,is_active').eq('id', idTest).is('deleted_at', null).maybeSingle();
+      if (t && t.is_active && !t.is_demo) {
+        const { data: secs } = await supabase.from('assessment_sections').select('id').eq('assessment_id', idTest);
+        const sIds = (secs ?? []).map((s) => s.id);
+        const { count } = sIds.length
+          ? await supabase.from('assessment_questions').select('id', { count: 'exact', head: true }).in('section_id', sIds)
+          : { count: 0 };
+        testListo = (count ?? 0) > 0;
+      }
+    }
     const primerCiclo = cycleIds[0];
+    const borrador = (borradores ?? [])[0] as { id: string; name: string } | undefined;
     pasos = [
-      { titulo: 'Decirle a la app dónde son las clases', detalle: 'Una sola vez, parado en el salón.', href: '/admin/configuracion#lugar', hecho: typeof loc?.latitude === 'number' },
-      { titulo: 'Crear el ciclo del mes', detalle: 'Las cuatro fechas y la hora.', href: '/admin/ciclos/nuevo', hecho: cycleIds.length > 0 },
+      { titulo: 'Decirle a la app dónde son las clases', detalle: 'Revisa el lugar y guárdalo, mejor parado en el salón.', href: '/admin/configuracion#lugar', hecho: lugarRevisado },
+      cycleIds.length === 0 && borrador
+        // Un ciclo guardado sin abrir no se veía aquí y el Panel volvía a mandar a
+        // "Nuevo ciclo": así se creaban ciclos repetidos.
+        ? { titulo: `Abrir las inscripciones de "${borrador.name}"`, detalle: 'El ciclo ya está creado; falta abrirlo para que la gente se inscriba.', href: `/admin/ciclos/${borrador.id}`, hecho: false }
+        : { titulo: 'Crear el ciclo del mes', detalle: 'Las cuatro fechas y la hora.', href: '/admin/ciclos/nuevo', hecho: cycleIds.length > 0 },
       { titulo: 'Elegir quién atiende las clases', detalle: 'Quien abrirá el QR en el salón.', href: primerCiclo ? `/admin/ciclos/${primerCiclo}` : '/admin/ciclos', hecho: (atienden ?? 0) > 0 },
       { titulo: 'Poner las firmas del certificado', detalle: 'Sin firmas, el certificado sale sin firmar.', href: '/admin/configuracion', hecho: firmas > 0 },
-      { titulo: 'Cargar el test real', detalle: 'Hoy está el de muestra.', href: '/admin/evaluaciones', hecho: testListo },
+      { titulo: 'Cargar el test real', detalle: 'Créalo con sus preguntas y toca "Usar en el curso".', href: '/admin/evaluaciones', hecho: testListo },
     ];
     if (pasos.every((p) => p.hecho)) pasos = [];
   }

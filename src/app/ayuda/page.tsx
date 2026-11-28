@@ -163,11 +163,6 @@ export default async function AyudaPage() {
               defecto y todo pasa por funciones que comprueban quién eres antes de devolver una sola fila.
               Esconder un botón no es impedir nada, así que no lo usamos como defensa.
             </p>
-            <p>
-              Esta plataforma se va a mudar al dominio y a las herramientas propias de la organización.
-              Lo que todavía depende de algo que no está conectado te lo decimos en el momento, en vez de
-              fallar en silencio.
-            </p>
           </div>
         </section>
 

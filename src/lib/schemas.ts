@@ -63,7 +63,9 @@ export const cycleSchema = z.object({
   registration_start: z.string().optional().or(z.literal('')),
   registration_end: z.string().optional().or(z.literal('')),
   capacity: z.coerce.number().int().positive().optional().or(z.literal('')),
-  status: z.enum(['draft','registration_open','active','completed','cancelled','archived']),
+  // El estado ya no se elige en este formulario: se cambia con los botones del
+  // ciclo (abrir, cerrar, terminar), que sí respetan las reglas.
+  status: z.enum(['draft','registration_open','active','completed','cancelled','archived']).optional(),
   location_name: z.string().trim().max(160).optional().or(z.literal('')),
   full_address: z.string().trim().max(240).optional().or(z.literal('')),
   latitude: z.coerce.number().min(-90).max(90).optional().or(z.literal('')),

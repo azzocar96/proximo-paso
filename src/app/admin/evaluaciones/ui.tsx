@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { createAssessment, toggleAssessment, addSection, addQuestion, saveSetting, saveTestMode, updateQuestion, deleteQuestion, renameSection, deleteSection, deleteAssessment } from '@/lib/actions/admin';
+import { createAssessment, toggleAssessment, addSection, addQuestion, saveSetting, saveTestMode, updateQuestion, deleteQuestion, renameSection, deleteSection, deleteAssessment, useAssessmentInCourse } from '@/lib/actions/admin';
 import { pedirMotivo } from '@/lib/pedir-motivo';
 
 const TIPO: Record<string, string> = {
@@ -49,12 +49,14 @@ export function AssessmentAdmin({ assessments, mode, externalUrl, activeId }: {
             <summary className="cursor-pointer flex justify-between items-center">
               <span className="font-semibold">{a.title} {a.is_demo && <span className="badge bg-amber-100 text-amber-800">De muestra</span>} {activeId === a.id && <span className="badge bg-green-100 text-green-800">Es el que se usa en el curso</span>}</span>
               <span className="flex gap-2">
-                <button className="text-sm underline" disabled={pending} onClick={(e) => { e.preventDefault(); run(() => toggleAssessment(a.id, !a.is_active)); }}>
-                  {a.is_active ? 'Desactivar' : 'Activar'}
-                </button>
+                {activeId !== a.id && a.is_active && (
+                  <button className="text-sm underline" disabled={pending} onClick={(e) => { e.preventDefault(); run(() => toggleAssessment(a.id, false)); }}>
+                    Desactivar
+                  </button>
+                )}
                 {activeId !== a.id && (
                   <button className="text-sm underline text-brand-700" disabled={pending}
-                    onClick={(e) => { e.preventDefault(); if (confirm(`¿Usar "${a.title}" como el test del curso? Quien llegue al test verá este.`)) run(() => saveSetting('assessment_active_id', a.id)); }}>Usar en el curso</button>
+                    onClick={(e) => { e.preventDefault(); if (confirm(`¿Usar "${a.title}" como el test del curso? Quien llegue al test verá este.`)) run(() => useAssessmentInCourse(a.id)); }}>Usar en el curso</button>
                 )}
                 {activeId !== a.id && (
                   <button className="text-sm underline text-red-600" disabled={pending}

@@ -17,7 +17,9 @@ const PIDE_AYUDA = 'Si no lo logras, avísale a quien atiende la clase: te puede
 function siguientePaso(r: Result): string | null {
   switch (r.code) {
     case 'prerequisite_pending':
-      return 'Las clases van en orden. Pídele a quien atiende la clase que confirme tu paso anterior (lo puede registrar a mano) y vuelve a escanear.';
+      return r.step === 4
+        ? 'Para el Paso 4 necesitas tener el test y el formulario Dream Team listos (se hacen después del Paso 3). Complétalos aquí mismo y vuelve a escanear.'
+        : 'Las clases van en orden y te falta la anterior. Si sí fuiste, pídele a quien atiende la clase que la registre a mano y vuelve a escanear. En "Ver mi avance" ves qué te falta.';
     case 'low_accuracy':
       return (r.accuracy ?? 0) > 500
         ? 'Tu teléfono está dando una ubicación aproximada. Activa la "Ubicación exacta" (iPhone: Ajustes › Privacidad › Localización › tu navegador › Ubicación exacta; Android: mantén pulsado el ícono de ubicación › Usar ubicación precisa) e intenta de nuevo. ' + PIDE_AYUDA
@@ -31,7 +33,7 @@ function siguientePaso(r: Result): string | null {
     case 'expired_token':
       return 'Escanea el código que está en pantalla ahora mismo (cuando se renueva, el anterior deja de servir).';
     case 'not_enrolled':
-      return 'Es un toque: te inscribimos al curso y marcamos tu asistencia de hoy.';
+      return 'Si hoy es el Paso 1, es un toque: te inscribimos al curso y marcamos tu asistencia. Si el curso ya empezó, no se puede entrar a mitad de camino y te avisamos cuando abra el próximo.';
     case 'session_closed':
       return 'Si llegaste a la clase, avísale a quien la atiende para que te registre a mano.';
     case 'error':
@@ -133,11 +135,17 @@ export function CheckIn({ token }: { token: string }) {
           {bien && <Link href="/progreso" className="btn-primary w-full">Ver mi avance</Link>}
           {!bien && reintentar && <button className="btn-primary w-full" onClick={go}>Intentar de nuevo</button>}
           {!bien && result.code === 'expired_token' && <Link href="/escanear" className="btn-primary w-full">Escanear de nuevo</Link>}
-          {!bien && result.code === 'prerequisite_pending' && <Link href="/progreso" className="btn-primary w-full">Ver mi avance</Link>}
+          {!bien && result.code === 'prerequisite_pending' && result.step === 4 && (
+            <>
+              <Link href="/test" className="btn-primary w-full">Hacer el test</Link>
+              <Link href="/dream-team" className="btn-secondary w-full">Llenar el Dream Team</Link>
+            </>
+          )}
+          {!bien && result.code === 'prerequisite_pending' && <Link href="/progreso" className={result.step === 4 ? 'btn-secondary w-full' : 'btn-primary w-full'}>Ver mi avance</Link>}
+          {!bien && result.code === 'prerequisite_pending' && <button className="btn-secondary w-full" onClick={go}>Volver a intentar</button>}
           {!bien && result.code === 'not_enrolled' && (
             <button className="btn-primary w-full" disabled={inscribiendo} onClick={inscribirYMarcar}>{inscribiendo ? 'Inscribiéndote…' : 'Inscribirme y marcar mi asistencia'}</button>
           )}
-          {!bien && result.code === 'enroll_failed' && <Link href="/inicio" className="btn-primary w-full">Ir al inicio</Link>}
           <Link href="/inicio" className="btn-secondary w-full">Volver al inicio</Link>
         </div>
       </div>

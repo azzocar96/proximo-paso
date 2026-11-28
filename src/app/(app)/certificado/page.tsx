@@ -37,7 +37,7 @@ export default async function CertificadoPage() {
         {['eligible', 'pending_approval'].includes(cert.status) && (
           <>
             <p className="text-sm text-amber-700">Ya cumpliste todo. La iglesia está revisando tu certificado; cuando lo apruebe lo podrás descargar aquí. No tienes que hacer nada más.</p>
-            <Link href="/ministerios" className="btn-secondary w-full">Mientras tanto, conoce los ministerios</Link>
+            <Link href="/progreso" className="btn-secondary w-full">Ver mi avance</Link>
           </>
         )}
         {cert.status === 'revoked' && <p className="text-sm text-red-700">Este certificado fue revocado. Contacta a la iglesia si crees que es un error.</p>}

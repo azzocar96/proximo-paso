@@ -117,8 +117,8 @@ export function RegistroForm({ minAge, allowMinors, next = '' }: { minAge: numbe
       {tooYoungToRegister && (
         <Alert kind="error">
           Para registrarte por tu cuenta necesitas tener al menos {minAge} años. Si quieres ser parte del curso,
-          escríbenos desde la página de contacto o pide a tu representante que hable con el equipo pastoral: te
-          inscribimos igual, solo que de la mano de un adulto.
+          pide a tu representante que hable con el equipo pastoral o escríbenos (los datos están en{' '}
+          <a href="/ayuda" className="underline">Ayuda</a>): te inscribimos igual, solo que de la mano de un adulto.
         </Alert>
       )}
 

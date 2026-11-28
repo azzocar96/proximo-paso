@@ -10,12 +10,19 @@ import { vigilar } from '@/lib/supabase/vigilar';
 
 type Att = { id: string; recorded_at: string; method: string; profiles: { first_name: string; last_name: string } | null };
 
-export function QrScreen({ session, initialToken, siteUrl }: {
+export function QrScreen({ session, initialToken, siteUrl, ttlInicial = 30, fechaAviso = null, volverA = null }: {
   session: any; initialToken: { token: string; expires_at: string } | null; siteUrl: string;
+  /** Minutos del ajuste "Cuánto dura el QR" (antes la pantalla siempre mandaba 30). */
+  ttlInicial?: number;
+  /** Si la clase NO es hoy, el aviso para mostrar antes del botón (el QR solo abre ese día). */
+  fechaAviso?: string | null;
+  /** A dónde vuelve el enlace de arriba; null = sin enlace (la página ya trae el suyo). */
+  volverA?: { href: string; texto: string } | null;
 }) {
   const [token, setToken] = useState(initialToken);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
-  const [ttl, setTtl] = useState(30);  // Fase 3g: el QR pasó de 15 a 30 minutos
+  const [ttl, setTtl] = useState(ttlInicial);
+  const [sinRed, setSinRed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -59,20 +66,33 @@ export function QrScreen({ session, initialToken, siteUrl }: {
     // sin nombrar la relación, PostgREST responde PGRST201 y la lista salía
     // siempre vacía ("0 asistentes") aunque la gente estuviera marcando.
     // Solo las válidas: una solicitud pendiente no es una asistencia.
-    const { data } = await vigilar('app/admin/sesiones/[id]/qr/ui/attendance_records', supabase.from('attendance_records')
-      .select('id,recorded_at,method, profiles!attendance_records_user_id_fkey(first_name,last_name)')
-      .eq('session_id', session.id).eq('result', 'valid').order('recorded_at', { ascending: false }));
-    setAttendance((data as any) ?? []);
+    // Si el internet parpadea, la consulta vuelve con error y data = null. Antes
+    // eso se leía como "no hay código" y la pantalla borraba un QR vigente y
+    // decía que otro lo había cerrado. Ahora un error deja todo como estaba.
+    let r1;
+    try {
+      r1 = await vigilar('app/admin/sesiones/[id]/qr/ui/attendance_records', supabase.from('attendance_records')
+        .select('id,recorded_at,method, profiles!attendance_records_user_id_fkey(first_name,last_name)')
+        .eq('session_id', session.id).eq('result', 'valid').order('recorded_at', { ascending: false }));
+    } catch { setSinRed(true); return; }
+    if (r1.error) { setSinRed(true); return; }
+    setAttendance((r1.data as any) ?? []);
     if (generatingRef.current) return; // no pisar el código que se está generando
 
     // Fase 3g: ahora dos personas pueden abrir la asistencia de la misma clase
     // (un servidor del ciclo y un servidor del paso), y abrir revoca el código
     // anterior. Sin esto, uno seguiría proyectando un código muerto con su
     // cuenta atrás en verde mientras la gente escanea sin que pase nada.
-    const { data: live } = await vigilar('app/admin/sesiones/[id]/qr/ui/attendance_tokens', supabase.from('attendance_tokens')
-      .select('token,expires_at').eq('session_id', session.id).eq('revoked', false)
-      .gt('expires_at', new Date().toISOString())
-      .order('created_at', { ascending: false }).limit(1).maybeSingle());
+    let r2;
+    try {
+      r2 = await vigilar('app/admin/sesiones/[id]/qr/ui/attendance_tokens', supabase.from('attendance_tokens')
+        .select('token,expires_at').eq('session_id', session.id).eq('revoked', false)
+        .gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false }).limit(1).maybeSingle());
+    } catch { setSinRed(true); return; }
+    if (r2.error) { setSinRed(true); return; }
+    setSinRed(false);
+    const live = r2.data;
     setToken((prev) => {
       const vivo = (live as any) ?? null;
       if (prev?.token === vivo?.token) return prev;
@@ -110,24 +130,31 @@ export function QrScreen({ session, initialToken, siteUrl }: {
       const r = await openAttendance(session.id, ttl);
       if (r.error) setError(r.error);
       else setToken({ token: r.token!, expires_at: r.expires_at! });
+    } catch {
+      setError('No hay conexión: el código no se generó. Revisa el internet e intenta de nuevo.');
     } finally {
       generatingRef.current = false; setGenerating(false);
     }
   }
   async function close() {
+    if (!confirm('¿Cerrar la asistencia ahora? Quien no haya escaneado ya no podrá hacerlo. (Si no lo cierras, el código vence solo.)')) return;
     setError(null); setStale(null);
-    const r = await closeAttendance(session.id);
-    if (r?.error) setError(r.error);
-    else setToken(null);
+    try {
+      const r = await closeAttendance(session.id);
+      if (r?.error) setError(r.error);
+      else setToken(null);
+    } catch {
+      setError('No hay conexión: la asistencia NO se cerró. Intenta de nuevo cuando vuelva el internet.');
+    }
   }
 
   return (
     <div ref={wrapRef} className={full ? 'fixed inset-0 z-50 bg-white overflow-auto p-6' : 'space-y-5'}>
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          {!full && (
-            <Link href={`/admin/ciclos/${session.cycle_id}`} className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-1">
-              <ArrowLeft className="w-4 h-4" aria-hidden /> Volver al ciclo
+          {!full && volverA && (
+            <Link href={volverA.href} className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-800 mb-1">
+              <ArrowLeft className="w-4 h-4" aria-hidden /> {volverA.texto}
             </Link>
           )}
           <h1 className="text-2xl font-extrabold">{session.course_cycles?.name} · Paso {session.step_number}</h1>
@@ -136,6 +163,7 @@ export function QrScreen({ session, initialToken, siteUrl }: {
         <button className="btn-secondary !py-2" onClick={() => setFull(!full)}>{full ? 'Salir de pantalla completa' : <><Maximize className="w-4 h-4" aria-hidden /> Pantalla completa</>}</button>
       </div>
       {error && <Alert kind="error">{error}</Alert>}
+      {sinRed && <Alert kind="info">Sin conexión, reintentando… El código sigue sirviendo mientras no venza.</Alert>}
       {stale && <Alert kind="info">{stale}</Alert>}
 
       <div className={`grid ${full ? 'md:grid-cols-2 gap-8 items-start mt-6' : 'md:grid-cols-2 gap-5'}`}>
@@ -156,6 +184,7 @@ export function QrScreen({ session, initialToken, siteUrl }: {
             <>
               <QrCode className="w-14 h-14 text-gray-300 mx-auto" aria-hidden />
               <p className="font-semibold">{token && remaining === 0 ? 'El QR venció. Si todavía falta gente, abre uno nuevo.' : 'La asistencia está cerrada.'}</p>
+              {fechaAviso && <Alert kind="info">{fechaAviso}</Alert>}
               <div className="flex items-center gap-2 justify-center">
                 <label className="text-sm">Duración:</label>
                 <select className="input !w-auto !py-2" value={ttl} onChange={(e) => setTtl(Number(e.target.value))}>

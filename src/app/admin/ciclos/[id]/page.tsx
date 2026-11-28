@@ -94,14 +94,14 @@ export default async function CicloDetailPage({ params, searchParams }: { params
                   </Link>
                   <Link href={`/admin/asistencia?sesion=${s.id}`} className="btn-secondary !py-2 text-center">Asistencia</Link>
                 </div>
-                <details>
+                {isAdmin && <details>
                   <summary className="cursor-pointer text-sm text-brand-700 underline py-1">Cambiar fecha u hora</summary>
                   <div className="pt-3">
                     <SessionForm session={s} isAdmin={isAdmin} />
                     {/* key con la fecha: remonta el form tras reprogramar para no mostrar la fecha vieja */}
                     {isAdmin && <RescheduleForm key={`${s.id}-${s.session_date ?? 'sin-fecha'}`} session={s} />}
                   </div>
-                </details>
+                </details>}
               </div>
             );
           })}

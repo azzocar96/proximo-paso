@@ -44,7 +44,7 @@ export async function saveCycle(cycleId: string | null, _prev: FormState, formDa
     const row = {
       name: d.name, description: d.description || null,
       registration_start: regStart, registration_end: regEnd,
-      capacity: d.capacity === '' ? null : d.capacity, status: d.status,
+      capacity: d.capacity === '' ? null : d.capacity,
       location_name: d.location_name || null, full_address: d.full_address || null,
       latitude: d.latitude === '' ? null : d.latitude, longitude: d.longitude === '' ? null : d.longitude,
       allowed_radius_meters: d.allowed_radius_meters,
@@ -56,7 +56,7 @@ export async function saveCycle(cycleId: string | null, _prev: FormState, formDa
       await supabase.rpc('fn_audit', { p_action: 'update_cycle', p_entity: 'course_cycles', p_id: cycleId, p_reason: null, p_details: null });
     } else {
       const { data: { user } } = await supabase.auth.getUser();
-      const { data, error } = await supabase.from('course_cycles').insert({ ...row, created_by: user!.id }).select('id').single();
+      const { data, error } = await supabase.from('course_cycles').insert({ ...row, status: d.status ?? 'draft', created_by: user!.id }).select('id').single();
       if (error) return { error: 'No pudimos crear el ciclo.' };
       // Las 4 sesiones, con el nombre real de cada paso ("Paso 1 · Sígueme"),
       // tomado de app_settings.step_names; si falta alguno, queda "Paso N".
@@ -97,7 +97,9 @@ export async function deleteCycle(cycleId: string, reason: string): Promise<Form
 
 export async function saveSession(sessionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   try {
-    const { supabase } = await requireStaffAction();
+    // Solo quien administra (040): un Servidor movía clases sin motivo ni registro.
+    const { supabase } = await requireAdminAction();
+    const { data: antes } = await supabase.from('course_sessions').select('session_date,start_time').eq('id', sessionId).maybeSingle();
     const parsed = sessionSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return { error: parsed.error.errors[0].message };
     const d = parsed.data;
@@ -111,6 +113,11 @@ export async function saveSession(sessionId: string, _prev: FormState, formData:
     }).eq('id', sessionId).select('id');
     if (error) return { error: 'No pudimos guardar la clase.' };
     if (!filas?.length) return { error: 'No tienes permiso para cambiar esta clase.' };
+    const nuevaFecha = d.session_date || null, nuevaHora = d.start_time || null;
+    if (antes && (antes.session_date !== nuevaFecha || (antes.start_time ?? '').slice(0, 5) !== (nuevaHora ?? '').slice(0, 5))) {
+      await supabase.rpc('fn_audit', { p_action: 'update_session_date', p_entity: 'course_sessions', p_id: sessionId, p_reason: null,
+        p_details: { antes: { fecha: antes.session_date, hora: antes.start_time }, despues: { fecha: nuevaFecha, hora: nuevaHora } } });
+    }
     revalidatePath('/admin/ciclos'); revalidatePath('/admin');
     return { success: 'Clase guardada.' };
   } catch (e) { return { error: (e as Error).message }; }
@@ -482,14 +489,37 @@ export async function setContactStatus(id: string, status: string): Promise<Form
 // ---------- configuración ----------
 export async function saveSetting(key: string, value: unknown): Promise<FormState> {
   try {
-    const { supabase } = await requireAdminAction();
+    const { supabase, user } = await requireAdminAction();
     // La forma se valida aquí: un valor mal armado podía romper la portada.
     const v = validarAjuste(key, value);
     if (!v.ok) return { error: v.error };
-    const { data: filas, error } = await supabase.from('app_settings').update({ value: JSON.parse(JSON.stringify(v.value)), updated_at: new Date().toISOString() }).eq('key', key).select('key');
+    // updated_by dice que una PERSONA lo revisó: el Panel lo usa para no dar
+    // por hecho un ajuste que solo trae su valor de fábrica.
+    const { data: filas, error } = await supabase.from('app_settings').update({ value: JSON.parse(JSON.stringify(v.value)), updated_at: new Date().toISOString(), updated_by: user.id }).eq('key', key).select('key');
     if (error) return { error: 'No pudimos guardar este ajuste. Intenta de nuevo.' };
     if (!filas?.length) return { error: 'No tienes permiso para cambiar este ajuste.' };
     await supabase.rpc('fn_audit', { p_action: 'update_setting', p_entity: 'app_settings', p_id: null, p_reason: null, p_details: { key } });
+
+    // Cada ciclo guarda su propia copia del lugar al crearse, y la asistencia usa
+    // esa copia. Si el lugar se corrige después, los ciclos en curso tienen que
+    // enterarse, o la gente en el salón recibe "estás fuera del área".
+    if (key === 'class_location') {
+      const l = v.value as { name?: string; address?: string; latitude: number; longitude: number; radius_m?: number };
+      const { data: ciclos, error: cErr } = await supabase.from('course_cycles')
+        .update({ latitude: l.latitude, longitude: l.longitude, allowed_radius_meters: l.radius_m ?? 150,
+                  location_name: l.name || null, ...(l.address ? { full_address: l.address } : {}) })
+        .in('status', ['draft', 'registration_open', 'active']).is('deleted_at', null).select('id');
+      if (cErr) return { error: 'El lugar se guardó, pero no pudimos aplicarlo a los ciclos en curso. Intenta guardarlo otra vez.' };
+      const ids = (ciclos ?? []).map((c) => c.id);
+      if (ids.length) {
+        // Una clase con ubicación propia también se corrige; las que no tienen usan la del ciclo.
+        await supabase.from('course_sessions').update({ latitude: l.latitude, longitude: l.longitude })
+          .in('cycle_id', ids).not('latitude', 'is', null);
+        revalidatePath('/admin/ciclos'); revalidatePath('/admin');
+        return { success: `Lugar guardado y aplicado a ${ids.length === 1 ? 'el ciclo en curso' : `los ${ids.length} ciclos en curso`}.` };
+      }
+      revalidatePath('/admin');
+    }
     revalidatePath('/admin/configuracion');
     // La portada, la ayuda y la privacidad leen estos ajustes desde una caché de
     // 60 s: al guardar, se vacía para que el cambio se vea al instante.
@@ -511,6 +541,10 @@ export async function createAssessment(title: string, description: string): Prom
 export async function toggleAssessment(id: string, active: boolean): Promise<FormState> {
   try {
     const { supabase } = await requireAdminAction();
+    if (!active) {
+      const activo = (await getSettings(['assessment_active_id'])).assessment_active_id;
+      if (activo === id) return { error: 'Este es el test del curso: si lo desactivas, nadie podría hacerlo antes del Paso 4. Primero elige otro con "Usar en el curso".' };
+    }
     const { error } = await supabase.from('assessments').update({ is_active: active }).eq('id', id);
     if (error) return { error: 'No pudimos actualizar.' };
     revalidatePath('/admin/evaluaciones');
@@ -634,6 +668,28 @@ export async function deleteAssessment(id: string): Promise<FormState> {
     if (error || !data?.length) return { error: 'No pudimos borrar el test.' };
     revalidatePath('/admin/evaluaciones');
     return { success: 'Test borrado.' };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+/**
+ * "Usar en el curso": antes eran dos interruptores (Activar y Usar en el curso)
+ * y bastaba olvidar uno para que todos vieran "La iglesia aún no configuró el
+ * test". Ahora es un solo paso: exige preguntas, lo activa y lo deja en el curso.
+ */
+export async function useAssessmentInCourse(id: string): Promise<FormState> {
+  try {
+    const { supabase } = await requireAdminAction();
+    const { data: secciones } = await supabase.from('assessment_sections').select('id').eq('assessment_id', id);
+    const ids = (secciones ?? []).map((s) => s.id);
+    const { count } = ids.length
+      ? await supabase.from('assessment_questions').select('id', { count: 'exact', head: true }).in('section_id', ids)
+      : { count: 0 };
+    if (!count) return { error: 'Este test todavía no tiene preguntas. Agrégale al menos una antes de usarlo en el curso.' };
+    const { data: act, error } = await supabase.from('assessments').update({ is_active: true }).eq('id', id).is('deleted_at', null).select('id');
+    if (error || !act?.length) return { error: 'No pudimos activar el test.' };
+    const r = await saveSetting('assessment_active_id', id);
+    if (r?.error) return r;
+    revalidatePath('/admin/evaluaciones'); revalidatePath('/admin'); revalidatePath('/test');
+    return { success: 'Listo: este es ahora el test del curso.' };
   } catch (e) { return { error: (e as Error).message }; }
 }
 /** Modo del test: no se guarda "enlace externo" sin enlace (dejaba a todos atascados antes del Paso 4). */

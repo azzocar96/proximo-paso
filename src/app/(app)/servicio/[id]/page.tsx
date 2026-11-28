@@ -5,6 +5,7 @@ import { ChevronLeft } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { QrScreen } from '@/app/admin/sesiones/[id]/qr/ui';
 import { vigilar } from '@/lib/supabase/vigilar';
+import { qrExtras } from '@/lib/qr-extras';
 
 export const metadata = { title: 'Código de asistencia' };
 
@@ -29,12 +30,13 @@ export default async function ServicioQrPage({ params }: { params: { id: string 
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false }).limit(1).maybeSingle());
 
+  const extras = await qrExtras(session.session_date);
   return (
     <div className="space-y-4">
       <Link href="/servicio" className="text-sm text-gray-500 inline-flex items-center gap-1">
         <ChevronLeft className="w-4 h-4" aria-hidden /> Volver a Mi servicio
       </Link>
-      <QrScreen session={session} initialToken={token ?? null} siteUrl={siteUrl()} />
+      <QrScreen session={session} initialToken={token ?? null} siteUrl={siteUrl()} {...extras} volverA={null} />
     </div>
   );
 }
