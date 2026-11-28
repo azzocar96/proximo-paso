@@ -37,7 +37,15 @@ export default async function InicioPage() {
   // buscarlo. Es el punto donde más gente se queda a medias: crea la cuenta y
   // cree que ya está inscrita.
   let ciclosAbiertos: { id: string; name: string; location_name: string | null; primera: string | null }[] = [];
+  // Decisión de Jesús (28-nov-2026): quien se retiró vuelve al curso solo si
+  // un administrador lo inscribe; no se le ofrece el botón de inscribirse.
+  let seRetiro = false;
   if (!enrollment) {
+    const { count } = await supabase.from('enrollments').select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).eq('status', 'withdrawn');
+    seRetiro = (count ?? 0) > 0;
+  }
+  if (!enrollment && !seRetiro) {
     const { data: abiertos, error } = await supabase.from('course_cycles')
       .select('id,name,location_name,registration_end,course_sessions(session_date,step_number)')
       .eq('status', 'registration_open').is('deleted_at', null).order('registration_start');
@@ -155,6 +163,14 @@ export default async function InicioPage() {
             <p className="text-sm text-gray-600">Ese día abre la app y toca <b>Asistir</b> para escanear el código del salón.</p>
           )}
           <Link href="/progreso" className="btn-secondary w-full">Ver mi avance</Link>
+        </section>
+      ) : seRetiro ? (
+        <section className="card space-y-3 py-6">
+          <h2 className="font-bold text-lg leading-snug">Te retiraste del curso</h2>
+          <p className="text-gray-600 text-sm">
+            Para volver, en el mismo ciclo o en el próximo, escríbele a quien administra el curso: ellos te inscriben.
+          </p>
+          <Link href="/mensajes" className="btn-primary w-full">Escribir a la iglesia</Link>
         </section>
       ) : (
         <section className="card space-y-4 py-6 border-brand-200/70">

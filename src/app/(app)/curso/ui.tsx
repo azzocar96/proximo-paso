@@ -27,7 +27,7 @@ export function WithdrawButton({ enrollmentId }: { enrollmentId: string }) {
   if (!confirm) return <button className="text-sm text-red-600 underline py-2" onClick={() => setConfirm(true)}>Retirarme del curso</button>;
   return (
     <div className="rounded-xl border border-red-200 bg-red-50 p-3 space-y-2 text-sm">
-      <p>Si te retiras, <b>no podrás volver a este ciclo por tu cuenta</b>: para eso tendrás que hablar con quien administra el curso. Cuando abra el próximo ciclo, podrás inscribirte en él.</p>
+      <p>Si te retiras, <b>no podrás volver al curso por tu cuenta</b>, ni en este ciclo ni en el próximo: para eso tendrás que hablar con quien administra el curso.</p>
       {error && <Alert kind="error">{error}</Alert>}
       <div className="grid grid-cols-2 gap-2">
         <button className="btn-secondary" disabled={pending} onClick={() => setConfirm(false)}>Seguir en el curso</button>

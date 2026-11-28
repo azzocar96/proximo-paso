@@ -22,7 +22,7 @@
 
 
 - UI 100% en español; correo = nombre de usuario; verificación de correo obligatoria.
-- Un participante tiene **una** inscripción activa a la vez (puede re-inscribirse en otro ciclo si se retira o termina).
+- Un participante tiene **una** inscripción activa a la vez (desde 043 lo exige la base). **Quien se retiró no se reinscribe solo en ningún ciclo** (decisión de Jesús, 28-nov-2026: «los administradores deciden»): un administrador lo reactiva o lo pasa de ciclo desde su ficha, e Inicio le dice que escriba a la iglesia.
 - **Tanda C (decisiones de Jesús, 27-nov-2026; migración 042):**
   - Quien se retira **no vuelve solo al mismo ciclo**: lo decide quien administra, que puede reactivarlo desde la ficha del participante (`reactivate_enrollment`).
   - Pasar a alguien que faltó **al ciclo siguiente** lo decide quien administra, desde la ficha (`move_enrollment`): conserva el test y el Dream Team y, si se marca, los pasos ya hechos (copiados como "importados" con el nombre del ciclo de origen).
