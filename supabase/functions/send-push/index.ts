@@ -3,13 +3,10 @@
 // `notifications`. Respeta las categorías que la persona silenció y envía a
 // todos sus teléfonos; borra las suscripciones que el teléfono ya no acepta.
 //
-// Secretos de la función (Supabase → Edge Functions → Secrets), nunca en el repo:
-//   PUSH_HOOK_SECRET   el mismo valor que el secreto `push_hook_secret` del Vault
-//   VAPID_PUBLIC_KEY   la misma que app_settings.push.public_key
-//   VAPID_PRIVATE_KEY  solo aquí
-//   VAPID_SUBJECT      mailto:proximopaso01@gmail.com
+// Las claves viven en el Vault de Supabase y se leen con la RPC
+// fn_push_server_config() (solo service_role): nada en el repo ni en archivos.
 // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
-// Se despliega con verify_jwt = false: la protege PUSH_HOOK_SECRET.
+// Se despliega con verify_jwt = false: la protege el secreto del gancho.
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -24,8 +21,29 @@ function categoriaDe(kind: string): string {
 }
 
 const env = (k: string) => Deno.env.get(k) ?? '';
+const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
 
-webpush.setVapidDetails(env('VAPID_SUBJECT') || 'mailto:proximopaso01@gmail.com', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
+type Cfg = { hook: string; private_key: string; public_key: string; subject: string };
+let cfg: Cfg | null = null;
+
+// La primera vez que arranca sin claves VAPID, las genera aquí y las guarda en
+// la base (fn_push_store_vapid nunca pisa un par existente). Ninguna clave
+// pasa por una persona ni por un archivo.
+async function config(): Promise<Cfg | null> {
+  if (cfg) return cfg;
+  let { data, error } = await db.rpc('fn_push_server_config');
+  if (!error && data?.hook && !data?.private_key) {
+    const par = webpush.generateVAPIDKeys();
+    ({ data, error } = await db.rpc('fn_push_store_vapid', { p_public: par.publicKey, p_private: par.privateKey }));
+  }
+  if (error || !data?.hook || !data?.private_key || !data?.public_key) {
+    console.error('[send-push] sin configuración', error?.message);
+    return null;
+  }
+  cfg = data as Cfg;
+  webpush.setVapidDetails(cfg.subject, cfg.public_key, cfg.private_key);
+  return cfg;
+}
 
 function iguales(a: string, b: string): boolean {
   if (!a || a.length !== b.length) return false;
@@ -35,15 +53,18 @@ function iguales(a: string, b: string): boolean {
 }
 
 Deno.serve(async (req) => {
+  const c = await config();
+  if (!c) return new Response('Sin configurar', { status: 503 });
+  // GET: solo dice si está lista (y la deja lista). No devuelve ninguna clave.
+  if (req.method === 'GET') return Response.json({ lista: true });
   if (req.method !== 'POST') return new Response('Método no permitido', { status: 405 });
   const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!iguales(token, env('PUSH_HOOK_SECRET'))) return new Response('No autorizado', { status: 401 });
+  if (!iguales(token, c.hook)) return new Response('No autorizado', { status: 401 });
 
   let id = '';
   try { id = String((await req.json())?.notification_id ?? ''); } catch { /* cuerpo inválido */ }
   if (!/^[0-9a-f-]{36}$/.test(id)) return new Response('Falta notification_id', { status: 400 });
 
-  const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
   const { data: n, error } = await db.from('notifications')
     .select('id,user_id,kind,title,body,link,pushed_at').eq('id', id).maybeSingle();
   if (error || !n) return new Response('No existe', { status: 404 });

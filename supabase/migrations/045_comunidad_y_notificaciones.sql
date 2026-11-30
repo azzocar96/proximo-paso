@@ -616,6 +616,21 @@ end $$;
 drop trigger if exists t_push_notification on notifications;
 create trigger t_push_notification after insert on notifications for each row execute function fn_trg_push_notification();
 
+-- Configuración de envío para la función de borde (solo service_role).
+-- Las claves viven en el Vault de Supabase, nunca en el repo ni en archivos:
+--   push_hook_secret   lo que la base manda en Authorization al llamar a send-push
+--   vapid_private_key  la clave privada VAPID (la pública va en app_settings.push)
+create or replace function fn_push_server_config()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'hook', (select decrypted_secret from vault.decrypted_secrets where name = 'push_hook_secret' limit 1),
+    'private_key', (select decrypted_secret from vault.decrypted_secrets where name = 'vapid_private_key' limit 1),
+    'public_key', (select value->>'public_key' from app_settings where key = 'push'),
+    'subject', 'mailto:proximopaso01@gmail.com');
+$$;
+revoke all on function fn_push_server_config() from public, anon, authenticated;
+grant execute on function fn_push_server_config() to service_role;
+
 -- ---------- permisos: nada para anon; lo justo para authenticated ----------
 do $$
 declare f text;
