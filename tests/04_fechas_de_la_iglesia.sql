@@ -18,6 +18,8 @@ grant all on _r to authenticated;
 do $t$
 declare v_user uuid := gen_random_uuid(); v_c1 uuid; v_c2 uuid; v_c3 uuid; s_null uuid; s_hoy uuid; s_man uuid;
         v_hoy_ny date := (now() at time zone 'America/New_York')::date; v_utc date := current_date;
+        -- «Ayer» en Kiritimati (UTC+14), calculado allí: current_date solo es su ayer después de las 10:00 UTC.
+        v_ayer_kir date := (now() at time zone 'Pacific/Kiritimati')::date - 1;
 begin
   insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   values (v_user,'00000000-0000-0000-0000-000000000000','authenticated','authenticated','prueba.04.'||v_user||'@example.invalid','',now(),
@@ -28,7 +30,7 @@ begin
   update app_settings set value = to_jsonb('Pacific/Kiritimati'::text) where key = 'church_timezone';
   insert into course_cycles (name,status,registration_start,registration_end,location_name)
   values ('PRUEBA 04 A','registration_open',now()-interval '1 day',now()+interval '5 days','P') returning id into v_c1;
-  insert into course_sessions (cycle_id,step_number,name,session_date) values (v_c1,1,'Paso 1',v_utc);
+  insert into course_sessions (cycle_id,step_number,name,session_date) values (v_c1,1,'Paso 1',v_ayer_kir);
   -- 034-B
   insert into course_cycles (name,status,registration_start,registration_end,location_name)
   values ('PRUEBA 04 B','registration_open',now()-interval '1 day',now()+interval '5 days','P') returning id into v_c2;

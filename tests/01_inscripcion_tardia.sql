@@ -15,6 +15,9 @@ declare
   v_tarde uuid;
   v_ok    uuid;
   v_msg   text;
+  -- «Hoy» es el de la iglesia, no el de UTC: desde las 7 PM de Orlando, la fecha UTC ya es mañana
+  -- y el «ayer» de la prueba caía en el día de la clase (falso fallo del 29-nov a las 9 PM).
+  v_hoy   date := fn_church_today();
 begin
   -- Persona adulta creada por el camino real (auth.users → handle_new_user):
   -- profiles.id es clave foránea a auth.users, no se puede insertar directo.
@@ -32,16 +35,16 @@ begin
   values ('PRUEBA ciclo tardío', 'registration_open', now() - interval '10 days', now() + interval '10 days', 'Prueba')
   returning id into v_tarde;
   insert into course_sessions (cycle_id, step_number, name, session_date)
-  values (v_tarde, 1, 'Paso 1', current_date - 1), (v_tarde, 2, 'Paso 2', current_date + 6),
-         (v_tarde, 3, 'Paso 3', current_date + 13), (v_tarde, 4, 'Paso 4', current_date + 20);
+  values (v_tarde, 1, 'Paso 1', v_hoy - 1), (v_tarde, 2, 'Paso 2', v_hoy + 6),
+         (v_tarde, 3, 'Paso 3', v_hoy + 13), (v_tarde, 4, 'Paso 4', v_hoy + 20);
 
   -- Ciclo que empieza mañana: este sí debe aceptar.
   insert into course_cycles (name, status, registration_start, registration_end, location_name)
   values ('PRUEBA ciclo futuro', 'registration_open', now() - interval '10 days', now() + interval '10 days', 'Prueba')
   returning id into v_ok;
   insert into course_sessions (cycle_id, step_number, name, session_date)
-  values (v_ok, 1, 'Paso 1', current_date + 1), (v_ok, 2, 'Paso 2', current_date + 8),
-         (v_ok, 3, 'Paso 3', current_date + 15), (v_ok, 4, 'Paso 4', current_date + 22);
+  values (v_ok, 1, 'Paso 1', v_hoy + 1), (v_ok, 2, 'Paso 2', v_hoy + 8),
+         (v_ok, 3, 'Paso 3', v_hoy + 15), (v_ok, 4, 'Paso 4', v_hoy + 22);
 
   -- Ahora somos esa persona.
   perform set_config('request.jwt.claims',
