@@ -67,7 +67,7 @@ export default async function EventosPage({ searchParams }: { searchParams: { pa
                   )}
                   {(e.going_count > 0 || e.i_am_going) && !e.cancelled && (
                     <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                      {e.i_am_going && <><Check className="w-3.5 h-3.5 text-green-700" aria-hidden /> <span className="text-green-700 font-medium">Vas</span> ·</>}
+                      {e.i_am_going && <><Check className="w-3.5 h-3.5 text-green-700" aria-hidden /> <span className="text-green-700 font-medium">Vas</span> ·{' '}</>}
                       {e.going_count} {e.going_count === 1 ? 'persona va' : 'personas van'}
                     </p>
                   )}
