@@ -8,13 +8,18 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EnrollButton } from '@/app/(app)/curso/ui';
 import { InstalarApp } from '@/components/shell/InstalarApp';
 import { Recorrido } from '@/components/ui/Recorrido';
+import { ActivarAvisos } from '@/components/push/ActivarAvisos';
+import { getSettings } from '@/lib/settings';
+import { validTz } from '@/lib/tz';
+import { bloqueFecha, hora, type Evento } from '@/lib/eventos';
+import { haceCuanto } from '@/lib/utils';
 
 export const metadata = { title: 'Inicio' };
-export default async function InicioPage() {
+export default async function InicioPage({ searchParams }: { searchParams?: { comunidad?: string } }) {
   const { supabase, user } = await requireUser();
   // Todo lo que no depende de lo demás sale a la vez: antes eran cinco viajes
   // seguidos a la base por cada apertura de la pantalla más usada de la app.
-  const [profileRes, ministryRes, pendingRes, annRes, enrollment] = await Promise.all([
+  const [profileRes, ministryRes, pendingRes, annRes, enrollment, navRes, pushRes, ajustes] = await Promise.all([
     supabase.from('profiles').select('first_name,active_member').eq('id', user.id).single(),
     // Invitación (no obligación) a servir: solo para el miembro activo que todavía
     // no está en ningún equipo y no tiene una solicitud en curso. Servir es opcional.
@@ -23,7 +28,21 @@ export default async function InicioPage() {
     supabase.from('announcements').select('id,title,content,publish_at')
       .order('priority', { ascending: false }).order('publish_at', { ascending: false }).limit(1).maybeSingle(),
     getActiveEnrollment(supabase, user.id),
+    supabase.rpc('fn_my_nav'),
+    supabase.rpc('get_push_config'),
+    getSettings(['church_timezone']),
   ]);
+  const tz = validTz(ajustes.church_timezone);
+  const comunidad = navRes.data?.can_community === true;
+  const pushKey = pushRes.data?.enabled ? ((pushRes.data?.public_key as string | null) ?? null) : null;
+  // Quien ya es parte de la comunidad ve primero lo que pasa en la iglesia.
+  const [evRes, postsRes] = comunidad
+    ? await Promise.all([supabase.rpc('list_events', { p_past: false, p_limit: 3 }), supabase.rpc('get_latest_general_posts', { p_limit: 2 })])
+    : [{ data: null, error: null }, { data: null, error: null }];
+  if (evRes.error) console.error('[inicio/list_events]', evRes.error.message);
+  if (postsRes.error) console.error('[inicio/get_latest_general_posts]', postsRes.error.message);
+  const proximos = (evRes.data as Evento[] | null) ?? [];
+  const ultimos = (postsRes.data as { id: string; content: string; created_at: string; image_count: number; author_name: string }[] | null) ?? [];
   for (const [nombre, r] of [['profiles', profileRes], ['ministry_assignments', ministryRes], ['member_requests', pendingRes], ['announcements', annRes]] as const) {
     if (r.error) console.error(`[inicio/${nombre}]`, r.error.message);
   }
@@ -76,6 +95,11 @@ export default async function InicioPage() {
       <div>
         <h1 className="text-2xl font-extrabold">Hola, {profile?.first_name || 'bienvenido'}</h1>
       </div>
+      {searchParams?.comunidad === '0' && !comunidad && (
+        <p role="status" className="rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-700">
+          La Comunidad (muro, eventos y líderes) se abre cuando terminas el curso. ¡Ya falta menos!
+        </p>
+      )}
 
       {/* Lo de HOY va primero: es lo único urgente de esta pantalla. */}
       {sessionToday && (
@@ -89,6 +113,57 @@ export default async function InicioPage() {
       )}
 
       <InstalarApp />
+      <ActivarAvisos publicKey={pushKey} />
+
+      {comunidad && (
+        <section className="space-y-3" aria-labelledby="t-proximos">
+          <div className="flex items-baseline justify-between">
+            <h2 id="t-proximos" className="font-bold">Próximos eventos</h2>
+            <Link href="/eventos" className="py-2 text-sm font-medium text-brand-700">Ver todos</Link>
+          </div>
+          {proximos.length === 0 ? (
+            <p className="text-sm text-gray-500">No hay eventos en agenda. Te avisamos cuando haya uno.</p>
+          ) : (
+            <ul className="divide-y divide-gray-100 border-y border-gray-100">
+              {proximos.map((e) => {
+                const f = bloqueFecha(e.starts_at, tz);
+                return (
+                  <li key={e.id}>
+                    <Link href={`/eventos/${e.id}`} className="flex items-center gap-3 py-3">
+                      <span className="w-11 shrink-0 text-center leading-none">
+                        <span className="block text-xs font-bold text-brand-700">{f.mes}</span>
+                        <span className="block text-xl font-extrabold">{f.dia}</span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block font-semibold truncate ${e.cancelled ? 'line-through text-gray-500' : ''}`}>{e.title}</span>
+                        <span className="block text-sm text-gray-600">{e.cancelled ? 'Cancelado' : hora(e.starts_at, tz)}{e.i_am_going && !e.cancelled ? ' · Vas' : ''}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {ultimos.length > 0 && (
+            <>
+              <div className="flex items-baseline justify-between pt-2">
+                <h2 className="font-bold">Lo último del muro</h2>
+                <Link href="/muro" className="py-2 text-sm font-medium text-brand-700">Abrir el muro</Link>
+              </div>
+              <ul className="space-y-3">
+                {ultimos.map((p) => (
+                  <li key={p.id}>
+                    <Link href="/muro" className="block">
+                      <p className="text-sm text-gray-500">{p.author_name} · {haceCuanto(p.created_at)}</p>
+                      <p className="text-sm line-clamp-2">{p.content || (p.image_count > 0 ? `Compartió ${p.image_count === 1 ? 'una foto' : `${p.image_count} fotos`}.` : '')}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
 
       {invitarAServir && (
         <section className="card space-y-2 border-brand-200/60 bg-brand-50/40">

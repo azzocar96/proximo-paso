@@ -5,7 +5,7 @@ import { MensajesUI, type Conversacion } from './ui';
 
 export const metadata = { title: 'Mensajes' };
 
-export default async function MensajesPage() {
+export default async function MensajesPage({ searchParams }: { searchParams: { nuevo?: string } }) {
   const { supabase, user } = await requireUser();
   const [convRes, minRes, enrollment, navRes] = await Promise.all([
     vigilar('app/(app)/mensajes/get_my_conversations', supabase.rpc('get_my_conversations')),
@@ -26,6 +26,8 @@ export default async function MensajesPage() {
       // Escribirle al orador de un paso solo tiene sentido mientras se está cursando.
       inscrito={Boolean(enrollment) && !['certified', 'completed'].includes(String(enrollment?.status))}
       esEquipo={esEquipo}
+      // Desde Líderes: «Escribir» abre el formulario con el destino ya elegido.
+      destinoInicial={searchParams.nuevo}
     />
   );
 }

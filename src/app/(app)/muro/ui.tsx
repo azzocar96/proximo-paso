@@ -1,14 +1,15 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ThumbsUp, Heart, HandHeart, Sparkles, PartyPopper,
-  MessageCircle, Trash2, Send, User,
+  MessageCircle, Trash2, Send, User, ImagePlus, X,
 } from 'lucide-react';
 import {
   createPost, fetchWallPosts, fetchComments, addComment,
-  setReaction, deletePost, deleteComment, type WallRef,
+  setReaction, deletePost, deleteComment, type WallRef, type FotoPost,
 } from '@/lib/actions/wall';
+import { subirFoto } from '@/lib/fotos';
 import { Alert } from '@/components/ui/Alert';
 
 const REACTIONS: { k: string; label: string; Icon: any }[] = [
@@ -36,26 +37,89 @@ function Avatar({ url, name }: { url?: string | null; name?: string }) {
 
 export function Composer({ refData }: { refData: WallRef }) {
   const [text, setText] = useState('');
+  const [fotos, setFotos] = useState<(FotoPost & { preview: string })[]>([]);
+  const [subiendo, setSubiendo] = useState(0);
   const [msg, setMsg] = useState<{ error?: string; success?: string } | null>(null);
   const [pending, start] = useTransition();
+  const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  const agregar = async (files: FileList | null) => {
+    const lista = Array.from(files ?? []).slice(0, 4 - fotos.length);
+    if (!lista.length) return;
+    setMsg(null); setSubiendo((n) => n + lista.length);
+    for (const f of lista) {
+      try {
+        const path = await subirFoto(f, 'muro');
+        setFotos((xs) => [...xs, { path, alt: '', preview: URL.createObjectURL(f) }]);
+      } catch (e) {
+        setMsg({ error: e instanceof Error ? e.message : 'No se pudo subir la foto.' });
+      } finally {
+        setSubiendo((n) => n - 1);
+      }
+    }
+    if (input.current) input.current.value = '';
+  };
+
+  const vacio = text.trim().length === 0 && fotos.length === 0;
   return (
-    <div className="card space-y-2">
+    <div className="card space-y-3">
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       <textarea className="input min-h-[70px]" maxLength={5000} placeholder="Comparte algo con tu comunidad…"
         aria-label="Escribe una publicación"
         value={text} onChange={(e) => setText(e.target.value)} disabled={pending} />
-      <div className="flex justify-end">
+      {fotos.length > 0 && (
+        <ul className="grid grid-cols-2 gap-2">
+          {fotos.map((f, i) => (
+            <li key={f.path} className="space-y-1">
+              <div className="relative">
+                <img src={f.preview} alt="" className="w-full aspect-square object-cover rounded-lg" />
+                <button type="button" onClick={() => setFotos((xs) => xs.filter((_, j) => j !== i))}
+                  className="absolute top-1.5 right-1.5 p-2 rounded-full bg-white/95 text-gray-700 shadow" aria-label={`Quitar la foto ${i + 1}`}>
+                  <X className="w-4 h-4" aria-hidden />
+                </button>
+              </div>
+              <input className="input !py-2 text-sm" maxLength={200} placeholder="Describe la foto (opcional)"
+                aria-label={`Descripción de la foto ${i + 1}`} value={f.alt ?? ''}
+                onChange={(e) => setFotos((xs) => xs.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" onClick={() => input.current?.click()} disabled={pending || subiendo > 0 || fotos.length >= 4}
+          className="btn-secondary !py-2.5 !px-3 text-sm inline-flex items-center gap-1.5">
+          <ImagePlus className="w-4 h-4" aria-hidden /> {subiendo > 0 ? 'Subiendo…' : fotos.length ? `Fotos (${fotos.length}/4)` : 'Fotos'}
+        </button>
+        <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden
+          onChange={(e) => agregar(e.target.files)} />
         <button className="btn-primary !py-2.5 !px-4 text-sm inline-flex items-center gap-1.5"
-          disabled={pending || text.trim().length === 0}
+          disabled={pending || subiendo > 0 || vacio}
           onClick={() => start(async () => {
-            const r = await createPost(refData, text);
+            const r = await createPost(refData, text, fotos.map(({ path, alt }) => ({ path, alt })));
             setMsg(r);
-            if (r?.success) { setText(''); router.refresh(); }
+            if (r?.success) { setText(''); setFotos([]); router.refresh(); }
           })}>
           <Send className="w-3.5 h-3.5" aria-hidden /> Publicar
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Fotos de una publicación: 1 grande, 2 lado a lado, 3-4 en cuadrícula. */
+function FotosPost({ fotos }: { fotos: { path: string; alt?: string; url?: string | null }[] }) {
+  const visibles = fotos.filter((f) => f.url);
+  if (!visibles.length) return null;
+  return (
+    <div className={`grid gap-1 rounded-xl overflow-hidden ${visibles.length === 1 ? '' : 'grid-cols-2'}`}>
+      {visibles.map((f, i) => (
+        <a key={f.path} href={f.url!} target="_blank" rel="noopener"
+          className={visibles.length === 3 && i === 0 ? 'col-span-2' : ''}>
+          <img src={f.url!} alt={f.alt || 'Foto de la publicación'} loading="lazy"
+            className={`w-full object-cover bg-gray-100 ${visibles.length === 1 ? 'max-h-[28rem]' : visibles.length === 3 && i === 0 ? 'aspect-[2/1]' : 'aspect-square'}`} />
+        </a>
+      ))}
     </div>
   );
 }
@@ -126,7 +190,8 @@ export function PostCard({ post }: { post: any }) {
           </button>
         )}
       </header>
-      <p className="text-sm whitespace-pre-wrap break-words">{post.content}</p>
+      {post.content && <p className="text-sm whitespace-pre-wrap break-words">{post.content}</p>}
+      {(post.images ?? []).length > 0 && <FotosPost fotos={post.images} />}
       <footer className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-gray-100">
         {REACTIONS.map(({ k, label, Icon }) => {
           const n = reactions[k] ?? 0;

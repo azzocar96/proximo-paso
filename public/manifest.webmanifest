@@ -1,7 +1,7 @@
 {
   "name": "Próximo Paso · Iglesia Global Orlando",
   "short_name": "Próximo Paso",
-  "description": "Tu paso por el curso Próximo Paso: inscripción, asistencia con QR y certificado.",
+  "description": "Tu curso Próximo Paso y tu comunidad en Iglesia Global Orlando: clases, eventos, muro y avisos.",
   "lang": "es",
   "start_url": "/inicio",
   "scope": "/",

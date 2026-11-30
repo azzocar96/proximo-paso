@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Newspaper } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
+import { postsConFotos } from '@/lib/comunidad';
+import { ComunidadTabs } from '@/components/ComunidadTabs';
 import { Composer, PostCard, LoadMore } from './ui';
 import { Novedades } from '@/components/Novedades';
 import type { WallRef } from '@/lib/actions/wall';
@@ -15,7 +17,8 @@ type Walls = {
 
 export default async function MuroPage({ searchParams }: { searchParams: { w?: string } }) {
   const { supabase } = await requireUser();
-  const { data, error: wallsError } = await supabase.rpc('get_my_walls');
+  const [{ data, error: wallsError }, { data: nav }] = await Promise.all([supabase.rpc('get_my_walls'), supabase.rpc('fn_my_nav')]);
+  const comunidad = nav?.can_community === true;
   const walls = (data ?? {
     general: false, can_post_general: false, is_admin: false,
     ministries: [], steps: [], led_ministries: [], speaker_steps: [], servant_ministries: [],
@@ -67,11 +70,12 @@ export default async function MuroPage({ searchParams }: { searchParams: { w?: s
     ref.wall === 'general' ? supabase.rpc('get_week_birthdays') : Promise.resolve({ data: [], error: null }),
     ref.wall === 'general' ? supabase.rpc('get_news', { p_limit: 2 }) : Promise.resolve({ data: [], error: null }),
   ]);
-  const posts = (postsData as any[]) ?? [];
+  const posts = await postsConFotos(supabase, (postsData as any[]) ?? []);
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">Muro</h1>
+      <h1 className="text-2xl font-extrabold">{comunidad ? 'Comunidad' : 'Muro'}</h1>
+      {comunidad && <ComunidadTabs />}
       {tabs.length > 1 && (
         <nav className="flex flex-wrap gap-2" aria-label="Muros disponibles">
           {tabs.map((t) => (

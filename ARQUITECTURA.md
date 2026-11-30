@@ -60,3 +60,11 @@ El progreso se **deriva** de attendance_records + attempts + forms (función `ge
 
 ## 7. Plan por etapas (ejecutado)
 E1 BD+RLS+seed → E2 Auth+roles+layout → E3 Ciclos+inscripción → E4 Asistencia QR+geo → E5 Progreso → E6 Test → E7 Dream Team → E8 Certificados → E9 Ministerios → E10 Anuncios+contacto → E11 Reportes+auditoría+config → E12 Pruebas (tsc 0 errores, vitest 9/9, next build 37 rutas) + README + guía de deploy.
+
+## Comunidad y notificaciones en el teléfono (migración 045 · 29-nov-2026)
+- **Comunidad** = muro general + eventos + líderes, solo para miembro activo o quien sirve (`fn_my_nav.can_community`). Quien cursa no la ve (decisión de Jesús). Detalle en `PRD.md` y `BACKLOG.md`.
+- **Eventos:** `events` y `event_rsvps`, deny-all; todo por RPC (`save_event`, `cancel_event`, `list_events`, `get_event`, `rsvp_event`). Crean: admin/pastor (generales) y directores (su ministerio).
+- **Fotos:** bucket privado `comunidad`, rutas `<uid>/muro|eventos/<uuid>.jpg`; se leen con URL firmada (1 h) y la política exige poder ver la publicación o el evento.
+- **Web Push:** cada fila nueva de `notifications` → trigger `t_push_notification` → `pg_net` → función de borde `send-push` (Supabase) → teléfonos de la persona, salvo las categorías que silenció (`notification_prefs`). Apagado mientras `app_settings.push.enabled = false`.
+- **Para encender el push (una vez):** generar el par VAPID (`npx web-push generate-vapid-keys`) y un secreto largo; secreto `push_hook_secret` en el Vault de Supabase; secretos de la función `PUSH_HOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; desplegar `send-push` con `verify_jwt = false`; `update app_settings set value = '{"enabled": true, "public_key": "<pública>"}' where key = 'push'`. La clave privada no se escribe en ningún archivo.
+- **iPhone:** las notificaciones solo funcionan con la app añadida a la pantalla de inicio (iOS 16.4+) y tras un toque en «Activar notificaciones». Android/Chrome: igual, sin instalarla.

@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { safeNext } from '@/lib/safe-next';
 
-const PUBLIC_PATHS = ['/', '/login', '/registro', '/recuperar', '/restablecer', '/privacidad', '/ayuda', '/robots.txt', '/sitemap.xml'];
+const PUBLIC_PATHS = ['/', '/sw.js', '/login', '/registro', '/recuperar', '/restablecer', '/privacidad', '/ayuda', '/robots.txt', '/sitemap.xml'];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -90,5 +90,5 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // `.netlify` fuera: ahí vive la función que mantiene despierta la base, y el
   // middleware la estaba devolviendo a /login.
-  matcher: ['/((?!_next/static|_next/image|\\.netlify|favicon.ico|icon.svg|manifest.webmanifest|.*\\.(?:png|jpg|svg|webp)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|\\.netlify|favicon.ico|icon.svg|manifest.webmanifest|sw.js|.*\\.(?:png|jpg|svg|webp)$).*)'],
 };

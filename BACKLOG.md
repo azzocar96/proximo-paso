@@ -2,20 +2,21 @@
 Terminado = probado en el render real a 390 px con una cuenta de miembro y otra de participante, nunca «escrito».
 Cada migración: probada en rollback + `tests/*.sql` + `has_function_privilege` (anon sin acceso).
 
-## Por hacer
-1. **Migración 045 · eventos**: tablas `events` y `event_rsvps`, RPC `create_event`, `update_event`, `cancel_event`, `list_events`, `rsvp_event`. ✔ Prueba SQL: miembro ve general, no ve el de otro ministerio; participante no ve nada; anon nada.
-2. **Pantalla /comunidad/eventos** (lista + detalle + «Voy»). ✔ Render 390 px: lista, vacío, detalle, «Voy» cambia y cuenta.
-3. **Crear/editar/cancelar evento** en Admin y en el panel del director. ✔ Crear uno real de prueba en rollback; cancelar avisa.
-4. **Menú Comunidad solo para miembro activo** (`fn_my_features`). ✔ Participante no lo ve y /comunidad redirige a Inicio.
-5. **Migración 046 · fotos del muro**: bucket privado `wall`, columna `images` en `posts`, URLs firmadas desde la RPC. ✔ Sin sesión la URL no abre; con sesión sí.
-6. **Subir fotos al publicar** (hasta 4, reducidas en el teléfono, texto alternativo). ✔ Foto de 6 MB sube como < 1 MB; se ve en el muro.
-7. **Migración 047 + pantalla /comunidad/lideres**: RPC `list_leaders` (nombre, foto, rol, ministerio) y botón «Escribir». ✔ La respuesta no trae teléfono ni correo.
-8. **Inicio del miembro activo**: próximos 3 eventos + lo último del muro. ✔ Render con y sin eventos.
-9. **Notificación de evento nuevo** (R5) con el sistema de notificaciones de la 029. ✔ Aparece en Avisos de un miembro.
-10. **.ics «Añadir a mi calendario»** (R4). ✔ Se abre en iPhone y Android a la hora de Orlando.
+## Por hacer (lo que falta para darlo por terminado)
+- **Publicar** (espera el «sí» de Jesús): prueba 05 en rollback contra la base → aplicar 045 → claves VAPID y secreto del gancho → desplegar `send-push` → encender `app_settings.push` → push del código.
+- **Probar en teléfonos reales**: un iPhone con la app en la pantalla de inicio y un Android; recibir un aviso de evento con la app cerrada.
 
-## En curso
-(nada)
+## En curso (escrito, compila, probado con datos simulados a 390 px; sin publicar)
+1. Migración 045 · eventos (`events`, `event_rsvps`, `save_event`, `cancel_event`, `list_events`, `get_event`, `rsvp_event`). Prueba: `tests/05_comunidad.sql`.
+2. /eventos (próximos y pasados), /eventos/[id] con «Voy» y la lista de quién va para quien organiza.
+3. Crear, editar y cancelar evento (/eventos/nuevo, /eventos/[id]/editar) para admin/pastor y directores de su ministerio.
+4. Menú «Comunidad» (muro + eventos + líderes) solo para miembro activo o quien sirve (`fn_my_nav.can_community`); quien cursa va a Inicio con una nota.
+5. Bucket privado `comunidad`, fotos en el muro (hasta 4, reducidas en el teléfono, con descripción).
+7. /lideres: equipo pastoral, directores, oradores y servidores visibles; «Escribir» abre Mensajes con el destino elegido.
+8. Inicio del miembro: próximos eventos y lo último del muro.
+9. Avisos de evento nuevo, cambio, cancelación y publicación nueva en el muro.
+10. «Añadir a mi calendario» (.ics, hora de Orlando).
+11. **Notificaciones en el teléfono (Web Push):** `public/sw.js`, suscripción por teléfono, función de borde `send-push`, número en el ícono, tarjeta «Activar notificaciones» en Inicio y pantalla /notificaciones/ajustes con 6 categorías.
 
 ## Terminado
-(nada)
+(nada: terminado = publicado y probado en el teléfono)

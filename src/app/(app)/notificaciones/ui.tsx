@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useEffect, useMemo } from 'react';
 import {
   Bell, BellOff, CalendarCheck, ScanLine, Inbox, HeartHandshake, Award, Megaphone,
-  ShieldCheck, MessageCircle, BadgeCheck, Mic, MessageSquare, type LucideIcon,
+  ShieldCheck, MessageCircle, BadgeCheck, Mic, MessageSquare, CalendarDays, CalendarX, Newspaper, Settings2,
+  type LucideIcon,
 } from 'lucide-react';
 import { marcarNotificacionesLeidas } from '@/lib/actions/bandejas';
 import { haceCuanto, fmtDate } from '@/lib/utils';
@@ -18,6 +19,7 @@ const ICONO: Record<string, LucideIcon> = {
   enrollment: CalendarCheck, attendance: ScanLine, request_new: Inbox, request_accepted: Inbox,
   request_rejected: Inbox, ministry: HeartHandshake, certificate: Award, announcement: Megaphone,
   guardian: ShieldCheck, comment: MessageCircle, role: BadgeCheck, speaker: Mic, message: MessageSquare,
+  event: CalendarDays, event_update: CalendarDays, event_cancel: CalendarX, post: Newspaper,
 };
 
 export type Anuncio = { id: string; title: string; content: string; image_url: string | null; publish_at: string; priority: number };
@@ -35,6 +37,9 @@ export function NotificacionesUI({ items, anuncios = [] }: { items: Notificacion
           <h1 className="text-2xl font-extrabold">Avisos</h1>
           <p className="text-sm text-gray-500">{sinLeer > 0 ? `${sinLeer} sin leer` : 'Estás al día.'}</p>
         </div>
+        <Link href="/notificaciones/ajustes" className="inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900">
+          <Settings2 className="w-4 h-4" aria-hidden /> En el teléfono
+        </Link>
       </div>
       {items.length === 0 && anuncios.length > 0 ? null : items.length === 0 ? (
         <Vacio Icon={BellOff} titulo="Todavía no hay avisos"

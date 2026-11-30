@@ -21,6 +21,15 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(self), microphone=(), payment=()' },
         ],
       },
+      {
+        // El service worker de las notificaciones: el teléfono debe pedir siempre
+        // la versión nueva, nunca una guardada.
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
     ];
   },
 };

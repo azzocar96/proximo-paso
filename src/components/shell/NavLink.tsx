@@ -5,11 +5,13 @@ import type { LucideIcon } from 'lucide-react';
 
 // El mismo enlace, sabiendo dónde está la persona. Antes ningún botón del
 // menú marcaba la pantalla actual.
-export function NavLink({ href, label, Icon, variant = 'side', accent = false }: {
+export function NavLink({ href, label, Icon, variant = 'side', accent = false, tambien = [] }: {
   href: string; label: string; Icon: LucideIcon; variant?: 'side' | 'bottom'; accent?: boolean;
+  /** Otras rutas que cuentan como esta sección (Comunidad = muro, eventos y líderes). */
+  tambien?: string[];
 }) {
   const path = usePathname();
-  const active = path === href || (href !== '/inicio' && path.startsWith(href + '/'));
+  const active = [href, ...tambien].some((h) => path === h || (h !== '/inicio' && path.startsWith(h + '/')));
   if (variant === 'bottom') {
     return (
       <Link href={href} aria-current={active ? 'page' : undefined}

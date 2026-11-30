@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { decirError } from '@/lib/errores';
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/actions/auth';
+import { postsConFotos } from '@/lib/comunidad';
 
 export type WallRef = { wall: 'general' | 'ministry' | 'step'; ministryId?: string | null; step?: number | null };
 
@@ -12,9 +13,11 @@ function params(ref: WallRef) {
   return { p_wall: ref.wall, p_ministry: ref.ministryId ?? null, p_step: ref.step ?? null };
 }
 
-export async function createPost(ref: WallRef, content: string): Promise<FormState> {
+export type FotoPost = { path: string; alt?: string };
+
+export async function createPost(ref: WallRef, content: string, fotos: FotoPost[] = []): Promise<FormState> {
   const supabase = createClient();
-  const { error } = await supabase.rpc('create_post', { ...params(ref), p_content: content });
+  const { error } = await supabase.rpc('create_post', { ...params(ref), p_content: content, p_images: fotos.slice(0, 4) });
   if (error) return { error: decirError(error.message) };
   revalidatePath('/muro');
   return { success: 'Publicado.' };
@@ -24,7 +27,7 @@ export async function fetchWallPosts(ref: WallRef, before: string, beforeId: str
   const supabase = createClient();
   const { data, error } = await supabase.rpc('get_wall_posts', { ...params(ref), p_before: before, p_before_id: beforeId });
   if (error) return { error: decirError(error.message) };
-  return { posts: data ?? [] };
+  return { posts: await postsConFotos(supabase, (data as any[]) ?? []) };
 }
 
 export async function fetchComments(postId: string): Promise<{ error?: string; comments?: any[] }> {

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCapabilities } from '@/lib/capabilities';
-import { User, Users, LifeBuoy, HeartHandshake, Mail, Mic, Wrench, ChevronRight, Newspaper, Inbox, HandHeart, Megaphone } from 'lucide-react';
+import { User, Users, LifeBuoy, HeartHandshake, Mail, Mic, Wrench, ChevronRight, Newspaper, Inbox, HandHeart, Megaphone, BellRing, TrendingUp, UsersRound } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { ProfileForm, AvatarForm, ActiveMemberCard, SecurityCard } from './ui';
 import { signOut } from '@/lib/actions/auth';
@@ -25,14 +25,17 @@ export default async function PerfilPage() {
   const navFailed = Boolean(navError);
   const canSeeMinistries = navFailed || nav?.can_ministries === true;
   const canSeeWall = navFailed || nav?.can_wall === true;
+  const canSeeCommunity = !navFailed && nav?.can_community === true;
   const quickLinks = [
+    ...(canSeeCommunity ? [{ href: '/muro', label: 'Comunidad', Icon: UsersRound }, { href: '/progreso', label: 'Mi avance en el curso', Icon: TrendingUp }] : []),
+    { href: '/notificaciones/ajustes', label: 'Notificaciones en el teléfono', Icon: BellRing },
     ...(canSeeMinistries ? [{ href: '/ministerios', label: 'Ministerios', Icon: HeartHandshake }] : []),
     { href: '/solicitudes', label: 'Mis solicitudes', Icon: Inbox },
     { href: '/ayuda', label: 'Ayuda', Icon: LifeBuoy },
     { href: '/notificaciones', label: 'Avisos', Icon: Megaphone },
     { href: '/mensajes', label: 'Escribir a la iglesia', Icon: Mail },
     ...(isServant ? [{ href: '/servicio', label: 'Mi servicio', Icon: HandHeart }] : []),
-    ...(canSeeWall ? [{ href: '/muro', label: 'Muro', Icon: Newspaper }] : []),
+    ...(canSeeWall && !canSeeCommunity ? [{ href: '/muro', label: 'Muro', Icon: Newspaper }] : []),
     ...((myLedMinistries ?? []).length > 0 || ['pastor', 'superadmin'].includes(role as string)
       ? [{ href: '/liderazgo', label: 'Mi ministerio (director)', Icon: Users }] : []),
     ...(isSpeaker ? [{ href: '/orador', label: 'Mi paso (orador)', Icon: Mic }] : []),

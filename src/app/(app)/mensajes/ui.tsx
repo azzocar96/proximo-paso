@@ -24,13 +24,14 @@ function Enviar({ label }: { label: string }) {
 }
 
 /** Formulario para abrir un hilo. Sin `paraMiembro`, lo abre la propia persona. */
-export function NuevaConversacion({ ministerios, inscrito, paraMiembro, onCerrar }: {
-  ministerios: { id: string; nombre: string }[]; inscrito: boolean;
+export function NuevaConversacion({ ministerios, inscrito, paraMiembro, onCerrar, destinoInicial }: {
+  ministerios: { id: string; nombre: string }[]; inscrito: boolean; destinoInicial?: string;
   paraMiembro?: { id: string; nombre: string; scope?: 'church' | 'ministry' | 'step'; ministry_id?: string; step_number?: number };
   onCerrar?: () => void;
 }) {
   const [state, action] = useFormState(abrirConversacion, null);
-  const [destino, setDestino] = useState('church');
+  const valido = destinoInicial && (destinoInicial === 'church' || ministerios.some((m) => `ministry:${m.id}` === destinoInicial));
+  const [destino, setDestino] = useState(valido ? destinoInicial! : 'church');
   const [ministry, step] = destino.startsWith('ministry:') ? [destino.slice(9), ''] : destino.startsWith('step:') ? ['', destino.slice(5)] : ['', ''];
   const scope = destino.startsWith('ministry:') ? 'ministry' : destino.startsWith('step:') ? 'step' : 'church';
   return (
@@ -70,10 +71,10 @@ export function NuevaConversacion({ ministerios, inscrito, paraMiembro, onCerrar
   );
 }
 
-export function MensajesUI({ conversaciones, ministerios, inscrito, esEquipo = false }: {
-  conversaciones: Conversacion[]; ministerios: { id: string; nombre: string }[]; inscrito: boolean; esEquipo?: boolean;
+export function MensajesUI({ conversaciones, ministerios, inscrito, esEquipo = false, destinoInicial }: {
+  conversaciones: Conversacion[]; ministerios: { id: string; nombre: string }[]; inscrito: boolean; esEquipo?: boolean; destinoInicial?: string;
 }) {
-  const [nuevo, setNuevo] = useState(!esEquipo && conversaciones.length === 0);
+  const [nuevo, setNuevo] = useState(!esEquipo && (conversaciones.length === 0 || Boolean(destinoInicial)));
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-3">
@@ -90,7 +91,7 @@ export function MensajesUI({ conversaciones, ministerios, inscrito, esEquipo = f
           </button>
         )}
       </div>
-      {nuevo && <NuevaConversacion ministerios={ministerios} inscrito={inscrito} onCerrar={conversaciones.length ? () => setNuevo(false) : undefined} />}
+      {nuevo && <NuevaConversacion ministerios={ministerios} inscrito={inscrito} destinoInicial={destinoInicial} onCerrar={conversaciones.length ? () => setNuevo(false) : undefined} />}
       {conversaciones.length === 0 ? (
         !nuevo && <Vacio Icon={MessageSquare} titulo="Sin conversaciones"
           texto={esEquipo ? 'Cuando alguien le escriba a la iglesia, o tú le escribas desde su ficha, el hilo aparece aquí.' : 'Cuando escribas o te escriban, el hilo aparece aquí.'} />

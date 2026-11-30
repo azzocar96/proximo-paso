@@ -1,7 +1,7 @@
 'use client';
 import {
   Home, TrendingUp, ScanLine, Bell, User, HeartHandshake, MessageSquare, Menu,
-  Mic, Wrench, Users, Newspaper, Inbox, HandHeart,
+  Mic, Wrench, Users, Newspaper, Inbox, HandHeart, UsersRound,
 } from 'lucide-react';
 import { NavLink } from './NavLink';
 
@@ -17,8 +17,11 @@ const NAV = [
   { href: '/perfil', label: 'Perfil', Icon: User },
 ];
 
+// La Comunidad (muro general, eventos y líderes) vive bajo /muro, /eventos y /lideres.
+const COMUNIDAD = { href: '/muro', label: 'Comunidad', Icon: UsersRound, tambien: ['/eventos', '/lideres'] };
+
 export type NavFlags = {
-  canSeeMinistries: boolean; canSeeWall: boolean;
+  canSeeMinistries: boolean; canSeeWall: boolean; canSeeCommunity?: boolean;
   isServant: boolean; isLeader: boolean; isSpeaker: boolean; isStaff: boolean;
 };
 
@@ -27,7 +30,7 @@ export function SideNav({ f }: { f: NavFlags }) {
     <>
       {NAV.map((item) => <NavLink key={item.href} {...item} />)}
       {f.canSeeMinistries && <NavLink href="/ministerios" label="Ministerios" Icon={HeartHandshake} />}
-      {f.canSeeWall && <NavLink href="/muro" label="Muro" Icon={Newspaper} />}
+      {f.canSeeCommunity ? <NavLink {...COMUNIDAD} /> : f.canSeeWall && <NavLink href="/muro" label="Muro" Icon={Newspaper} />}
       <NavLink href="/solicitudes" label="Solicitudes" Icon={Inbox} />
       <NavLink href="/mensajes" label="Mensajes" Icon={MessageSquare} />
       {(f.isSpeaker || f.isStaff || f.isLeader || f.isServant) && <div className="my-2 border-t border-gray-100" />}
@@ -43,11 +46,24 @@ export function SideNav({ f }: { f: NavFlags }) {
 // atiende clases necesita el Panel a un toque (era Perfil → Panel admin → …),
 // el miembro activo su Muro, y el resto los Anuncios.
 export function BottomNav({ f }: { f?: NavFlags }) {
+  const mas = { href: '/perfil', label: 'Más', Icon: Menu };
+  // Quien ya terminó el curso (o sirve) vive en la Comunidad: el curso pasa a «Más».
+  if (f?.canSeeCommunity) {
+    const tercero = f.isStaff ? { href: '/admin', label: 'Panel', Icon: Wrench }
+      : f.isServant ? { href: '/servicio', label: 'Servicio', Icon: HandHeart }
+      : { href: '/mensajes', label: 'Mensajes', Icon: MessageSquare };
+    const items = [NAV[0], COMUNIDAD, tercero, NAV[3], mas];
+    return (
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-gray-200 grid grid-cols-5 z-40 pb-[env(safe-area-inset-bottom)]" aria-label="Navegación principal">
+        {items.map((item) => <NavLink key={item.href} {...item} variant="bottom" />)}
+      </nav>
+    );
+  }
   const cuarto = f?.isStaff ? { href: '/admin', label: 'Panel', Icon: Wrench }
     : f?.isServant ? { href: '/servicio', label: 'Servicio', Icon: HandHeart }
     : f?.canSeeWall ? { href: '/muro', label: 'Muro', Icon: Newspaper }
     : NAV[3];
-  const items = [NAV[0], NAV[1], NAV[2], cuarto, { href: '/perfil', label: 'Más', Icon: Menu }];
+  const items = [NAV[0], NAV[1], NAV[2], cuarto, mas];
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-gray-200 grid grid-cols-5 z-40 pb-[env(safe-area-inset-bottom)]" aria-label="Navegación principal">
       {items.map((item) => <NavLink key={item.href} {...item} variant="bottom" />)}
