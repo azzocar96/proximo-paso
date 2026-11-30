@@ -23,7 +23,10 @@ begin
     raise exception 'Faltan cuentas o ministerios para la prueba';
   end if;
   -- Fixtures (se deshacen con el ROLLBACK)
+  -- La marca de miembro activo la protege un trigger (es permanente): se apaga solo para la prueba.
+  alter table profiles disable trigger t_profiles_guard;
   update profiles set active_member = false where id = v_part;
+  alter table profiles enable trigger t_profiles_guard;
   delete from ministry_assignments where user_id in (v_part, v_miembro);
   delete from ministry_leaders where user_id in (v_part, v_miembro);
   delete from ministry_servants where user_id in (v_part, v_miembro);
