@@ -23,10 +23,11 @@ begin
     raise exception 'Faltan cuentas o ministerios para la prueba';
   end if;
   -- Fixtures (se deshacen con el ROLLBACK)
-  -- La marca de miembro activo la protege un trigger (es permanente): se apaga solo para la prueba.
-  alter table profiles disable trigger t_profiles_guard;
+  -- La marca de miembro activo solo la cambia un administrador (trigger t_profiles_guard):
+  -- la prueba se hace pasar por uno para preparar al participante.
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
   update profiles set active_member = false where id = v_part;
-  alter table profiles enable trigger t_profiles_guard;
+  if (select active_member from profiles where id = v_part) then raise exception '0: no se pudo preparar al participante'; end if;
   delete from ministry_assignments where user_id in (v_part, v_miembro);
   delete from ministry_leaders where user_id in (v_part, v_miembro);
   delete from ministry_servants where user_id in (v_part, v_miembro);
