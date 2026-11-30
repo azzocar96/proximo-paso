@@ -3,7 +3,7 @@ Terminado = probado en el render real a 390 px con una cuenta de miembro y otra 
 Cada migración: probada en rollback + `tests/*.sql` + `has_function_privilege` (anon sin acceso).
 
 ## Por hacer (lo que falta para darlo por terminado)
-- **Publicar** (espera el «sí» de Jesús): prueba 05 en rollback contra la base → aplicar 045 → claves VAPID y secreto del gancho → desplegar `send-push` → encender `app_settings.push` → push del código.
+- ~~Publicar~~ → hecho el 29-nov (045 y 046 aplicadas, send-push desplegada, push encendido, `3496b06`).
 - **Probar en teléfonos reales**: un iPhone con la app en la pantalla de inicio y un Android; recibir un aviso de evento con la app cerrada.
 
 ## En curso (escrito, compila, probado con datos simulados a 390 px; sin publicar)
