@@ -16,7 +16,8 @@ export const metadata = { title: 'Código de asistencia' };
  * sirve en ese paso. Esta página únicamente comprueba que la clase le toque,
  * para no mostrar una pantalla que después no va a funcionar.
  */
-export default async function ServicioQrPage({ params }: { params: { id: string } }) {
+export default async function ServicioQrPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { supabase } = await requireUser();
   const { data: sessions } = await vigilar('app/(app)/servicio/[id]/get_servant_sessions', supabase.rpc('get_servant_sessions'));
   const mine = (sessions ?? []).find((s: any) => s.id === params.id);

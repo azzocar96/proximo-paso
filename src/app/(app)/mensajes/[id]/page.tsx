@@ -6,7 +6,8 @@ import { HiloUI, type Hilo } from './ui';
 
 export const metadata = { title: 'Conversación' };
 
-export default async function HiloPage({ params }: { params: { id: string } }) {
+export default async function HiloPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { supabase, user } = await requireUser();
   // get_conversation también marca como leído lo que me mandaron: abrir es leer.
   const { data, error } = await vigilar('app/(app)/mensajes/[id]/get_conversation', supabase.rpc('get_conversation', { p_conv: params.id }));

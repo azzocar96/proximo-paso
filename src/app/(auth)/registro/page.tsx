@@ -12,8 +12,9 @@ export const metadata = { title: 'Crear cuenta' };
  * El `next` (p. ej. /a/<token> de quien escaneó el QR sin cuenta) se valida
  * aquí y viaja con el formulario para no perderse al crear la cuenta.
  */
-export default async function RegistroPage({ searchParams }: { searchParams: { next?: string } }) {
-  const policy = (await getRegistrationPolicy()) ?? { min_age: 18, allow_minors: false };
-  const next = safeNext(searchParams?.next, '');
-  return <RegistroForm minAge={policy.min_age} allowMinors={policy.allow_minors} next={next} />;
+export default async function RegistroPage(props: { searchParams: Promise<{ next?: string }> }) {
+ const searchParams = await props.searchParams;
+ const policy = (await getRegistrationPolicy()) ?? { min_age: 18, allow_minors: false };
+ const next = safeNext(searchParams?.next, '');
+ return <RegistroForm minAge={policy.min_age} allowMinors={policy.allow_minors} next={next} />;
 }

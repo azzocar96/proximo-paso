@@ -19,7 +19,11 @@ export const metadata = { title: 'Ciclo' };
  * quién las atiende y quién está inscrito. Lo que casi nunca se toca
  * (ubicación, radio, certificación) queda plegado al final.
  */
-export default async function CicloDetailPage({ params, searchParams }: { params: { id: string }; searchParams: { nuevo?: string } }) {
+export default async function CicloDetailPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { supabase, role } = await requireStaff();
   // Nota (Fase 3a): "admin" quedó inerte — el nivel más alto ahora es pastor/superadmin.
   const isAdmin = ['pastor', 'superadmin'].includes(role);

@@ -12,7 +12,8 @@ import { EscribirMensaje } from './escribir';
 import { vigilar } from '@/lib/supabase/vigilar';
 
 export const metadata = { title: 'Ficha del participante' };
-export default async function FichaPage({ params }: { params: { id: string } }) {
+export default async function FichaPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { supabase } = await requireAdmin();
   const { data: profile } = await vigilar('app/admin/participantes/[id]/profiles', supabase.from('profiles').select('*').eq('id', params.id).maybeSingle());
   if (!profile) notFound();

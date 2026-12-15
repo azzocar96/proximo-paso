@@ -4,7 +4,8 @@ import { vigilar } from '@/lib/supabase/vigilar';
 import { utcToChurchLocal } from '@/lib/tz';
 
 export const metadata = { title: 'Asistencia' };
-export default async function AsistenciaAdminPage({ searchParams }: { searchParams: { sesion?: string } }) {
+export default async function AsistenciaAdminPage(props: { searchParams: Promise<{ sesion?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireStaff();
   // Antes: orden descendente con las sesiones SIN fecha primero (así ordena
   // Postgres), y la que venía elegida era una sin fecha. Ahora: con fecha

@@ -8,7 +8,8 @@ export const metadata = { title: 'Iniciar sesión' };
  * valida aquí, en el servidor. Quien escaneó el QR sin sesión llega con
  * ?next=/a/<token> y tiene que aterrizar en su asistencia, no en /inicio.
  */
-export default function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string } }) {
-  const next = safeNext(searchParams?.next, '');
-  return <LoginForm next={next} linkError={searchParams?.error === 'enlace-invalido'} />;
+export default async function LoginPage(props: { searchParams: Promise<{ next?: string; error?: string }> }) {
+ const searchParams = await props.searchParams;
+ const next = safeNext(searchParams?.next, '');
+ return <LoginForm next={next} linkError={searchParams?.error === 'enlace-invalido'} />;
 }

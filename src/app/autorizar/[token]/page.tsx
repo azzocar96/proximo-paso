@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
  * que devuelve lo mínimo para entender qué se está autorizando y nada que
  * sirva para suplantar a nadie.
  */
-export default async function AutorizarPage({ params }: { params: { token: string } }) {
+export default async function AutorizarPage(props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
   const { data, error } = await vigilar('app/autorizar/[token]/get_guardian_request', supabase.rpc('get_guardian_request', { p_token: params.token }));
   if (error) return (

@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { vigilar } from '@/lib/supabase/vigilar';
 
 export const metadata = { title: 'Usuarios' };
-export default async function UsuariosPage({ searchParams }: { searchParams: { q?: string } }) {
+export default async function UsuariosPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, role } = await requireAdmin();
   // Sin comas, paréntesis ni comodines: rompían el filtro .or() y la tabla salía vacía.
   const q = (searchParams.q ?? '').trim().replace(/[,()%_*\\"]/g, ' ').replace(/\s+/g, ' ').trim();

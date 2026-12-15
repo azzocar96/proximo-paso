@@ -4,11 +4,12 @@ import { SegmentationPanel } from '@/components/segmentation/SegmentationPanel';
 
 export const metadata = { title: 'Mi ministerio · Segmentación' };
 
-export default async function SegmentacionLiderPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function SegmentacionLiderPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await requireMinistryLeader();
   const filters = parseSegmentFilters(searchParams);
 

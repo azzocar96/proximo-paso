@@ -5,7 +5,8 @@ import { MensajesUI, type Conversacion } from './ui';
 
 export const metadata = { title: 'Mensajes' };
 
-export default async function MensajesPage({ searchParams }: { searchParams: { nuevo?: string } }) {
+export default async function MensajesPage(props: { searchParams: Promise<{ nuevo?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await requireUser();
   const [convRes, minRes, enrollment, navRes] = await Promise.all([
     vigilar('app/(app)/mensajes/get_my_conversations', supabase.rpc('get_my_conversations')),

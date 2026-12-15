@@ -15,7 +15,8 @@ import { bloqueFecha, hora, type Evento } from '@/lib/eventos';
 import { haceCuanto } from '@/lib/utils';
 
 export const metadata = { title: 'Inicio' };
-export default async function InicioPage({ searchParams }: { searchParams?: { comunidad?: string } }) {
+export default async function InicioPage(props: { searchParams?: Promise<{ comunidad?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await requireUser();
   // Todo lo que no depende de lo demás sale a la vez: antes eran cinco viajes
   // seguidos a la base por cada apertura de la pantalla más usada de la app.

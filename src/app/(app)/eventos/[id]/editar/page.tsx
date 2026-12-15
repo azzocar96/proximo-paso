@@ -8,7 +8,8 @@ import { FormEvento } from '../../form';
 
 export const metadata = { title: 'Editar evento' };
 
-export default async function EditarEventoPage({ params }: { params: { id: string } }) {
+export default async function EditarEventoPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { supabase, tz } = await requireComunidad();
   const { data, error } = await supabase.rpc('get_event', { p_id: params.id });
   if (error || !data) notFound();

@@ -14,7 +14,8 @@ export const dynamic = 'force-dynamic';
  * lo deja salir. Si alguien llega aquí sin tener la marca puesta, no hay nada
  * que hacer: se le devuelve a su inicio.
  */
-export default async function CambiarClavePage({ searchParams }: { searchParams: { next?: string } }) {
+export default async function CambiarClavePage(props: { searchParams: Promise<{ next?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await requireUser();
   // Quien entró con clave temporal desde el QR sigue a su asistencia al cambiarla.
   const next = safeNext(searchParams?.next);

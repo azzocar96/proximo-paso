@@ -6,7 +6,8 @@ import { vigilar } from '@/lib/supabase/vigilar';
 import { qrExtras } from '@/lib/qr-extras';
 
 export const metadata = { title: 'Pantalla QR' };
-export default async function QrPage({ params }: { params: { id: string } }) {
+export default async function QrPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { supabase } = await requireStaff();
   const { data: session } = await vigilar('app/admin/sesiones/[id]/qr/course_sessions', supabase.from('course_sessions')
     .select('*, course_cycles(name)').eq('id', params.id).maybeSingle());

@@ -7,7 +7,8 @@ import { vigilar } from '@/lib/supabase/vigilar';
 export const metadata = { title: 'Verificación de certificado' };
 export const dynamic = 'force-dynamic';
 
-export default async function VerificarPage({ params }: { params: { codigo: string } }) {
+export default async function VerificarPage(props: { params: Promise<{ codigo: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
   const { data, error } = await vigilar('app/verificar/[codigo]/verify_certificate', supabase.rpc('verify_certificate', { p_code: params.codigo }));
   // Un fallo de conexión no es 'no encontrado': no se afirma nada falso de un certificado real.

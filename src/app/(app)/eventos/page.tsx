@@ -7,7 +7,8 @@ import { bloqueFecha, hora, type Evento } from '@/lib/eventos';
 
 export const metadata = { title: 'Eventos' };
 
-export default async function EventosPage({ searchParams }: { searchParams: { pasados?: string } }) {
+export default async function EventosPage(props: { searchParams: Promise<{ pasados?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, tz } = await requireComunidad();
   const pasados = searchParams.pasados === '1';
   const [{ data, error }, { data: scopes }] = await Promise.all([

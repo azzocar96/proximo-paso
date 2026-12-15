@@ -6,7 +6,8 @@ import { siteUrl } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 // «Añadir a mi calendario»: un .ics que el teléfono abre con su app de calendario.
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL('/login', siteUrl()));

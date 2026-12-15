@@ -15,7 +15,8 @@ type Walls = {
   led_ministries: string[]; speaker_steps: number[]; servant_ministries?: string[];
 };
 
-export default async function MuroPage({ searchParams }: { searchParams: { w?: string } }) {
+export default async function MuroPage(props: { searchParams: Promise<{ w?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireUser();
   const [{ data, error: wallsError }, { data: nav }] = await Promise.all([supabase.rpc('get_my_walls'), supabase.rpc('fn_my_nav')]);
   const comunidad = nav?.can_community === true;
