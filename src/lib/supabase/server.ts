@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
-import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
+import { cookies } from 'next/headers';
 
 /**
  * Cliente SIN cookies, para comprobar una contraseña sin efectos secundarios.
@@ -16,16 +16,17 @@ export function createVerifyClient() {
 }
 
 export function createClient() {
-  const cookieStore = (cookies() as unknown as UnsafeUnwrappedCookies);
+  const cookieStore = cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll(); },
-        setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
+        async getAll() { return (await cookieStore).getAll(); },
+        async setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options as any));
+            const store = await cookieStore;
+            cookiesToSet.forEach(({ name, value, options }) => store.set(name, value, options as any));
           } catch { /* Server Component: middleware refresca la sesión */ }
         },
       },

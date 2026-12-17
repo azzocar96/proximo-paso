@@ -2,7 +2,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { decirError } from '@/lib/errores';
 import { cycleSchema, sessionSchema, announcementSchema, ministrySchema } from '@/lib/schemas';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { FormState } from '@/lib/actions/auth';
 import { vigilar } from '@/lib/supabase/vigilar';
@@ -550,7 +550,7 @@ export async function saveSetting(key: string, value: unknown): Promise<FormStat
     revalidatePath('/admin/configuracion');
     // La portada, la ayuda y la privacidad leen estos ajustes desde una caché de
     // 60 s: al guardar, se vacía para que el cambio se vea al instante.
-    revalidateTag('app_settings');
+    updateTag('app_settings');
     return { success: 'Configuración guardada.' };
   } catch (e) { return { error: (e as Error).message }; }
 }
