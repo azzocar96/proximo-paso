@@ -6,7 +6,7 @@ export default async function AnunciosAdminPage() {
   const { supabase } = await requireAdmin();
   const [{ data: anns }, { data: cycles }, { data: ministries }] = await Promise.all([
     supabase.from('announcements').select('*').is('deleted_at', null).order('publish_at', { ascending: false }).limit(100),
-    supabase.from('course_cycles').select('id,name').is('deleted_at', null).order('created_at', { ascending: false }),
+    supabase.from('course_cycles').select('id,name').is('deleted_at', null).neq('status', 'archived').order('created_at', { ascending: false }),
     supabase.from('ministries').select('id,name').is('deleted_at', null).order('name'),
   ]);
   return (

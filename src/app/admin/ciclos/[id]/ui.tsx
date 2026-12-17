@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { saveSession, assignCoordinatorById, removeCoordinator, setCycleStatus, cancelAndRescheduleSession, createCertificationSession } from '@/lib/actions/admin';
+import { saveSession, assignCoordinatorById, removeCoordinator, setCycleStatus, archiveCycle, cancelAndRescheduleSession, createCertificationSession } from '@/lib/actions/admin';
 import { Alert } from '@/components/ui/Alert';
 import { fmtDate } from '@/lib/utils';
 
@@ -78,8 +78,43 @@ export function CycleStatusControls({ cycleId, status }: { cycleId: string; stat
       {status === 'completed' && (
         <button className="btn-secondary !py-2" disabled={pending} onClick={() => ir('active')}>Volver a ponerlo en curso</button>
       )}
+      {status === 'archived' && (
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-2">
+          <p className="text-sm text-gray-700">Este ciclo está <b>archivado</b>: no se ve en la app y nadie puede inscribirse.</p>
+          <button className="btn-secondary !py-2" disabled={pending} onClick={() => ir('draft')}>{pending ? 'Recuperando…' : 'Recuperar como borrador'}</button>
+        </div>
+      )}
       {msg?.error && <Alert kind="error">{msg.error}</Alert>}
       {msg?.success && <Alert kind="success">{msg.success}</Alert>}
+    </div>
+  );
+}
+
+/** Quitar un ciclo creado por error o que ya no se usa. No borra nada: se recupera desde «Archivados». */
+export function ArchiveCycleForm({ cycleId, nombre, inscritos }: { cycleId: string; nombre: string; inscritos: number }) {
+  const [reason, setReason] = useState('');
+  const [msg, setMsg] = useState<{ error?: string; success?: string } | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  if (inscritos > 0) {
+    return <p className="text-sm text-gray-600">{inscritos === 1 ? 'Hay 1 persona inscrita' : `Hay ${inscritos} personas inscritas`}. Para archivar el ciclo, primero pasa a cada una a otro ciclo o retírala desde su ficha («Ver», en la lista de inscritos).</p>;
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-gray-600">Sale de la lista y de la app. No se borra nada: lo encuentras en Ciclos › Archivados y lo puedes recuperar.</p>
+      <div><label className="label" htmlFor="motivo-archivar">Motivo (obligatorio)</label>
+        <input className="input" id="motivo-archivar" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Ej: se creó por error, era una prueba…" /></div>
+      {msg?.error && <Alert kind="error">{msg.error}</Alert>}
+      <button className="btn-secondary !py-2 !text-red-700" disabled={pending || reason.trim().length < 5}
+        onClick={() => {
+          if (!confirm(`¿Archivar «${nombre}»? Deja de verse en la app.`)) return;
+          start(async () => {
+            const res = await archiveCycle(cycleId, reason);
+            if (res?.success) router.push('/admin/ciclos'); else setMsg(res);
+          });
+        }}>
+        {pending ? 'Archivando…' : 'Archivar ciclo'}
+      </button>
     </div>
   );
 }

@@ -83,14 +83,27 @@ export async function saveCycle(cycleId: string | null, _prev: FormState, formDa
   }
 }
 
-export async function deleteCycle(cycleId: string, reason: string): Promise<FormState> {
+/**
+ * Archivar saca el ciclo de la lista y de la app, pero no borra nada: se puede
+ * recuperar como borrador. Solo cambia el estado; poner `deleted_at` desde aquí
+ * lo rechaza la base (la regla de lectura exige deleted_at vacío).
+ * Con gente cursando no se archiva: quedaría atada a un ciclo que ya no existe
+ * y la base no la dejaría inscribirse en otro.
+ */
+export async function archiveCycle(cycleId: string, reason: string): Promise<FormState> {
   try {
     const { supabase } = await requireAdminAction();
-    if (!reason || reason.trim().length < 5) return { error: 'Indica un motivo (mínimo 5 caracteres).' };
-    const { error } = await supabase.from('course_cycles').update({ deleted_at: new Date().toISOString(), status: 'archived' }).eq('id', cycleId);
-    if (error) return { error: 'No pudimos archivar el ciclo.' };
-    await supabase.rpc('fn_audit', { p_action: 'archive_cycle', p_entity: 'course_cycles', p_id: cycleId, p_reason: reason, p_details: null });
-    revalidatePath('/admin/ciclos');
+    const motivo = (reason ?? '').trim();
+    if (motivo.length < 5) return { error: 'Escribe el motivo (mínimo 5 letras).' };
+    const { count, error: cErr } = await supabase.from('enrollments').select('id', { count: 'exact', head: true })
+      .eq('cycle_id', cycleId).in('status', ['registered', 'enrolled', 'in_progress', 'requirements_pending']);
+    if (cErr || count === null) return { error: 'No pudimos comprobar si hay gente inscrita. Intenta de nuevo.' };
+    if (count > 0) return { error: `${count === 1 ? 'Hay 1 persona inscrita' : `Hay ${count} personas inscritas`} en este ciclo. Pásala${count === 1 ? '' : 's'} a otro ciclo o retírala${count === 1 ? '' : 's'} desde su ficha antes de archivarlo.` };
+    const { data, error } = await supabase.from('course_cycles').update({ status: 'archived' })
+      .eq('id', cycleId).neq('status', 'archived').select('id');
+    if (error || !data?.length) return { error: 'No pudimos archivar el ciclo.' };
+    await supabase.rpc('fn_audit', { p_action: 'archive_cycle', p_entity: 'course_cycles', p_id: cycleId, p_reason: motivo, p_details: null });
+    revalidatePath('/admin/ciclos'); revalidatePath(`/admin/ciclos/${cycleId}`); revalidatePath('/admin'); revalidatePath('/curso'); revalidatePath('/inicio');
     return { success: 'Ciclo archivado.' };
   } catch (e) { return { error: (e as Error).message }; }
 }

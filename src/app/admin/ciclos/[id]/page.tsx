@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
 import { CycleForm } from '../form';
-import { SessionForm, CoordinatorPicker, CycleStatusControls, SuggestDateNote, RescheduleForm, CertificationSessionForm } from './ui';
+import { SessionForm, CoordinatorPicker, CycleStatusControls, ArchiveCycleForm, SuggestDateNote, RescheduleForm, CertificationSessionForm } from './ui';
 import { fmtDate, fmtTime, ENROLLMENT_LABEL, CYCLE_LABEL } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Alert } from '@/components/ui/Alert';
@@ -47,6 +47,8 @@ export default async function CicloDetailPage(
   const candidatos = (people ?? []).filter((p: any) => !yaAtienden.has(p.id))
     .map((p: any) => ({ id: p.id as string, nombre: `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim(), email: (p.email ?? '') as string }));
   const inscritos = (enrollments ?? []).filter((e: any) => !['withdrawn', 'cancelled'].includes(e.status));
+  // Los que siguen cursando: mientras haya alguno, el ciclo no se archiva.
+  const cursando = inscritos.filter((e: any) => !['completed', 'certified'].includes(e.status)).length;
   const retirados = (enrollments ?? []).filter((e: any) => ['withdrawn', 'cancelled'].includes(e.status));
 
   return (
@@ -69,7 +71,7 @@ export default async function CicloDetailPage(
             <span>{sinFecha === 1 ? 'Hay una clase sin fecha' : `Hay ${sinFecha} clases sin fecha`}: mientras no la tenga, su QR no se puede abrir. Tócala abajo para ponérsela.</span>
           </p>
         )}
-        {isAdmin && (coords ?? []).length === 0 && (
+        {isAdmin && cycle.status !== 'archived' && (coords ?? []).length === 0 && (
           <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3 flex gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
             <span>Nadie atiende este ciclo todavía. Un administrador siempre puede abrir el QR, pero conviene elegir a quien va a estar en el salón.</span>
@@ -183,6 +185,13 @@ export default async function CicloDetailPage(
           <summary className="cursor-pointer font-semibold">Más opciones del ciclo</summary>
           <p className="text-xs text-gray-500 mt-1">Nombre, cupos, lugar y ubicación. Normalmente no hace falta tocar nada aquí.</p>
           <div className="pt-3"><CycleForm cycle={cycle} tz={tz} /></div>
+        </details>
+      )}
+
+      {isAdmin && cycle.status !== 'archived' && (
+        <details className="card">
+          <summary className="cursor-pointer font-semibold">Archivar este ciclo</summary>
+          <div className="pt-3"><ArchiveCycleForm cycleId={cycle.id} nombre={cycle.name} inscritos={cursando} /></div>
         </details>
       )}
     </div>
